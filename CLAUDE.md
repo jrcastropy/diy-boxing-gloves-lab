@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+## Git
+
+Commit and push straight to `main`. Don't create a branch first, even when on `main`.
+
 ## The "latest" pointer files in `dxf/`
 
 There are exactly two kinds of pointer, and each is a byte-for-byte copy of a named DXF:
