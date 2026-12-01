@@ -1,6 +1,6 @@
 """Render each pattern piece from the DXF on its own (no neighbouring pieces).
 
-Usage: python scripts/render_pieces.py "dxf/Laces Boxing 14OZ (1).dxf" renders/
+Usage: python scripts/render_pieces.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/
 """
 import sys
 from pathlib import Path

@@ -37,7 +37,7 @@ This doc covers the change to the 14 oz lace-up glove pattern that shrinks the F
 
 ## Background: the pieces and how they join
 
-The pattern is `dxf/Laces Boxing 14OZ (1).dxf`, in inches. The pieces this change touches:
+The pattern is `dxf/archives/Laces Boxing 14OZ (1).dxf`, in inches. The pieces this change touches:
 
 | Piece | Role |
 | --- | --- |
@@ -52,8 +52,8 @@ Every piece has an outer (cut) line and an inner line about 0.2" in. Seams are l
 
 Two earlier fixes set up the files this change starts from. They're in [`../PATTERN-NOTES.md`](../PATTERN-NOTES.md); in short:
 
-1. **Front Palm rescale.** In the original drawing the palm notch was 6 mm longer than the Thumb edge sewn to it. This showed up when sewing: the Thumb didn't reach the end of the palm's curve. The palm alone was shrunk so the two edges matched, and saved as `dxf/Laces Boxing 14OZ - palm 96%.dxf`. The Thumb was not changed. After this fix the Thumb was 0.6 mm longer than the notch, which is close enough to sew.
-2. **Cuff matched to the Chone.** The Chone Cuff was enlarged slightly (100.58%) so its top outer edge is exactly as long as the Chone's bottom outer edge (6.134"). Saved as `dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf`. The Palm, Thumb and Chone are identical to file 1.
+1. **Front Palm rescale.** In the original drawing the palm notch was 6 mm longer than the Thumb edge sewn to it. This showed up when sewing: the Thumb didn't reach the end of the palm's curve. The palm alone was shrunk so the two edges matched, and saved as `dxf/archives/Laces Boxing 14OZ - palm 96%.dxf`. The Thumb was not changed. After this fix the Thumb was 0.6 mm longer than the notch, which is close enough to sew.
+2. **Cuff matched to the Chone.** The Chone Cuff was enlarged slightly (100.58%) so its top outer edge is exactly as long as the Chone's bottom outer edge (6.134"). Saved as `dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf`. The Palm, Thumb and Chone are identical to file 1.
 
 After those, one problem was still open: the palm was still wider than the back on the lace side. It stuck out past the Cuff's edge by 0.15" at the join, rising to 0.24" at the wrist.
 
@@ -189,9 +189,9 @@ All new. Nothing existing was changed, apart from the README tables and `PATTERN
 
 | File | What it is |
 | --- | --- |
-| `dxf/Laces Boxing 14OZ - palm+thumb 97%.dxf` | Pattern with Front Palm and Thumb at 97% |
-| `dxf/Laces Boxing 14OZ - palm+thumb 96%.dxf` | The same at 96% |
-| `dxf/Laces Boxing 14OZ - palm+thumb 95%.dxf` | The same at 95% |
+| `dxf/archives/Laces Boxing 14OZ - palm+thumb 97%.dxf` | Pattern with Front Palm and Thumb at 97% |
+| `dxf/archives/Laces Boxing 14OZ - palm+thumb 96%.dxf` | The same at 96% |
+| `dxf/archives/Laces Boxing 14OZ - palm+thumb 95%.dxf` | The same at 95% |
 | `print/thumb-and-palm-97-A4.pdf` (and `-96`, `-95`) | True-size A4 print of the Palm and Thumb |
 | `renders/palm-over-chone-with-cuff-97.png` (and `-96`, `-95`) | The Palm over the original Chone and Cuff |
 | `scripts/scale_palm_thumb.py` | Scales the Palm and Thumb together; won't overwrite |
@@ -202,9 +202,9 @@ From the repo root. Add `uv run --with ezdxf --with matplotlib` in front if the 
 
 ```sh
 for p in 97 96 95; do
-  python scripts/scale_palm_thumb.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - palm+thumb $p%.dxf" 0.$p
-  python scripts/print_pdf.py "dxf/Laces Boxing 14OZ - palm+thumb $p%.dxf" print/thumb-and-palm-$p-A4.pdf
-  python scripts/overlay_palm.py "dxf/Laces Boxing 14OZ - palm+thumb $p%.dxf" renders/palm-over-chone-with-cuff-$p.png
+  python scripts/scale_palm_thumb.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - palm+thumb $p%.dxf" 0.$p
+  python scripts/print_pdf.py "dxf/archives/Laces Boxing 14OZ - palm+thumb $p%.dxf" print/thumb-and-palm-$p-A4.pdf
+  python scripts/overlay_palm.py "dxf/archives/Laces Boxing 14OZ - palm+thumb $p%.dxf" renders/palm-over-chone-with-cuff-$p.png
 done
 ```
 

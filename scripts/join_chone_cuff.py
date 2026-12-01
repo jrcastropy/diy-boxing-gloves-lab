@@ -4,7 +4,7 @@ The cuff is moved (not rotated or scaled) so its top OUTER line sits exactly on
 the Chone's bottom INNER line, centred on it. Chone is drawn in black, Chone
 Cuff in blue, and the joining line in red.
 
-Usage: python scripts/join_chone_cuff.py "dxf/Laces Boxing 14OZ (1).dxf" renders/chone-with-cuff.png
+Usage: python scripts/join_chone_cuff.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/chone-with-cuff.png
 """
 import sys
 

@@ -5,7 +5,7 @@ place on the sheet. The Chone Cuff is scaled by the same amount about its top-le
 outer corner, so its top outer edge stays exactly as long as the Chone's bottom
 outer edge. Nothing else changes.
 
-Usage: python scripts/scale_chone.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - chone 110%.dxf" 1.10
+Usage: python scripts/scale_chone.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - chone 110%.dxf" 1.10
 """
 import sys
 

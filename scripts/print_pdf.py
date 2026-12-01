@@ -11,7 +11,7 @@ Every page has:
 Page 2 also has horizontal 6-inch and 15 cm rulers.
 1 drawing unit = 1 inch on paper. Print at 100% / "Actual size" (NOT "Fit to page").
 
-Usage: python scripts/print_pdf.py "dxf/Laces Boxing 14OZ - palm 96%.dxf" print/thumb-and-palm-A4.pdf [piece ...]
+Usage: python scripts/print_pdf.py "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" print/thumb-and-palm-A4.pdf [piece ...]
        pieces default to "Front Palm" "Thumb"; e.g. add "Chone Cuff" for a cuff-only PDF.
 """
 import sys

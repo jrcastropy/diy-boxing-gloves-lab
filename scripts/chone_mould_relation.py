@@ -5,7 +5,7 @@ is most even, and reports the gap region by region. Also compares Mould 2 to
 Mould 1 and the Cuff Mould to the Chone Cuff.
 
 Usage: uv run --with ezdxf --with shapely --with matplotlib --with scipy \
-       python scripts/chone_mould_relation.py "dxf/Laces Boxing 14OZ (1).dxf" renders/chone-mould-relation.png
+       python scripts/chone_mould_relation.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/chone-mould-relation.png
 """
 import sys
 import ezdxf, numpy as np, matplotlib

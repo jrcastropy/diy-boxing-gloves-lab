@@ -13,7 +13,7 @@ Refuses to overwrite an existing file.
 
 Usage: python scripts/swap_config_outline.py CONFIG ITEM_KEY OLD_DXF NEW_DXF OUT_CONFIG [HANDLE]
   python scripts/swap_config_outline.py viewer/config/chone-fit-manual-test-minified-chone.json item3 \
-    "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf" \
+    "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf" \
     viewer/config/chone-fit-manual-test-minified-chone-thumb+0.5in.json
 HANDLE is the piece's outline in the DXF (default 320, Mould 1).
 """

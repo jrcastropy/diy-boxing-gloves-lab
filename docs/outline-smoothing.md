@@ -6,7 +6,7 @@ The Mould 1 outline was refitted as one smooth ("fair") curve plus one straight 
 
 | | Before | After |
 | --- | --- | --- |
-| File | `dxf/Laces Boxing 14OZ - mould1 minified chone - edited - edited.dxf` | `dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf` |
+| File | `dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - edited.dxf` | `dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf` |
 | Outline (piece `320`) | 486 tiny curves | 172 smooth curves + 1 straight edge |
 | Joins that bend | 18 kinks over 2°, the worst 14.6° | only the 2 bottom corners |
 | Area | 81.603 sq in | 81.659 sq in (+0.07%) |
@@ -32,7 +32,7 @@ The outline was read as its exact Bézier chain (`entity_chain` in `scripts/dxf_
 
 - the angle between the curve arriving at it and the curve leaving it;
 - whether each piece is a straight line;
-- whether its start point is still the one in the original DXF, `dxf/Laces Boxing 14OZ - mould1 minified chone.dxf`.
+- whether its start point is still the one in the original DXF, `dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf`.
 
 That gave three kinds of places:
 

@@ -11,19 +11,19 @@ corner and the rest of Mould 1 stay put.
 
 Preview (no DXF written): several amounts side by side in one image.
   uv run --with ezdxf --with shapely --with matplotlib python scripts/lengthen_mould_thumb.py preview \
-    "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" renders/mould1-thumb-longer-preview.png 0.25 0.5 0.75
+    "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" renders/mould1-thumb-longer-preview.png 0.25 0.5 0.75
 Same amounts, each laid inside the Chone, with and without the current Mould 1 behind (2 images each):
   uv run --with ezdxf --with shapely --with matplotlib python scripts/lengthen_mould_thumb.py preview-in-chone \
-    "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" renders 0.25 0.5 0.75
+    "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" renders 0.25 0.5 0.75
 For an outline that is already smooth curves (the smoothed Mould 1), use write-smooth instead of write: it moves only
 the thumb's own curves, so the rest of the outline (corners, straight bottom edge) stays exactly as it is:
   uv run --with ezdxf --with shapely --with matplotlib --with scipy python scripts/lengthen_mould_thumb.py write-smooth \
-    "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" \
-    "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.5in.dxf" renders/mould1-smoothed-thumb-longer-0.5in.png 0.5
+    "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" \
+    "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.5in.dxf" renders/mould1-smoothed-thumb-longer-0.5in.png 0.5
 Add --name NAME (e.g. --name smoothed) to name the previews mould1-NAME-thumb-longer-... and label the current Mould 1 as NAME.
 Write a DXF (Mould 1 replaced in place, same handle) and a check render; refuses to overwrite:
   uv run --with ezdxf --with shapely --with matplotlib python scripts/lengthen_mould_thumb.py write \
-    "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf" \
+    "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf" \
     renders/mould1-minified-chone-thumb-longer-0.5in.png 0.5
 """
 import sys

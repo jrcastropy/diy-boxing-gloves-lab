@@ -8,7 +8,7 @@
 Both stay in the same spot on the sheet. Scaling both by the same amount keeps the
 Thumb seam matched. The source DXF is not modified, and the output must not exist yet.
 
-Usage: python scripts/scale_palm_thumb.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - palm+thumb 95%.dxf" 0.95
+Usage: python scripts/scale_palm_thumb.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - palm+thumb 95%.dxf" 0.95
 """
 import sys
 from pathlib import Path

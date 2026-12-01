@@ -13,10 +13,10 @@ the thumb is fully narrower right from the neck without a step. The rest of Moul
 Preview (no DXF written): one image per DXF and amount, laid inside the Chone like
 renders/mould1-minified-chone.png, with the DXF's own Mould 1 drawn behind in grey.
   uv run --with ezdxf --with shapely --with matplotlib python scripts/slim_mould_thumb.py preview-in-chone \
-    renders 0.125,0.25 "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" ...
+    renders 0.125,0.25 "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" ...
 Write a DXF (Mould 1 replaced in place, same handle) and a check render; refuses to overwrite:
   uv run --with ezdxf --with shapely --with matplotlib python scripts/slim_mould_thumb.py write \
-    "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" OUT.dxf OUT.png 0.125
+    "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" OUT.dxf OUT.png 0.125
 """
 import math
 import sys

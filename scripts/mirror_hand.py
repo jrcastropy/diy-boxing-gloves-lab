@@ -20,7 +20,7 @@ mat: a laid-out mat file mirrored as a whole about the design's centre. Each mat
   the gaps between pieces are checked to be unchanged.
 
 Usage:
-  python scripts/mirror_hand.py right-sheet dxf/latest.dxf "dxf/<name> - right hand.dxf"
+  python scripts/mirror_hand.py right-sheet dxf/archives/latest.dxf "dxf/<name> - right hand.dxf"
   python scripts/mirror_hand.py left-sheet "dxf/<name> - right hand.dxf" "dxf/<name> - left hand.dxf"
   python scripts/mirror_hand.py mat "dxf/<mat>.dxf" "dxf/<new mat>.dxf"
 All refuse to overwrite.

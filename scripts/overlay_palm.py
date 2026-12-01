@@ -7,7 +7,7 @@ Chone/Cuff join (the cuff's top-left outer corner).
 
 Colours: Chone black, Chone Cuff blue, Front Palm red.
 
-Usage: python scripts/overlay_palm.py "dxf/Laces Boxing 14OZ (1).dxf" renders/palm-over-chone-with-cuff.png [scale]
+Usage: python scripts/overlay_palm.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/palm-over-chone-with-cuff.png [scale]
        scale defaults to 1.0 (as drawn); e.g. 0.96 for 96%.
 """
 import math

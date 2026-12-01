@@ -10,7 +10,7 @@ Writes a copy of the DXF (Mould 1 replaced in place, same handle) and a check re
 Refuses to overwrite an existing file.
 
 Usage: uv run --with ezdxf --with shapely --with matplotlib python scripts/mould1_from_chone_scaled.py \
-  "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" \
+  "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" \
   renders/mould1-minified-chone.png
 """
 import math

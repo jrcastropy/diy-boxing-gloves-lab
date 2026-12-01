@@ -4,7 +4,7 @@ The palm and everything inside it (inner line, lace slot, holes, dashed lines, l
 are scaled uniformly about the palm's thumb-notch corner (outer line), so the piece
 stays in the same spot on the sheet. The original DXF is not modified.
 
-Usage: python scripts/scale_palm.py "dxf/Laces Boxing 14OZ (1).dxf" "dxf/Laces Boxing 14OZ - palm 96%.dxf" 0.96
+Usage: python scripts/scale_palm.py "dxf/archives/Laces Boxing 14OZ (1).dxf" "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" 0.96
 """
 import sys
 

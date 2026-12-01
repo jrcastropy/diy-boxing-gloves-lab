@@ -1,8 +1,8 @@
 """Serve the Chone Fit Lab from the repo, so it can read the DXFs and save edited ones into dxf/.
 
 Serves the whole repo (read-only) on http://localhost:PORT, so the viewer at /viewer/chone-fit-lab.html can open
-dxf/*.dxf straight from the repo. The Edit pattern tab saves through POST /api/save-dxf with
-{ "path": "dxf/<name>.dxf", "text": ..., "overwrite": bool }. It only writes .dxf files directly inside dxf/, refuses
+dxf/archives/*.dxf straight from the repo. The Edit pattern tab saves through POST /api/save-dxf with
+{ "path": "dxf/archives/<name>.dxf", "text": ..., "overwrite": bool }. It only writes .dxf files directly inside dxf/archives/, refuses
 to replace an existing file unless overwrite is true (409), and listens on this computer only (127.0.0.1).
 
 Usage: python3 scripts/serve_viewer.py [PORT]    then open http://localhost:8000/viewer/chone-fit-lab.html
@@ -14,7 +14,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-DXF_DIR = (REPO / "dxf").resolve()
+DXF_DIR = (REPO / "dxf" / "archives").resolve()
 MAX = 64 * 1024 * 1024
 
 
@@ -44,7 +44,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(400, {"error": "bad request"})
         dst = (REPO / rel).resolve()
         if dst.parent != DXF_DIR or dst.suffix.lower() != ".dxf":
-            return self.reply(403, {"error": "can only save .dxf files directly inside dxf/"})
+            return self.reply(403, {"error": "can only save .dxf files directly inside dxf/archives/"})
         if "SECTION" not in text or "ENTITIES" not in text:
             return self.reply(400, {"error": "that isn't a DXF"})
         if dst.exists() and not overwrite:

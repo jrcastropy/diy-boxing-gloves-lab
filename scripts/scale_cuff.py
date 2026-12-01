@@ -4,7 +4,7 @@ bottom edge (outer line). Everything else is left untouched.
 The cuff is scaled uniformly about its top-left outer corner, so it stays in the same
 spot on the sheet. Scale = Chone bottom outer / Cuff top outer.
 
-Usage: python scripts/scale_cuff.py "dxf/Laces Boxing 14OZ - palm 96%.dxf" "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf"
+Usage: python scripts/scale_cuff.py "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf"
 """
 import sys
 

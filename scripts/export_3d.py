@@ -6,7 +6,7 @@ Mould 1 is flipped and placed inside the Chone where the gap is most even;
 Mould 2 is placed inside Mould 1 the same way.
 
 Usage: uv run --with ezdxf --with shapely --with scipy python scripts/export_3d.py \
-       "dxf/Laces Boxing 14OZ (1).dxf" viewer/glove-data.js
+       "dxf/archives/Laces Boxing 14OZ (1).dxf" viewer/glove-data.js
 """
 import json, math, sys
 import ezdxf, numpy as np, shapely

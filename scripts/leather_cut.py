@@ -20,7 +20,7 @@ both edges keep their length. The Cuff is rewritten as a closed polyline.
 
 Step 4 (trim-cuff): the Cuff's bottom is cut straight across so it lines up with
 the Front Palm's bottom edge in the finished glove. The placement comes from the
-reference pattern (normally dxf/latest.dxf), the same rule as overlay_palm.py:
+reference pattern (normally dxf/archives/latest.dxf), the same rule as overlay_palm.py:
 the Cuff's top outer line on the Chone's bottom inner line, and the palm's lower
 thumb-notch corner on the left end of that join.
 
@@ -46,12 +46,12 @@ opens on the mat, top-left at the page's top-left. A design with its bottom at
 y = 0 opens entirely above the mat.
 
 Usage:
-  python scripts/leather_cut.py clean dxf/latest.dxf "dxf/<new name>.dxf"
+  python scripts/leather_cut.py clean dxf/archives/latest.dxf "dxf/<new name>.dxf"
   python scripts/leather_cut.py split-chone "dxf/<step 1>.dxf" "dxf/<new name>.dxf"
   python scripts/leather_cut.py join-edges "dxf/<step 2>.dxf" "dxf/<new name>.dxf"
-  python scripts/leather_cut.py trim-cuff "dxf/<step 3>.dxf" "dxf/<new name>.dxf" dxf/latest.dxf
-  python scripts/leather_cut.py layout "dxf/Laces Boxing 14OZ - leather cut - step4 cuff bottom trimmed to palm.dxf" 14 15
-    (writes "dxf/Laces Boxing 14OZ - leather cut - 14x15 mat <n> of <m> - studio top 10mm edge 10mm gap.dxf"
+  python scripts/leather_cut.py trim-cuff "dxf/<step 3>.dxf" "dxf/<new name>.dxf" dxf/archives/latest.dxf
+  python scripts/leather_cut.py layout "dxf/archives/Laces Boxing 14OZ - leather cut - step4 cuff bottom trimmed to palm.dxf" 14 15
+    (writes "dxf/archives/Laces Boxing 14OZ - leather cut - 14x15 mat <n> of <m> - studio top 10mm edge 10mm gap.dxf"
     and renders/leather-cut-mat14x15-mat<n>-10mm-edge-10mm-gap.png)
   python scripts/leather_cut.py layout "dxf/<step 4>.dxf" 12 24 chone-body,chone-cuff,chone-thumb,thumb-panel "chone colour"
     (only those pieces, all on one mat: "dxf/... leather cut - chone colour 12x24 - studio top 10mm edge 10mm gap.dxf"

@@ -1,68 +1,78 @@
 # DXF patterns
 
-Pattern files for the 14 oz lace-up boxing glove. They're plain-text DXF (AutoCAD 2018 format), with units in inches. Each sheet holds every piece of the glove: Front Palm, linings, Chone, Chone Cuff, Thumb, Thumb Panel, the two foam Moulds, the Cuff Mould and a scale bar.
+Pattern files for the 14 oz lace-up boxing glove, in plain-text DXF with units in inches. The current files are in one folder per hand, then one folder per machine. Everything older is in [`archives/`](archives/), with its own [README](archives/README.md).
 
-The scale bar drawn on the sheet doesn't match the file's units, so use the file's inches. [`../PATTERN-NOTES.md`](../PATTERN-NOTES.md) has the details.
+```
+dxf/
+  left/
+    regular-printer/
+      left-regular-printer.dxf
+    cutting-machine/
+      left-cutting-machine-chone-colour.dxf
+      left-cutting-machine-palm-colour.dxf
+      items/
+        palm.dxf  thumb.dxf  chone-body.dxf  chone-thumb.dxf  chone-cuff.dxf  thumb-panel.dxf
+  right/          (the same, for the right hand)
+  latest/         copies of the six files above (not the items), in one folder
+  archives/       every older and working DXF
+```
 
-## `latest.dxf`
+## Two Thumb sizes, both correct
 
-**`latest.dxf` is always the current working pattern.** It's a byte-for-byte copy of one of the named DXFs below. Point to `latest.dxf` rather than a long filename. When a new DXF is made the latest, it gets copied over `latest.dxf` and this section is updated.
-
-- **Copy of:** `Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf`
-- **Since:** 2026-11-28, replacing the `smoothed all thumb +0.75in` DXF
-- **What's new:** Mould 1's thumb is another 2 cm (0.787") longer than in `+0.75in`, after a test fit showed `+0.75in` was still 2 cm short. Thumb neck to tip went from 7.39 cm (base `smoothed all.dxf`) to 11.29 cm.
-- **What was edited:** only the curves of Mould 1's thumb. The rest of Mould 1's outline, both bottom corners and every other piece are exactly as in `smoothed all.dxf`.
-- **What was deleted:** nothing.
-- **A4 print:** `../print/mould1-smoothed-thumb+0.75in+2cm-A4-tiled-butt.pdf` (3 pages, butt joins)
-
-## `latest-cutting-machine-<colour>-colour-<mat>.dxf`
-
-**These three files are the current ready-to-cut leather files for the cutting machine (Silhouette Cameo 4 Plus), one mat per leather colour.** Each is a byte-for-byte copy of one of the named "leather cut ... colour" DXFs below. Cut the Chone-colour leather on the 12"×24" mat, and the palm-colour leather on whichever mat is loaded. They hold only the leather pieces, so they don't replace `latest.dxf`, which stays the full glove pattern.
-
-| Pointer | Copy of | Pieces |
+| Machine | Thumb | Seam edge (tip to tip) |
 | --- | --- | --- |
-| `latest-cutting-machine-chone-colour-12x24.dxf` | `Laces Boxing 14OZ - leather cut - chone colour 12x24 - studio top 10mm edge 10mm gap.dxf` | Chone body (upright), Chone thumb (upright), Chone Cuff (turned 90°), Thumb Panel (lying flat). 12"×24" only. |
-| `latest-cutting-machine-palm-colour-12x24.dxf` | `Laces Boxing 14OZ - leather cut - palm colour 12x24 - studio top 10mm edge 10mm gap.dxf` | Front Palm (90°), Thumb |
-| `latest-cutting-machine-palm-colour-14x15.dxf` | `Laces Boxing 14OZ - leather cut - palm colour 14x15 - studio top 10mm edge 10mm gap.dxf` | Front Palm (90°), Thumb (same pieces as the 12x24 file) |
+| Regular printer (A4, cut by hand) | **100%**, 6.216" × 3.686" | 159.6 mm |
+| Cutting machine (Silhouette Cameo 4 Plus) | **105.01%**, 6.53" × 3.87" | 167.6 mm |
 
-- **Since:** 2026-11-28, replacing the four mat-number pointers (`latest-cutting-machine-14x15-mat1.dxf`, `-mat2`, `latest-cutting-machine-12x24-mat1.dxf`, `-mat2`), which mixed colours on each mat and had 5 mm gaps with no edge margin. Those four pointers are removed; the named mat files they copied are kept.
-- **What's new:** pieces are grouped by leather colour, one mat per colour. Every piece is at least 10 mm from the mat's edges and 10 mm from the next piece. The design's top-left is 10 mm in from the mat's top-left (x = 10 mm, y = −10 mm), y running negative, so Silhouette Studio with Import "As is" opens it on the mat. How to open them: [`../docs/silhouette-studio.md`](../docs/silhouette-studio.md).
-- **Made from:** `latest.dxf` (at the time, a copy of `smoothed all thumb +0.75in +2cm`), through steps 1–4 and `layout` (with a piece list per colour) of `scripts/leather_cut.py`
-- **What's in it:** only outer cut lines and real holes; each piece is on its own layer; no mat border. Holes: 1 on the Chone mat, 30 on each palm mat.
-- **What was edited:**
+Printed at 100%, the Thumb is the right size. Cut at 100% on the machine, it came out 8 mm short of the Front Palm's thumb notch when sewn edge to edge, so the machine files use 105%. Both are intended; don't change one to match the other. Everything else is the same size in both: the Front Palm is at 96%.
+
+## Regular printer: `<hand>/regular-printer/<hand>-regular-printer.dxf`
+
+The full pattern sheet for one hand: every piece (Front Palm, linings, Chone, Chone Cuff, Thumb, Thumb Panel, the foam Moulds, the Cuff Mould) with inner lines, holes, dash marks, lettering and the scale bar. Thumb at 100%.
+
+| File | Copy of (in `archives/`) |
+| --- | --- |
+| `left/regular-printer/left-regular-printer.dxf` | `Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm - left hand.dxf` |
+| `right/regular-printer/right-regular-printer.dxf` | `Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm - right hand.dxf` |
+
+- **Since:** 2026-12-01, replacing `archives/latest.dxf` (the `+2cm` sheet, which had a right-hand Chone set and a left-hand palm set on one sheet).
+- **What's new:** one sheet per hand. On the right-hand sheet the Front Palm and Thumb are mirrored so every piece is for the right hand; the left-hand sheet is the right one mirrored whole, with the lettering flipped back so it reads normally.
+- **What was edited:** only the mirroring, and on the right sheet the Thumb is slid 0.98" left to clear the Chone. Sizes are unchanged from the `+2cm` sheet.
+- **What was deleted:** nothing.
+- **A4 print:** `../print/mould1-smoothed-thumb+0.75in+2cm-A4-tiled-butt.pdf` (made from the `+2cm` sheet, so its Front Palm and Thumb are drawn for the left hand; flip them for the right).
+
+## Cutting machine: `<hand>/cutting-machine/`
+
+Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per leather colour. Only the leather pieces, **outer cut line only (no holes)**. Every piece is at least 10 mm from the mat's edges and 10 mm from the next piece. Moved for Silhouette Studio: y runs negative, so the design opens on the mat. How to open them: [`../docs/silhouette-studio.md`](../docs/silhouette-studio.md).
+
+| File | Pieces | Copy of (in `archives/cut files - thumb 105% - outer edge only/`) |
+| --- | --- | --- |
+| `<hand>-cutting-machine-chone-colour.dxf` | Chone body (upright), Chone thumb (upright), Chone Cuff (turned 90°), Thumb Panel (lying flat) | left: `Laces Boxing 14OZ - leather cut - left hand - chone colour 12x24 - studio top 10mm edge 10mm gap - outer edge only.dxf`; right: `... - right hand - chone colour 12x24 - studio top 10mm edge 10mm gap - outer edge only.dxf` |
+| `<hand>-cutting-machine-palm-colour.dxf` | Front Palm (90°), Thumb at 105% (below the palm) | `Laces Boxing 14OZ - leather cut - <hand> hand - palm colour 12x24 - thumb 105% - studio top 10mm edge 10mm gap - outer edge only.dxf` |
+
+- **Since:** 2026-12-01, replacing `archives/latest-cutting-machine-chone-colour-12x24.dxf` and the two `latest-cutting-machine-palm-colour-*` files.
+- **What's new:** one folder per hand (both hands were already there as separate mats). The Thumb is at 105%. Only the 12"×24" mat is used: with the 105% Thumb and 10 mm spacing, the palm colour doesn't fit the 14"×15" mat. The bigger Thumb sits below the palm, so the palm-colour design starts 4.41" down the mat.
+- **What was edited** (from the printer sheet, by `scripts/leather_cut.py`, `scale_thumb.py` and `mirror_hand.py`):
   - The Chone is split from the thumb notch to the bottom corner, with 5 mm added on both sides of the cut.
   - 5 mm is added below the Chone's bottom edge and above the Cuff's top edge.
   - 0.32" (8.1 mm) is cut off the Cuff's bottom so it lines up with the Front Palm's bottom edge.
-- **What was deleted:** inner lines, the palm's dash marks, the lettering, the moulds, the linings and the scale bar.
-- **Images:** `../renders/leather-cut-chone-colour-12x24-10mm-edge-10mm-gap.png`, `../renders/leather-cut-palm-colour-12x24-10mm-edge-10mm-gap.png`, `../renders/leather-cut-palm-colour-14x15-10mm-edge-10mm-gap.png` (drawn as Studio shows the mat)
+  - The Thumb is scaled 105.01% about its centre.
+- **What was deleted:** every hole (30 on the palm mat, 1 on the Chone mat), inner lines, the palm's dash marks, the lettering, the moulds, the linings and the scale bar.
+- **Images:** `../renders/outer-edge-only/` (same names as the archive files, `.png`)
 
-## All files
+### `items/`: one piece per file
 
-| File | What it is | Made by |
-| --- | --- | --- |
-| `Laces Boxing 14OZ (1).dxf` | The original pattern, unchanged | — |
-| `Laces Boxing 14OZ - palm 96%.dxf` | The original with the Front Palm scaled to 96%, so it matches the pieces it's sewn to | `scripts/scale_palm.py` |
-| `Laces Boxing 14OZ - palm 96% cuff matched.dxf` | Palm at 96%, plus the Chone Cuff scaled by 100.58%, so its top outer edge matches the Chone's bottom outer edge | `scripts/scale_cuff.py` |
-| `Laces Boxing 14OZ - palm+thumb 95%.dxf` (and `96%`, `97%`) | The "cuff matched" pattern with the Front Palm and the Thumb both at 95% (or 96%, 97%) of their size in that file. Not the same as `palm 96%.dxf`. Original Chone and matched Cuff unchanged. | `scripts/scale_palm_thumb.py` |
-| `Laces Boxing 14OZ - chone 105%.dxf` | The "cuff matched" pattern with the Chone and Chone Cuff at 105%. | `scripts/scale_chone.py` |
-| `Laces Boxing 14OZ - chone 102%.dxf`, `... chone 103%.dxf` | The "cuff matched" pattern with the Chone and Chone Cuff at 102% / 103%. | `scripts/scale_chone.py` |
-| `Laces Boxing 14OZ - chone 110%.dxf` | The same at 110% | `scripts/scale_chone.py` |
-| `Laces Boxing 14OZ - chone 115%.dxf` | The same at 115% | `scripts/scale_chone.py` |
-| `Laces Boxing 14OZ - chone 120%.dxf` | The same at 120% | `scripts/scale_chone.py` |
-| `Mould from Chone - 1in foam.dxf` | **Not a full sheet.** One foam mould designed to fit the original (100%) Chone, for 1" foam. Layer `MOULD` is the mould; layer `CHONE_STITCH_REF` is the Chone's stitch line, for reference. Drawn the same way round as the Chone (the original moulds are mirrored), with the origin at the middle of the Chone's wrist edge. | `scripts/mould_from_chone.py` |
-| `Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf` | **Smoothed Mould 1 (base).** Mould 1 as the minified Chone, thumb reshaped by hand in the viewer's Edit pattern tab, then the whole outline smoothed: 172 smooth curves, a straight level bottom edge and two sharp bottom corners. Only Mould 1 differs from `mould1 minified chone.dxf`. A4 print: `print/mould1-smoothed-A4-tiled-butt.pdf`. | viewer Edit pattern, then smoothing ([`../docs/outline-smoothing.md`](../docs/outline-smoothing.md)) |
-| `Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.25in.dxf` (and `+0.5in`, `+0.75in`) | The smoothed Mould 1 with its thumb 0.25" (0.5", 0.75") longer along its centre line. Only the thumb's own curves moved; the rest of the outline, the other pieces and both bottom corners are exactly as in `smoothed all.dxf`. A4 prints: `print/mould1-smoothed-thumb+0.25in-A4-tiled-butt.pdf` (and `+0.5in`, `+0.75in`). | `scripts/lengthen_mould_thumb.py write-smooth` |
-| `Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf` | The `+0.75in` Mould 1 with its thumb another 2 cm (0.787") longer, after a test showed +0.75" still 2 cm short. Thumb neck to tip 7.39 → 11.29 cm against `smoothed all.dxf`. Only the thumb's curves moved. A4 print: `print/mould1-smoothed-thumb+0.75in+2cm-A4-tiled-butt.pdf`. | `scripts/lengthen_mould_thumb.py write-smooth` |
-| `Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm - right hand.dxf` | **Right-hand sheet.** In the `+2cm` sheet the Chone, Chone Cuff and Thumb Panel are drawn for the right glove but the Front Palm and Thumb for the left. Here the Front Palm and the Thumb (outline, holes, dash marks, inner line) are mirrored left-to-right about their own centre, so every piece is for the right hand. Mirrored, the Thumb no longer nests in the Chone's thumb notch, so it is slid 0.98" left to clear the Chone (0.1" gap); the sheet is that much wider. Their lettering is flipped back so it still reads normally. Nothing else changed. Image: `renders/latest-right-left-hand-compare.png` (middle). | `scripts/mirror_hand.py right-sheet` |
-| `Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm - left hand.dxf` | **Left-hand sheet.** The right-hand sheet mirrored as a whole, so every piece (leather, linings, moulds) is the mirror of its right-hand version. Every block of lettering, and the scale bar, is flipped back in place so it reads normally. Image: `renders/latest-right-left-hand-compare.png` (right). | `scripts/mirror_hand.py left-sheet` |
-| `Laces Boxing 14OZ - leather cut - step1 outlines and holes.dxf` | **Cutting-machine file, step 1 (Cameo 4 Plus).** Only the five leather pieces from `latest.dxf` (Front Palm, Chone, Chone Cuff, Thumb, Thumb Panel), each with only its outer cut line and its real holes (27 on the palm, 1 on the Chone, 3 on the Thumb). Inner lines, dash marks and lettering are removed; moulds, linings and the scale bar are gone. Pieces are where they were on the sheet, each on its own layer named after it. Render: `renders/leather-cut-step1-outlines-and-holes.png`; one image per piece in `renders/leather-cut-step1/`. | `scripts/leather_cut.py clean` |
-| `Laces Boxing 14OZ - leather cut - step2 chone thumb split.dxf` | **Cutting-machine file, step 2.** Step 1 with the Chone (12.20" × 15.37", too big for either mat) cut in two along a straight 5.51" line from the thumb notch to the corner where the bottom edge starts. Both parts get 5 mm added along the cut for the join. The body's bottom edge simply carries on 5 mm; the other strip ends are square. Layers `chone-body` (8.56" × 15.37", keeps the Chone's hole; needs the 12"×24" mat) and `chone-thumb` (5.69" × 6.09"). Other pieces as in step 1. Images: one per piece in `renders/leather-cut-step2/`, split line `renders/leather-cut-step2-chone-split-preview.png`, both ends close up `renders/leather-cut-step2-split-ends-zoom.png`. | `scripts/leather_cut.py split-chone` |
-| `Laces Boxing 14OZ - leather cut - step3 chone and cuff join 5mm.dxf` | **Cutting-machine file, step 3.** Step 2 with 5 mm added below the Chone body's bottom edge and above the Chone Cuff's top edge, so the two butt together with the margin that used to be added by hand when tracing. The added strips have straight up-and-down sides, so both edges keep their length (body 6.33", Cuff 6.13"). Chone body now 8.56" × 15.57" (12"×24" mat), Cuff 6.13" × 5.09". The Cuff is now a closed polyline. Images: one per piece in `renders/leather-cut-step3/`; previews `renders/leather-cut-step3-preview.png` (sides carried on, not used) and `renders/leather-cut-step3-preview-vertical-sides.png` (the one built). | `scripts/leather_cut.py join-edges` |
-| `Laces Boxing 14OZ - leather cut - step4 cuff bottom trimmed to palm.dxf` | **Cutting-machine file, step 4.** Step 3 with the Chone Cuff's bottom cut straight across, 0.32" (8.1 mm) up, so in the finished glove it lines up with the Front Palm's bottom edge. Placement is taken from `latest.dxf` with the same rule as `overlay_palm.py` (Cuff's top outer line on the Chone's bottom inner line; palm's lower thumb-notch corner on the left end of that join). Cuff now 6.13" × 4.77"; other pieces as in step 3. Images: one per piece in `renders/leather-cut-step4/`; preview `renders/leather-cut-step4-preview.png`. | `scripts/leather_cut.py trim-cuff ... dxf/latest.dxf` |
-| `Laces Boxing 14OZ - leather cut - 14x15 mat 1 of 2.dxf`, `... 14x15 mat 2 of 2.dxf` and `... 12x24 mat 1 of 2.dxf`, `... 12x24 mat 2 of 2.dxf` | **Ready-to-cut mat files**, made from step 4, one DXF per mat, with the mat's bottom-left corner at (0, 0) and no border. **Open above the mat in Silhouette Studio**, which counts y downward; use the `studio top` files below. Pieces are at least 5 mm apart and turn only in 90° steps, except the Chone body on 14"×15", which only fits tilted 41° with about 1 mm to spare. **14×15:** mat 1 holds the Chone body (41°), Chone thumb and Thumb; mat 2 holds the Front Palm, Cuff and Thumb Panel. **12×24:** mat 1 holds the Chone body (upright), Front Palm and Thumb Panel; mat 2 holds the Cuff, Chone thumb and Thumb, all within 12"×9.2", so that file also cuts on a 14"×15" mat. Images: `renders/leather-cut-mat14x15-mat<n>.png`, `renders/leather-cut-mat12x24-mat<n>.png`. | `scripts/leather_cut.py layout` |
-| `Laces Boxing 14OZ - leather cut - 14x15 mat 1 of 2 - studio top.dxf` (and `14x15 mat 2`, `12x24 mat 1`, `12x24 mat 2`) | **Ready-to-cut mat files for Silhouette Studio.** The mat files above, moved straight down so each design's top-left corner is at (0, 0) and it runs down to negative y. Shapes, sizes and layout are unchanged (checked: every point moved by the same amount, straight down). Silhouette Studio counts y downward from the page's top, so with Preferences → Import set to **As is**, each opens at true size on the mat, top-left at the page's top-left. Tested in Studio 5.0.402: "Fit to page" shrank 14x15 mat 1 to about 88%, and the unmoved file opened above the mat. Images: as for the mat files above (same layout). | `scripts/leather_cut.py studio-top` (and `layout` now writes these directly) |
-| `Laces Boxing 14OZ - leather cut - chone colour 12x24 - studio top 10mm edge 10mm gap.dxf`, `... palm colour 12x24 - studio top 10mm edge 10mm gap.dxf`, `... palm colour 14x15 - studio top 10mm edge 10mm gap.dxf` | **Ready-to-cut mat files, one per leather colour**, made from step 4. Every piece is at least 10 mm from the mat's edges and 10 mm from the next piece. Moved for Silhouette Studio: the design's top-left is 10 mm in from the mat's top-left (x = 10 mm, y = −10 mm), y running negative. **Chone colour** (12"×24" only): Chone body (upright), Chone thumb (upright), Chone Cuff (90°) and Thumb Panel (lying flat); design 11.191" × 22.984". It only fits on one mat in a different placing order than largest-first, which `layout` finds by trying every order and rotation. **Palm colour**: Front Palm (90°) and Thumb, on 12"×24" (design 11.159" × 10.491") or 14"×15" (13.191" × 11.107"); same pieces, use whichever mat is loaded. Holes: 1 on the Chone mat, 30 on each palm mat. Images, drawn as Studio shows the mat with the 10 mm margin dashed: `renders/leather-cut-chone-colour-12x24-10mm-edge-10mm-gap.png`, `renders/leather-cut-palm-colour-12x24-10mm-edge-10mm-gap.png`, `renders/leather-cut-palm-colour-14x15-10mm-edge-10mm-gap.png`. | `scripts/leather_cut.py layout <step 4> <w> <h> <pieces> "<colour> colour"` |
-| `Laces Boxing 14OZ - leather cut - right hand - palm colour 12x24 - studio top 10mm edge 10mm gap.dxf`, `... right hand - palm colour 14x15 - ...`, `... left hand - chone colour 12x24 - ...` | **Ready-to-cut mats for the other hand.** The colour mats above hold a right-hand Chone set (Chone body, Chone thumb, Cuff, Thumb Panel) and a left-hand palm set (Front Palm, Thumb). These three are those mats mirrored as a whole about the design's centre: **right hand - palm colour** (Front Palm and Thumb for the right glove, 12"×24" or 14"×15") and **left hand - chone colour** (Chone pieces for the left glove, 12"×24"). The unmirrored mats are the right-hand Chone colour and the left-hand palm colour. Design size and Studio position are unchanged (top-left at x = 10 mm, y = −10 mm), and so are the gaps (closest: 11.0 mm, 10.6 mm, 10.2 mm). Mirroring each piece on its own instead would make them overlap. Images, current mat beside the mirrored one: `renders/leather-cut-right-hand-palm-colour-12x24-10mm-edge-10mm-gap.png`, `renders/leather-cut-right-hand-palm-colour-14x15-10mm-edge-10mm-gap.png`, `renders/leather-cut-left-hand-chone-colour-12x24-10mm-edge-10mm-gap.png`. | `scripts/mirror_hand.py mat` |
-| `Laces Boxing 14OZ - leather cut - <hand> hand - <colour> colour <mat> - studio top 2mm edge 3mm gap.dxf`: `right hand - chone colour 12x24`, `left hand - chone colour 12x24`, `left hand - palm colour 12x24`, `right hand - palm colour 12x24`, `left hand - palm colour 14x15`, `right hand - palm colour 14x15` | **Tight ready-to-cut mats, both hands.** The same pieces as the 10 mm mats, packed again with **2 mm** from the mat's edges and **3 mm** between pieces, as short as they'll go. The mat size is only the limit; the design ends where the last piece does. Mat used, top to bottom with the 2 mm edge: **Chone colour 12×24: 20.68"** (525 mm; was about 23.8" with 10 mm), **palm colour 12×24: 9.54"** (242 mm), **palm colour 14×15: 9.31"** (237 mm). Pieces turn only in 90° steps (Chone body 180°, Thumb Panel 90°, as drawn in the images) and are never mirrored. Every placing order and turn is tried; then each piece is pushed up and left in 0.05 mm steps; exact gaps (closest 3.00 mm) and edges (closest 2.00 mm) are checked. The right-hand Chone and left-hand palm mats are packed from the 10 mm colour mats; the other hand's are those mirrored whole, so both hands are the same length. Moved for Studio: the mat's top-left at (0, 0), y running negative, so the design's top-left is 2 mm in. Images, drawn as Studio shows the mat, with the used length marked: `renders/leather-cut-<hand>-hand-<colour>-colour-<mat>-2mm-edge-3mm-gap.png` (six). | `scripts/pack_mat.py` (then `scripts/mirror_hand.py mat` for the other hand, `pack_mat.py draw` for its image) |
+`palm.dxf`, `thumb.dxf` (palm colour) and `chone-body.dxf`, `chone-thumb.dxf`, `chone-cuff.dxf`, `thumb-panel.dxf` (Chone colour), for cutting a single piece. Each is that piece from the hand's mat, unchanged and turned as on the mat, moved so its top-left is 10 mm in from the mat's top-left (x = 10 mm, y = −10 mm). Made by `scripts/split_items.py`.
 
-The Chone is scaled because, at 100%, it's too small to cover the 2" of foam. See "The Chone is too small" in [`../PATTERN-NOTES.md`](../PATTERN-NOTES.md).
+| Item | W × H (in Studio, ⌘A) |
+| --- | --- |
+| `palm.dxf` | 11.159 × 6.472 in |
+| `thumb.dxf` | 6.466 × 3.981 in |
+| `chone-body.dxf` | 8.563 × 15.569 in |
+| `chone-thumb.dxf` | 5.691 × 6.090 in |
+| `chone-cuff.dxf` | 4.771 × 6.134 in |
+| `thumb-panel.dxf` | 7.315 × 0.451 in |
+
+## `latest/`
+
+Byte-for-byte copies of the six files above, so they're all in one place: `left-regular-printer.dxf`, `right-regular-printer.dxf`, `left-cutting-machine-chone-colour.dxf`, `left-cutting-machine-palm-colour.dxf`, `right-cutting-machine-chone-colour.dxf`, `right-cutting-machine-palm-colour.dxf`. When a current file is replaced, its copy here is replaced too.

@@ -15,7 +15,7 @@ The Chone is the outermost layer, so it uses up more of its length going around 
 ## Pipeline
 
 ```
-dxf/Laces Boxing 14OZ (1).dxf
+dxf/archives/Laces Boxing 14OZ (1).dxf
         │  scripts/export_3d.py  (Python: ezdxf, shapely, scipy)
         ▼
 viewer/glove-data.js      flat triangle meshes, in inches
@@ -28,7 +28,7 @@ To rebuild the data after changing the DXF:
 
 ```sh
 uv run --with ezdxf --with shapely --with matplotlib --with scipy \
-  python scripts/export_3d.py "dxf/Laces Boxing 14OZ (1).dxf" viewer/glove-data.js
+  python scripts/export_3d.py "dxf/archives/Laces Boxing 14OZ (1).dxf" viewer/glove-data.js
 ```
 
 To view it locally, serve the folder rather than opening the file directly, because the page loads `glove-data.js` and three.js modules:

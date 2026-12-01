@@ -18,9 +18,9 @@ generated from real units, and a small map showing where the page goes.
 Print at 100% / "Actual size" (NOT "Fit to page").
 Needs: ezdxf, matplotlib, shapely.
 
-Usage: python scripts/print_free.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" print/chone-A4-tiled-butt.pdf "Chone"
+Usage: python scripts/print_free.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" print/chone-A4-tiled-butt.pdf "Chone"
        several pieces go into one PDF, one after the other:
-       python scripts/print_free.py "dxf/Laces Boxing 14OZ (1).dxf" print/moulds-A4-tiled-butt.pdf "Mould 1" "Mould 2"
+       python scripts/print_free.py "dxf/archives/Laces Boxing 14OZ (1).dxf" print/moulds-A4-tiled-butt.pdf "Mould 1" "Mould 2"
 """
 import sys
 from pathlib import Path

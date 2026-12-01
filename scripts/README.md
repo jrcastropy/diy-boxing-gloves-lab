@@ -14,6 +14,7 @@ Libraries: `ezdxf` and `matplotlib` for all of them. Some also need `shapely`, `
 | `join_chone_cuff.py` | Moves the Chone Cuff so its top outer line sits on the Chone's bottom inner line, and draws the two as one image. Also provides `horizontal_edge` and the piece handles. |
 | `overlay_palm.py` | Lays the Front Palm, optionally scaled, over the joined Chone and Chone Cuff. |
 | `compare_thumb_seam.py` | Straightens the two edges of the Thumb seam and draws them side by side at true length. |
+| `thumb_seam_3d.py` | Writes `viewer/thumb-seam-3d.html`, a 3D view (three.js) of the Thumb sewn edge to edge onto the Front Palm's thumb notch, matched by distance along the edge: start at A, centred or at B, Thumb direction, fold angle. Extra length past A or B shows in red. Uses the cut lines; only the seam edges are exact. Template: `thumb_seam_3d.html`. Usage: `python scripts/thumb_seam_3d.py dxf/archives/latest.dxf viewer/thumb-seam-3d.html` |
 | `chone_vs_mould.py` | Lays foam Mould 1 inside the Chone at several sizes, coloured by how much room is left to wrap the foam. It writes `renders/chone-vs-mould1.png` (fixed input and output, no arguments). |
 | `compare_mould1_outlines.py` | Overlays Mould 1 from several DXFs (whole mould and a thumb close-up) and labels each thumb's neck-to-tip length, measured on the first one's centre line. Refuses to overwrite. |
 | `measure_thumb_reach.py` | Straight-line distance from Mould 1's thumb tip (where the centre line meets the outline) to the wrist corner on the thumb side, for several DXFs, drawn in one image. Refuses to overwrite. |
@@ -34,6 +35,9 @@ Libraries: `ezdxf` and `matplotlib` for all of them. Some also need `shapely`, `
 | `lengthen_mould_thumb.py` | Makes Mould 1's thumb longer by a set amount, stretched evenly along the line from the middle of the thumb's neck to its tip. The neck, the wrist corner and the rest of Mould 1 stay put. `preview` and `preview-in-chone` modes draw options without writing a DXF; `write` makes the DXF; `write-smooth` does it for an outline that is already smooth curves (the smoothed Mould 1) by moving only the thumb's own curves, so the corners and the rest of the outline stay exact. `--name` labels previews of a different Mould 1. Refuses to overwrite an existing file. |
 | `mirror_hand.py` | Makes right-hand and left-hand versions. `right-sheet`: mirrors the Front Palm and Thumb of the full sheet (they were drawn for the left hand) and slides the Thumb clear of the Chone. `left-sheet`: mirrors a whole right-hand sheet. Both flip each block of lettering back so it reads normally. `mat`: mirrors a laid-out cutting mat as a whole, keeping its size, Studio position and gaps. Refuses to overwrite an existing file. |
 | `pack_mat.py` | Packs a cutting mat's pieces as short as possible: 2 mm from the mat's edges and 3 mm between pieces by default; the mat size is only the limit. Tries every placing order and 90° turn on a 1 mm grid, then tightens with the exact shapes and checks the gaps. Writes the DXF moved for Silhouette Studio and a PNG of the mat with the used length marked. `draw` makes the PNG for an existing mat file. Refuses to overwrite an existing file. |
+| `scale_thumb.py` | Scales the whole Thumb uniformly about its centre so its seam edge (curved top edge, tip to tip, cut line) gets a set number of mm longer. `sheet` for a pattern sheet (slides the Thumb clear of other pieces), `mat` for a cutting mat (pack it again after). Refuses to overwrite. |
+| `outer_edge_only.py` | Copies cutting-mat DXFs into a folder with every hole removed, leaving only each piece's outer cut line. Refuses to overwrite. |
+| `split_items.py` | Splits cutting-mat DXFs into one DXF per piece (`palm`, `thumb`, `chone-body`, …), each moved so its top-left is 10 mm in from the mat's top-left for Silhouette Studio. Makes `dxf/<hand>/cutting-machine/items/`. Refuses to overwrite. |
 | `slim_mould_thumb.py` | Makes Mould 1's thumb narrower by a set amount on each side, keeping its round tip and its length. Full narrowing from the neck out (the bottom edge fades out toward the wrist). `preview-in-chone` draws options; `write` makes the DXF. Refuses to overwrite. |
 | `swap_config_outline.py` | Copies a viewer config and swaps one item's outline (one that came in through the DXF import) for the same piece from another DXF. It finds the import's mirror and shift by matching the old DXF, so the new outline lands in the same place. Bends, poses and the other items are kept. Refuses to overwrite an existing file. |
 | `dxf_link.py` | Shared helper: finds which DXF piece a viewer item is and gives its link (file, handle, mirror, turn, shift) and its outline as Bézier curves, for the viewer's Edit pattern tab. |
@@ -61,72 +65,72 @@ Libraries: `ezdxf` and `matplotlib` for all of them. Some also need `shapely`, `
 These are the commands used to make the files in this repo. Add `uv run --with ezdxf --with matplotlib --with shapely --with scipy` in front of any of them if you don't have the libraries installed.
 
 ```sh
-python scripts/render_pieces.py "dxf/Laces Boxing 14OZ - palm 96%.dxf" renders
-python scripts/join_chone_cuff.py "dxf/Laces Boxing 14OZ (1).dxf" renders/chone-with-cuff.png
-python scripts/overlay_palm.py "dxf/Laces Boxing 14OZ (1).dxf" renders/palm-over-chone-with-cuff.png 0.96
-python scripts/compare_thumb_seam.py "dxf/Laces Boxing 14OZ (1).dxf" renders/thumb-seam-compare.png 0.96
+python scripts/render_pieces.py "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" renders
+python scripts/join_chone_cuff.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/chone-with-cuff.png
+python scripts/overlay_palm.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/palm-over-chone-with-cuff.png 0.96
+python scripts/compare_thumb_seam.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/thumb-seam-compare.png 0.96
 python scripts/chone_vs_mould.py
-python scripts/chone_mould_relation.py "dxf/Laces Boxing 14OZ (1).dxf" renders/chone-mould-relation.png
+python scripts/chone_mould_relation.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/chone-mould-relation.png
 
-python scripts/print_free.py "dxf/Laces Boxing 14OZ (1).dxf" print/moulds-A4-tiled-butt.pdf "Mould 1" "Mould 2"
+python scripts/print_free.py "dxf/archives/Laces Boxing 14OZ (1).dxf" print/moulds-A4-tiled-butt.pdf "Mould 1" "Mould 2"
 
-python scripts/scale_palm.py "dxf/Laces Boxing 14OZ (1).dxf" "dxf/Laces Boxing 14OZ - palm 96%.dxf" 0.96
-python scripts/scale_cuff.py "dxf/Laces Boxing 14OZ - palm 96%.dxf" "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf"
-python scripts/scale_chone.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - chone 105%.dxf" 1.05
-python scripts/scale_chone.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - chone 102%.dxf" 1.02
-python scripts/overlay_palm.py "dxf/Laces Boxing 14OZ - chone 102%.dxf" renders/palm-over-chone-with-cuff-102.png
-python scripts/scale_chone.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - chone 103%.dxf" 1.03
-python scripts/overlay_palm.py "dxf/Laces Boxing 14OZ - chone 103%.dxf" renders/palm-over-chone-with-cuff-103.png
+python scripts/scale_palm.py "dxf/archives/Laces Boxing 14OZ (1).dxf" "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" 0.96
+python scripts/scale_cuff.py "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf"
+python scripts/scale_chone.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - chone 105%.dxf" 1.05
+python scripts/scale_chone.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - chone 102%.dxf" 1.02
+python scripts/overlay_palm.py "dxf/archives/Laces Boxing 14OZ - chone 102%.dxf" renders/palm-over-chone-with-cuff-102.png
+python scripts/scale_chone.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - chone 103%.dxf" 1.03
+python scripts/overlay_palm.py "dxf/archives/Laces Boxing 14OZ - chone 103%.dxf" renders/palm-over-chone-with-cuff-103.png
 
-python scripts/print_pdf.py "dxf/Laces Boxing 14OZ - palm 96%.dxf" print/thumb-and-palm-A4.pdf
+python scripts/print_pdf.py "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" print/thumb-and-palm-A4.pdf
 
-python scripts/scale_palm_thumb.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - palm+thumb 95%.dxf" 0.95
-python scripts/print_pdf.py "dxf/Laces Boxing 14OZ - palm+thumb 95%.dxf" print/thumb-and-palm-95-A4.pdf
-python scripts/overlay_palm.py "dxf/Laces Boxing 14OZ - palm+thumb 95%.dxf" renders/palm-over-chone-with-cuff-95.png
-python scripts/scale_palm_thumb.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - palm+thumb 96%.dxf" 0.96
-python scripts/print_pdf.py "dxf/Laces Boxing 14OZ - palm+thumb 96%.dxf" print/thumb-and-palm-96-A4.pdf
-python scripts/overlay_palm.py "dxf/Laces Boxing 14OZ - palm+thumb 96%.dxf" renders/palm-over-chone-with-cuff-96.png
-python scripts/scale_palm_thumb.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - palm+thumb 97%.dxf" 0.97
-python scripts/print_pdf.py "dxf/Laces Boxing 14OZ - palm+thumb 97%.dxf" print/thumb-and-palm-97-A4.pdf
-python scripts/overlay_palm.py "dxf/Laces Boxing 14OZ - palm+thumb 97%.dxf" renders/palm-over-chone-with-cuff-97.png
-python scripts/print_pdf.py "dxf/Laces Boxing 14OZ - chone 105%.dxf" print/chone-cuff-105-A4.pdf "Chone Cuff"
-python scripts/print_free.py "dxf/Laces Boxing 14OZ - chone 105%.dxf" print/chone-105-A4-tiled-butt.pdf "Chone"
+python scripts/scale_palm_thumb.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - palm+thumb 95%.dxf" 0.95
+python scripts/print_pdf.py "dxf/archives/Laces Boxing 14OZ - palm+thumb 95%.dxf" print/thumb-and-palm-95-A4.pdf
+python scripts/overlay_palm.py "dxf/archives/Laces Boxing 14OZ - palm+thumb 95%.dxf" renders/palm-over-chone-with-cuff-95.png
+python scripts/scale_palm_thumb.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - palm+thumb 96%.dxf" 0.96
+python scripts/print_pdf.py "dxf/archives/Laces Boxing 14OZ - palm+thumb 96%.dxf" print/thumb-and-palm-96-A4.pdf
+python scripts/overlay_palm.py "dxf/archives/Laces Boxing 14OZ - palm+thumb 96%.dxf" renders/palm-over-chone-with-cuff-96.png
+python scripts/scale_palm_thumb.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - palm+thumb 97%.dxf" 0.97
+python scripts/print_pdf.py "dxf/archives/Laces Boxing 14OZ - palm+thumb 97%.dxf" print/thumb-and-palm-97-A4.pdf
+python scripts/overlay_palm.py "dxf/archives/Laces Boxing 14OZ - palm+thumb 97%.dxf" renders/palm-over-chone-with-cuff-97.png
+python scripts/print_pdf.py "dxf/archives/Laces Boxing 14OZ - chone 105%.dxf" print/chone-cuff-105-A4.pdf "Chone Cuff"
+python scripts/print_free.py "dxf/archives/Laces Boxing 14OZ - chone 105%.dxf" print/chone-105-A4-tiled-butt.pdf "Chone"
 
-python scripts/grow_mould_thumb.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - mould1 thumb half gap v2.dxf" renders/mould1-thumb-half-gap-v2.png 0.5
-python scripts/turn_mould_thumb.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - mould1 thumb chone angle.dxf" renders/mould1-thumb-chone-angle.png
-python scripts/mould1_from_chone_scaled.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" renders/mould1-minified-chone.png
-python scripts/print_free.py "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" print/mould1-minified-chone-A4-tiled-butt.pdf "Mould 1"
-python scripts/print_free.py "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" print/mould1-smoothed-A4-tiled-butt.pdf "Mould 1"
-python scripts/lengthen_mould_thumb.py preview "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" renders/mould1-smoothed-thumb-longer-preview.png 0.25 0.5 0.75 --name smoothed
-python scripts/lengthen_mould_thumb.py preview-in-chone "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" renders 0.25 0.5 0.75 --name smoothed
-python scripts/lengthen_mould_thumb.py write-smooth "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.25in.dxf" renders/mould1-smoothed-thumb-longer-0.25in.png 0.25 --name smoothed
-python scripts/lengthen_mould_thumb.py write-smooth "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.5in.dxf" renders/mould1-smoothed-thumb-longer-0.5in.png 0.5 --name smoothed
-python scripts/lengthen_mould_thumb.py write-smooth "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in.dxf" renders/mould1-smoothed-thumb-longer-0.75in.png 0.75 --name smoothed
-python scripts/print_free.py "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.25in.dxf" print/mould1-smoothed-thumb+0.25in-A4-tiled-butt.pdf "Mould 1"
-python scripts/print_free.py "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.5in.dxf" print/mould1-smoothed-thumb+0.5in-A4-tiled-butt.pdf "Mould 1"
-python scripts/print_free.py "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in.dxf" print/mould1-smoothed-thumb+0.75in-A4-tiled-butt.pdf "Mould 1"
-python scripts/lengthen_mould_thumb.py write-smooth "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf" renders/mould1-smoothed-thumb+0.75in-longer-2cm.png 0.7874015748 --name "smoothed +0.75in"
-python scripts/print_free.py "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf" print/mould1-smoothed-thumb+0.75in+2cm-A4-tiled-butt.pdf "Mould 1"
-python scripts/compare_mould1_outlines.py renders/mould1-smoothed-vs-thumb+0.75in-vs-+0.75in+2cm.png "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" "Original (smoothed)" "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in.dxf" "Thumb +0.75in" "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf" "Thumb +0.75in +2cm"
-python scripts/measure_thumb_reach.py renders/mould1-thumb-tip-to-wrist-corner-straight.png "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" "Original (smoothed)" "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in.dxf" "Thumb +0.75in" "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf" "Thumb +0.75in +2cm"
-python scripts/measure_piece_size.py "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf" mould-1 "renders/mould1-thumb+0.75in+2cm-length-width.png"
-python scripts/measure_piece_size.py "dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf" chone renders/chone-length-width.png
-python scripts/narrow_mould_thumb.py "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb -0.25in.dxf" renders/mould1-minified-chone-thumb-narrow-0.25in.png 0.25
-python scripts/lengthen_mould_thumb.py preview-in-chone "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" renders 0.25 0.5 0.75
-python scripts/slim_mould_thumb.py write "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone slim 0.125in each side.dxf" renders/mould1-minified-chone-slim-0.125in-each-side.png 0.125
-python scripts/slim_mould_thumb.py write "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone slim 0.25in each side.dxf" renders/mould1-minified-chone-slim-0.25in-each-side.png 0.25
-python scripts/slim_mould_thumb.py write "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.25in.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.25in slim 0.125in each side.dxf" renders/mould1-minified-chone-thumb+0.25in-slim-0.125in-each-side.png 0.125
-python scripts/slim_mould_thumb.py write "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.25in.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.25in slim 0.25in each side.dxf" renders/mould1-minified-chone-thumb+0.25in-slim-0.25in-each-side.png 0.25
-python scripts/slim_mould_thumb.py write "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in slim 0.125in each side.dxf" renders/mould1-minified-chone-thumb+0.5in-slim-0.125in-each-side.png 0.125
-python scripts/slim_mould_thumb.py write "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in slim 0.25in each side.dxf" renders/mould1-minified-chone-thumb+0.5in-slim-0.25in-each-side.png 0.25
-python scripts/slim_mould_thumb.py write "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.75in.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.75in slim 0.125in each side.dxf" renders/mould1-minified-chone-thumb+0.75in-slim-0.125in-each-side.png 0.125
-python scripts/slim_mould_thumb.py write "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.75in.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.75in slim 0.25in each side.dxf" renders/mould1-minified-chone-thumb+0.75in-slim-0.25in-each-side.png 0.25
-python scripts/lengthen_mould_thumb.py write "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.25in.dxf" renders/mould1-minified-chone-thumb-longer-0.25in.png 0.25
-python scripts/lengthen_mould_thumb.py write "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf" renders/mould1-minified-chone-thumb-longer-0.5in.png 0.5
-python scripts/lengthen_mould_thumb.py write "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.75in.dxf" renders/mould1-minified-chone-thumb-longer-0.75in.png 0.75
+python scripts/grow_mould_thumb.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 thumb half gap v2.dxf" renders/mould1-thumb-half-gap-v2.png 0.5
+python scripts/turn_mould_thumb.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 thumb chone angle.dxf" renders/mould1-thumb-chone-angle.png
+python scripts/mould1_from_chone_scaled.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" renders/mould1-minified-chone.png
+python scripts/print_free.py "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" print/mould1-minified-chone-A4-tiled-butt.pdf "Mould 1"
+python scripts/print_free.py "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" print/mould1-smoothed-A4-tiled-butt.pdf "Mould 1"
+python scripts/lengthen_mould_thumb.py preview "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" renders/mould1-smoothed-thumb-longer-preview.png 0.25 0.5 0.75 --name smoothed
+python scripts/lengthen_mould_thumb.py preview-in-chone "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" renders 0.25 0.5 0.75 --name smoothed
+python scripts/lengthen_mould_thumb.py write-smooth "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.25in.dxf" renders/mould1-smoothed-thumb-longer-0.25in.png 0.25 --name smoothed
+python scripts/lengthen_mould_thumb.py write-smooth "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.5in.dxf" renders/mould1-smoothed-thumb-longer-0.5in.png 0.5 --name smoothed
+python scripts/lengthen_mould_thumb.py write-smooth "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in.dxf" renders/mould1-smoothed-thumb-longer-0.75in.png 0.75 --name smoothed
+python scripts/print_free.py "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.25in.dxf" print/mould1-smoothed-thumb+0.25in-A4-tiled-butt.pdf "Mould 1"
+python scripts/print_free.py "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.5in.dxf" print/mould1-smoothed-thumb+0.5in-A4-tiled-butt.pdf "Mould 1"
+python scripts/print_free.py "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in.dxf" print/mould1-smoothed-thumb+0.75in-A4-tiled-butt.pdf "Mould 1"
+python scripts/lengthen_mould_thumb.py write-smooth "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf" renders/mould1-smoothed-thumb+0.75in-longer-2cm.png 0.7874015748 --name "smoothed +0.75in"
+python scripts/print_free.py "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf" print/mould1-smoothed-thumb+0.75in+2cm-A4-tiled-butt.pdf "Mould 1"
+python scripts/compare_mould1_outlines.py renders/mould1-smoothed-vs-thumb+0.75in-vs-+0.75in+2cm.png "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" "Original (smoothed)" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in.dxf" "Thumb +0.75in" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf" "Thumb +0.75in +2cm"
+python scripts/measure_thumb_reach.py renders/mould1-thumb-tip-to-wrist-corner-straight.png "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" "Original (smoothed)" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in.dxf" "Thumb +0.75in" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf" "Thumb +0.75in +2cm"
+python scripts/measure_piece_size.py "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf" mould-1 "renders/mould1-thumb+0.75in+2cm-length-width.png"
+python scripts/measure_piece_size.py "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.75in +2cm.dxf" chone renders/chone-length-width.png
+python scripts/narrow_mould_thumb.py "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb -0.25in.dxf" renders/mould1-minified-chone-thumb-narrow-0.25in.png 0.25
+python scripts/lengthen_mould_thumb.py preview-in-chone "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" renders 0.25 0.5 0.75
+python scripts/slim_mould_thumb.py write "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone slim 0.125in each side.dxf" renders/mould1-minified-chone-slim-0.125in-each-side.png 0.125
+python scripts/slim_mould_thumb.py write "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone slim 0.25in each side.dxf" renders/mould1-minified-chone-slim-0.25in-each-side.png 0.25
+python scripts/slim_mould_thumb.py write "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.25in.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.25in slim 0.125in each side.dxf" renders/mould1-minified-chone-thumb+0.25in-slim-0.125in-each-side.png 0.125
+python scripts/slim_mould_thumb.py write "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.25in.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.25in slim 0.25in each side.dxf" renders/mould1-minified-chone-thumb+0.25in-slim-0.25in-each-side.png 0.25
+python scripts/slim_mould_thumb.py write "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in slim 0.125in each side.dxf" renders/mould1-minified-chone-thumb+0.5in-slim-0.125in-each-side.png 0.125
+python scripts/slim_mould_thumb.py write "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in slim 0.25in each side.dxf" renders/mould1-minified-chone-thumb+0.5in-slim-0.25in-each-side.png 0.25
+python scripts/slim_mould_thumb.py write "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.75in.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.75in slim 0.125in each side.dxf" renders/mould1-minified-chone-thumb+0.75in-slim-0.125in-each-side.png 0.125
+python scripts/slim_mould_thumb.py write "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.75in.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.75in slim 0.25in each side.dxf" renders/mould1-minified-chone-thumb+0.75in-slim-0.25in-each-side.png 0.25
+python scripts/lengthen_mould_thumb.py write "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.25in.dxf" renders/mould1-minified-chone-thumb-longer-0.25in.png 0.25
+python scripts/lengthen_mould_thumb.py write "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf" renders/mould1-minified-chone-thumb-longer-0.5in.png 0.5
+python scripts/lengthen_mould_thumb.py write "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.75in.dxf" renders/mould1-minified-chone-thumb-longer-0.75in.png 0.75
 
-python scripts/export_3d.py "dxf/Laces Boxing 14OZ (1).dxf" viewer/glove-data.js
+python scripts/export_3d.py "dxf/archives/Laces Boxing 14OZ (1).dxf" viewer/glove-data.js
 
-python scripts/mould_from_chone.py "dxf/Laces Boxing 14OZ (1).dxf" "dxf/Mould from Chone - 1in foam.dxf" --foam 1.0 \
+python scripts/mould_from_chone.py "dxf/archives/Laces Boxing 14OZ (1).dxf" "dxf/archives/Mould from Chone - 1in foam.dxf" --foam 1.0 \
   --config viewer/config/mould-from-chone-flat.json --base viewer/config/chone-fit-config.json
 ```

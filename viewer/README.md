@@ -24,7 +24,7 @@ Rebuild `glove-data.js` after changing the pattern (run this from the repo root)
 
 ```sh
 uv run --with ezdxf --with shapely --with matplotlib --with scipy \
-  python scripts/export_3d.py "dxf/Laces Boxing 14OZ (1).dxf" viewer/glove-data.js
+  python scripts/export_3d.py "dxf/archives/Laces Boxing 14OZ (1).dxf" viewer/glove-data.js
 ```
 
 ## Trying a new DXF version of a piece
@@ -49,7 +49,7 @@ The outline is the only thing edited: a leather item's stitch line stays as it i
 
 ## Every item knows its DXF
 
-Each item in a config records which DXF piece it is, as `source`: the file (from the repo root, like `dxf/Laces Boxing 14OZ (1).dxf`), the piece's handle, and how it was mirrored, turned and moved into place. It also stores that piece's outline as curves, as `path`. The built-in Chone, Mould 1 and Mould 2 carry theirs in `glove-data.js`. Items you add or replace from a DXF get theirs automatically. That assumes the DXF lives in `dxf/`.
+Each item in a config records which DXF piece it is, as `source`: the file (from the repo root, like `dxf/archives/Laces Boxing 14OZ (1).dxf`), the piece's handle, and how it was mirrored, turned and moved into place. It also stores that piece's outline as curves, as `path`. The built-in Chone, Mould 1 and Mould 2 carry theirs in `glove-data.js`. Items you add or replace from a DXF get theirs automatically. That assumes the DXF lives in `dxf/`.
 
 Configs from before this don't load. To add the links to one, run:
 

@@ -12,7 +12,7 @@ Writes a copy of the DXF (Mould 1 replaced in place, same handle) and a check re
 Refuses to overwrite an existing file.
 
 Usage: uv run --with ezdxf --with shapely --with scipy --with matplotlib python scripts/grow_mould_thumb.py \
-  "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/Laces Boxing 14OZ - mould1 thumb half gap v2.dxf" \
+  "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 thumb half gap v2.dxf" \
   renders/mould1-thumb-half-gap-v2.png 0.5
 """
 import math

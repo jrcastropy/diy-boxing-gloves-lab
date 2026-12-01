@@ -2089,7 +2089,7 @@ $('impCanvas').addEventListener('click', ev => {
 async function impLoadFile(file, fh = null) {
   imp.fh = fh;
   try {
-    const text = await file.text(); dxfText.set('dxf/' + file.name, text);
+    const text = await file.text(); dxfText.set('dxf/archives/' + file.name, text);
     const curves = parseDXF(text);
     if (!curves.some(c => c.pick)) throw new Error('no closed outlines of a useful size');
     Object.assign(imp, { curves, outline: -1, stitch: -1, what: 'outline', hover: -1, file: file.name });
@@ -2848,8 +2848,8 @@ function dxfChainOf(p) { // the path, back in the DXF's own coordinates and unit
   return pathChain(p.path).map(b => b.map(inv));
 }
 // ---- saving the edited piece back to a DXF
-// source.file is the DXF's path from the repo root (e.g. "dxf/Laces Boxing 14OZ (1).dxf"). With the viewer served by
-// scripts/serve_viewer.py the page reads that file straight from the repo and saves into dxf/ with no file dialogs.
+// source.file is the DXF's path from the repo root (e.g. "dxf/archives/Laces Boxing 14OZ (1).dxf"). With the viewer served by
+// scripts/serve_viewer.py the page reads that file straight from the repo and saves into dxf/archives/ with no file dialogs.
 // Without it (another server, Safari ...) it falls back to the browser's file pickers.
 const dxfText = new Map(); // DXF files read this session, by path or name
 const getDxfHandle = name => cfgDb('readonly', st => st.get('dxf:' + name)).catch(() => null);
@@ -2894,7 +2894,7 @@ async function saveEdited(overwrite) {
     const src = await sourceText(p); if (!src) return;
     const text = writeDxfPiece(src.text, p.source.handle, dxfChainOf(p));
     if (!parseDXF(text).some(c => c.handle === p.source.handle)) throw new Error('the saved piece couldn\'t be read back');
-    const folder = p.source.file.includes('/') ? p.source.file.slice(0, p.source.file.lastIndexOf('/') + 1) : 'dxf/';
+    const folder = p.source.file.includes('/') ? p.source.file.slice(0, p.source.file.lastIndexOf('/') + 1) : 'dxf/archives/';
     let path;
     if (overwrite) {
       if (!confirm(`Overwrite ${baseName(p.source.file)}? Only ${p.label}'s outline (piece ${p.source.handle}) changes; the rest of the file stays as it is.`)) return;
@@ -2938,7 +2938,7 @@ new ResizeObserver(sizeEdit).observe(ecv);
 function linkDef(def, c, m) {
   if (!c.handle) return;
   const chain = entityChain(c); if (!chain) return;
-  def.source = { file: 'dxf/' + imp.file, handle: c.handle, unit: c.unit, mirror: !!m.mirror, rot: m.rot || 0, ox: m.ox, oy: m.oy };
+  def.source = { file: 'dxf/archives/' + imp.file, handle: c.handle, unit: c.unit, mirror: !!m.mirror, rot: m.rot || 0, ox: m.ox, oy: m.oy };
   def.path = freshPath(roundChain(placedChain(chain, def.source)));
   if (imp.fh) putDxfHandle(def.source.file, imp.fh); // so Overwrite can write back to it even without serve_viewer.py
 }

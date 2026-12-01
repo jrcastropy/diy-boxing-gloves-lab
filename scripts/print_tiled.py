@@ -15,7 +15,7 @@
 Print at 100% / "Actual size" (NOT "Fit to page").
 Needs: ezdxf, matplotlib, shapely.
 
-Usage: python scripts/print_tiled.py "dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" print/chone-A4-tiled.pdf "Chone"
+Usage: python scripts/print_tiled.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" print/chone-A4-tiled.pdf "Chone"
 """
 import math
 import string

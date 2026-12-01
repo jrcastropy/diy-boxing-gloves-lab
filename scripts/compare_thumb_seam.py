@@ -7,10 +7,11 @@
 Both curves are measured along their path and drawn as straight bars starting
 at the same point, with a ruler and a zoomed view of the right-hand ends.
 
-Usage: python scripts/compare_thumb_seam.py "dxf/Laces Boxing 14OZ (1).dxf" renders/thumb-seam-compare.png [palm_scale]
+Usage: python scripts/compare_thumb_seam.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/thumb-seam-compare.png [palm_scale]
 """
 import math
 import sys
+from pathlib import Path
 
 import ezdxf
 import matplotlib
@@ -78,7 +79,8 @@ def main(dxf, out, palm_scale=1.0):
     longer = "Front Palm" if diff > 0 else "Thumb"
 
     bars = [
-        (f"Front Palm notch, inner line ({palm_scale:.0%} scale)", palm, "#d62728"),
+        (f"Front Palm notch, inner line (palm as in {Path(dxf).name}"
+         + (f", then scaled to {palm_scale:.0%}" if palm_scale != 1 else "") + ")", palm, "#d62728"),
         ("Thumb top edge, outer line", thumb, "#1f4fd6"),
     ]
     fig, (ax, zoom) = plt.subplots(2, 1, figsize=(12, 5.5), gridspec_kw={"height_ratios": [3, 2]})

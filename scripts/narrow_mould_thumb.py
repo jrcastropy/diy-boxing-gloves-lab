@@ -13,7 +13,7 @@ Writes a copy of the DXF (Mould 1 replaced in place, same handle) and a check re
 Refuses to overwrite an existing file.
 
 Usage: uv run --with ezdxf --with shapely --with matplotlib python scripts/narrow_mould_thumb.py \
-  "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/Laces Boxing 14OZ - mould1 minified chone thumb -0.25in.dxf" \
+  "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb -0.25in.dxf" \
   renders/mould1-minified-chone-thumb-narrow-0.25in.png 0.25
 """
 import math

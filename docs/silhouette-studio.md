@@ -2,17 +2,17 @@
 
 How to get the leather cut files onto the Silhouette Cameo 4 Plus, and what had to be fixed for them to open correctly. Worked out and tested on 2026-11-28 with Silhouette Studio 5.0.402 on macOS 27.2.
 
-When the user says "import it on the app" (or "open it in Silhouette"), it means: open the right `latest-cutting-machine-*.dxf` file in Silhouette Studio, as in [Opening a file](#opening-a-file) below, then ask the user to check it.
+When the user says "import it on the app" (or "open it in Silhouette"), it means: open the right file from `dxf/<hand>/cutting-machine/` in Silhouette Studio, as in [Opening a file](#opening-a-file) below, then ask the user to check it.
 
 ## Which file to open
 
-The ready-to-cut files are the three `latest-cutting-machine-*` pointers in `dxf/`, one mat per leather colour. Their section in [`../dxf/README.md`](../dxf/README.md) says what each one is a copy of.
+The ready-to-cut files are in `dxf/left/cutting-machine/` and `dxf/right/cutting-machine/` (copies of the whole mats are also in `dxf/latest/`). Each hand has one 12" × 24" mat per leather colour, and an `items/` folder with each piece on its own. [`../dxf/README.md`](../dxf/README.md) says what each one is a copy of. They have the outer cut line only (no holes) and the Thumb at 105%.
 
 | Leather | Mat loaded | File to open |
 | --- | --- | --- |
-| Chone colour (Chone body, Chone thumb, Chone Cuff, Thumb Panel) | 12" × 24" only | `latest-cutting-machine-chone-colour-12x24.dxf` |
-| Palm colour (Front Palm, Thumb) | 12" × 24" | `latest-cutting-machine-palm-colour-12x24.dxf` |
-| Palm colour (Front Palm, Thumb) | 14" × 15" | `latest-cutting-machine-palm-colour-14x15.dxf` |
+| Chone colour (Chone body, Chone thumb, Chone Cuff, Thumb Panel) | 12" × 24" | `<hand>-cutting-machine-chone-colour.dxf` |
+| Palm colour (Front Palm, Thumb) | 12" × 24" | `<hand>-cutting-machine-palm-colour.dxf` |
+| One piece only | any it fits | `items/<piece>.dxf` (`palm`, `thumb`, `chone-body`, `chone-thumb`, `chone-cuff`, `thumb-panel`) |
 
 ## Opening the app
 
@@ -25,7 +25,7 @@ The ready-to-cut files are the three `latest-cutting-machine-*` pointers in `dxf
 From the terminal (this is what Claude runs). It starts Studio if it's closed, and opens the file in a new tab:
 
 ```sh
-open -a "Silhouette Studio" "/Users/jayrcastro/Repositories/personal-projects/boxing/dxf/latest-cutting-machine-chone-colour-12x24.dxf"
+open -a "Silhouette Studio" "/Users/jayrcastro/Repositories/personal-projects/boxing/dxf/right/cutting-machine/right-cutting-machine-chone-colour.dxf"
 ```
 
 By hand: **File → Open** in Studio, pick the DXF.
@@ -50,17 +50,17 @@ Press ⌘A in Studio. The toolbar shows **W**, **H**, **X** and **Y**, and the s
 
 | File | W × H | X, Y |
 | --- | --- | --- |
-| `latest-cutting-machine-chone-colour-12x24.dxf` | 11.191 × 22.984 in | 0.394, 0.394 |
-| `latest-cutting-machine-palm-colour-12x24.dxf` | 11.159 × 10.491 in | 0.394, 0.394 |
-| `latest-cutting-machine-palm-colour-14x15.dxf` | 13.191 × 11.107 in | 0.394, 0.394 |
+| `<hand>-cutting-machine-chone-colour.dxf` | 11.191 × 22.984 in | 0.394, 0.394 |
+| `<hand>-cutting-machine-palm-colour.dxf` | 11.159 × 10.045 in | 0.394, 4.412 |
+| `items/<piece>.dxf` | that piece's size (in [`../dxf/README.md`](../dxf/README.md)) | 0.394, 0.394 |
 
-X and Y are 0.394 in (10 mm): the layouts keep every piece 10 mm from the mat's edges and 10 mm apart.
+X 0.394 in is 10 mm: every piece is 10 mm from the mat's edges and 10 mm apart. The palm-colour mat starts 4.412 in down because the 105% Thumb only fits below the Front Palm. Left and right hand give the same numbers.
 
 These sizes are for the current files. If the files are rebuilt, read the new sizes from the output of `scripts/leather_cut.py layout` or `studio-top`.
 
 Also check:
 
-- Every piece and hole is there, with smooth curves (the pieces of each mat are listed in [`../dxf/README.md`](../dxf/README.md)).
+- Every piece is there, with smooth curves and no holes (the pieces of each mat are listed in [`../dxf/README.md`](../dxf/README.md)).
 - All pieces are inside the **red line** (the cutting area). The Chone-colour mat is the fullest: about 16 mm spare at the bottom.
 - In **Page Setup**, the machine is the Cameo 4 Plus and the mat size matches the mat loaded.
 

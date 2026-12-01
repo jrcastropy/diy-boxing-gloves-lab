@@ -6,7 +6,7 @@ from pathlib import Path
 from render_pieces import poly
 from join_chone_cuff import horizontal_edge
 ROOT = Path(__file__).resolve().parent.parent
-doc = ezdxf.readfile(ROOT / "dxf" / "Laces Boxing 14OZ - palm 96% cuff matched.dxf"); db = doc.entitydb
+doc = ezdxf.readfile(ROOT / "dxf" / "archives" / "Laces Boxing 14OZ - palm 96% cuff matched.dxf"); db = doc.entitydb
 ch = Polygon(poly(db["96"])); cho = Polygon(poly(db["95"]))
 bx0, bx1, by = horizontal_edge(db["96"], "bottom")
 seam = ch.exterior.difference(LineString([(bx0-1e-3,by),(bx1+1e-3,by)]).buffer(1e-3))

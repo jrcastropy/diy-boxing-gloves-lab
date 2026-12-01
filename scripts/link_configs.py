@@ -15,12 +15,12 @@ from pathlib import Path
 from dxf_link import REPO, find_source
 
 HINTS = [  # config name contains -> DXF(s) its items were imported from
-    ("minified-chone-thumb+0.25in", "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.25in.dxf"),
-    ("minified-chone-thumb+0.5in", "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf"),
-    ("minified-chone-thumb+0.75in", "dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.75in.dxf"),
-    ("minified-chone", "dxf/Laces Boxing 14OZ - mould1 minified chone.dxf"),
-    ("mould1-thumb-chone-angle", "dxf/Laces Boxing 14OZ - mould1 thumb chone angle.dxf"),
-    ("mould-from-chone", "dxf/Mould from Chone - 1in foam.dxf"),
+    ("minified-chone-thumb+0.25in", "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.25in.dxf"),
+    ("minified-chone-thumb+0.5in", "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf"),
+    ("minified-chone-thumb+0.75in", "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.75in.dxf"),
+    ("minified-chone", "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf"),
+    ("mould1-thumb-chone-angle", "dxf/archives/Laces Boxing 14OZ - mould1 thumb chone angle.dxf"),
+    ("mould-from-chone", "dxf/archives/Mould from Chone - 1in foam.dxf"),
 ]
 GLOVE = json.loads((REPO / "viewer/glove-data.js").read_text().split("=", 1)[1].strip().rstrip(";"))
 
@@ -42,7 +42,7 @@ def migrate(s):  # version-1 configs: the three built-in pieces with their setti
 
 
 def main(paths):
-    dxfs = sorted(str(p.relative_to(REPO)) for p in (REPO / "dxf").glob("*.dxf"))
+    dxfs = sorted(str(p.relative_to(REPO)) for p in (REPO / "dxf" / "archives").glob("*.dxf"))
     backup = REPO / "viewer/config" / f"backup-{date.today().isoformat()}"
     for path in map(Path, paths):
         cfg = json.loads(path.read_text())
