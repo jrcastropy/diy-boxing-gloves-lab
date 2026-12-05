@@ -15,8 +15,8 @@ through the slots and holes with a ballpoint pen.
     ~4 mm apart, so the inner row's bridges sit beside the outer row's slots (staggered).
     The straight lines stop with 3 mm of cardboard before the outer edge.
   * Holes: each palm hole, same size (0.113").
-  * An "L" cut in two strokes on the knuckle side: reads "L" with the left-hand face
-    up; turn the template over for the right hand (reads backwards).
+  * No lettering: the outline only lines up with the cut leather one way, so it shows
+    which face is up. One template serves both hands (turn it over for the other hand).
 
 The marks are moved from the printer sheet onto the items outline by the rotation
 (no mirroring, no scaling) that best matches the two outlines; the match is printed.
@@ -145,12 +145,6 @@ def slot(line, a, b):
     return substring(line, a, b).buffer(SLOT_W / 2, quad_segs=8)
 
 
-def letter_l(cx, cy, h=12 * MM, w=7 * MM):
-    x0, y0 = cx - w / 2, cy - h / 2
-    strokes = [LineString([(x0, y0 + h), (x0, y0)]), LineString([(x0, y0), (x0 + w, y0)])]
-    return unary_union([s.buffer(SLOT_W / 2, quad_segs=8) for s in strokes])
-
-
 def best_fit(src, dst):
     """Rotation (0/90/180/270, no mirror) + shift taking polygon src onto dst."""
     best = None
@@ -187,20 +181,6 @@ def main(sheet, item, out_dxf, out_png):
     cuts += [slot(outer_u, a, b) for a, b in outer_slots]
     cuts += [slot(inner_u, a, b) for a, b in inner_slots]
     cuts += [Point(h).buffer(HOLE / np.pi / 2, quad_segs=16) for h in holes]
-
-    # "L" on the knuckle side, lower down: the widest clear spot right of the U rows.
-    others = unary_union(cuts)
-    best = None
-    for x in np.arange(outline.bounds[0], outline.bounds[2], 0.05):
-        for y in np.arange(outline.bounds[1] + 1.0, outline.bounds[1] + 4.0, 0.05):
-            L = letter_l(x, y)
-            if not inset.contains(L.buffer(5 * MM)) or x < outer_u.bounds[2]:
-                continue
-            d = min(L.distance(others), L.distance(outline.exterior))
-            if best is None or d > best[0]:
-                best = (d, x, y)
-    letter = letter_l(best[1], best[2])
-    cuts.append(letter)
 
     shapes = unary_union(cuts)
     shapes = list(shapes.geoms) if isinstance(shapes, MultiPolygon) else [shapes]
