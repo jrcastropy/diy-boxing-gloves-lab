@@ -17,6 +17,7 @@ True-size A4 PDFs of pattern pieces, ready to print. **Print at 100% ("actual si
 | `mould1-smoothed-A4-tiled-butt.pdf` | Smoothed Mould 1 (base), from `mould1 minified chone - edited - smoothed all.dxf`: the hand-edited thumb with the whole outline smoothed. True size on 2 A4 pages, butt joins. | `scripts/print_free.py` |
 | `mould1-smoothed-thumb+0.25in-A4-tiled-butt.pdf` (and `+0.5in`, `+0.75in`) | The smoothed Mould 1 with its thumb 0.25" (0.5", 0.75") longer, from the matching `smoothed all thumb` DXF. True size, butt joins: 2 pages (2 pages, 3 pages for `+0.75in`). | `scripts/print_free.py` |
 | `mould1-smoothed-thumb+0.75in+2cm-A4-tiled-butt.pdf` | The `+0.75in` Mould 1 with its thumb another 2 cm longer, from `smoothed all thumb +0.75in +2cm.dxf`. True size on 3 A4 pages, butt joins. | `scripts/print_free.py` |
+| `695215123-boxing-glove-patterns.pdf` | **Source, not made here:** the 16 oz lace-up pattern as a scanned PDF (8 A4 pages, 2 × 4 tiles). Its scale bar is wrong, so don't trust it. Traced into `dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf`; see [`../docs/16oz-pdf-trace.md`](../docs/16oz-pdf-trace.md). | — (supplied by the user) |
 
 On the `-tiled-butt` prints, each page has a solid border around the part it owns. Cut exactly on that border. Use the small map in the top-right corner to see where the page goes, butt the cut edges together and tape them. There are no overlaps and no alignment marks. Some borders are L-shaped where pages step around each other.
 

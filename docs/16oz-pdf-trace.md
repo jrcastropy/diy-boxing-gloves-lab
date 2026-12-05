@@ -1,0 +1,193 @@
+# The 16 oz pattern: traced from a scanned PDF
+
+How the 16 oz lace-up glove pattern was turned from a PDF into a DXF: what came in, what came out, the choices made and why, how the tracing works, how it was checked, and what's still open. Done on 2026-12-05.
+
+This is a **different glove** from the 14 oz pattern the rest of the repo is about (`Laces Boxing 14OZ ...`). Nothing about the 14 oz files changed.
+
+## In short
+
+| | |
+| --- | --- |
+| Source | [`../print/695215123-boxing-glove-patterns.pdf`](../print/695215123-boxing-glove-patterns.pdf): the only copy the user has of this pattern |
+| Result | [`../dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf`](../dxf/archives/) |
+| Size | The same as the PDF printed at 100% ("actual size"). Units: inches. |
+| Made by | [`../scripts/pdf_scan_to_dxf.py`](../scripts/pdf_scan_to_dxf.py) |
+| Images | `renders/16oz-traced.png` (the DXF on its own), `renders/16oz-traced-over-scan.png` (traced lines over the stitched scan: red = solid, blue = dotted, green = holes) |
+| Status | In `dxf/archives/` only. **Not** the latest: `dxf/left/`, `dxf/right/`, `dxf/latest/` and `dxf/README.md` are untouched. Not committed yet (see [Open questions](#open-questions)). |
+
+Rebuild it (refuses to overwrite, so move the old file away first):
+
+```sh
+uv run --with pymupdf --with pillow --with numpy --with scipy --with scikit-image --with shapely --with ezdxf \
+  python scripts/pdf_scan_to_dxf.py print/695215123-boxing-glove-patterns.pdf \
+  "dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf" renders/16oz-traced-over-scan.png
+```
+
+## The source PDF
+
+- 8 A4 portrait pages, made with iLovePDF. **Each page is one scanned image** (1260 × 1631 px PNG, greyscale content), with no vector lines and no text layer. So the lines can't be copied out; they have to be traced.
+- The image sits at 595 × 770.19 pt on each page, so **152.47 px = 1 inch** when printed at 100% (1 px ≈ 0.167 mm). Pixels are square.
+- It's a **2 × 4 tiled** pattern. Each page has a small tile label at its top-left, `(column, row)`, and cross marks at the tile's corners:
+
+| Page | Tile | Holds |
+| --- | --- | --- |
+| 1 | (1, 1) | Scale bar, Palm top |
+| 2 | (1, 2) | Palm bottom, Cuff |
+| 3 | (2, 1) | Chone top |
+| 4 | (2, 2) | Chone bottom |
+| 5 | (1, 3) | Chone lining / Palm lining (left) |
+| 6 | (2, 3) | Chone lining / Palm lining (right) |
+| 7 | (1, 4) | Outside thumb, Thumb panel (left) |
+| 8 | (2, 4) | Inside thumb, Thumb lining, Thumb panel (right) |
+
+- Pieces, as named on the pattern: **PALM, CUFF, CHONE, CHONE LINNING, PALM LINNING, OUTSIDE THUMB, THUMB LINNING, INSIDE THUMB, THUMB PANEL**, all "16OZ". ("LINNING" is the PDF's spelling and is kept in the DXF's labels.)
+- Lines: **solid** = cut lines, the lace slot, notches. **Dotted** = stitch lines (5 mm inside the cut line), plus the palm's knuckle-band lines, the arc on the palm and the two U-shaped rows round the lace slot. **Small rings** = lace holes.
+
+## Decisions and why
+
+### Size: the PDF's own size, not the scale bar
+
+The scale bar on page 1 has an inch half and a cm half, and they disagree with each other:
+
+| | Measured in the scan | Means |
+| --- | --- | --- |
+| Inch ticks | 168.84 px apart (very even: 168.75–168.87) | 1.107" at the PDF's size |
+| cm ticks | 78.93 px apart | 0.4675 of an "inch" tick = 1.19 cm; 19% off the inch half |
+
+The 14 oz pattern from the same designer has the same faulty bar (see "Scale bar warning" in [`../PATTERN-NOTES.md`](../PATTERN-NOTES.md)): its cm/inch tick ratio is 0.532/1.137 = 0.468, the same as here. So the bar was ignored, and the pieces were compared with the 14 oz pattern, which the user has already built real gloves from:
+
+| | This PDF at the PDF's size | At the inch bar's size | 14 oz pattern |
+| --- | --- | --- | --- |
+| Palm width | 6.72" | 6.07" | 6.74" |
+| Chone height | about 15.7" | about 14.2" | 15.37" |
+| Thumb panel | 6.97" × 0.45" | 6.30" × 0.40" | 7.32" × 0.45" |
+| Seam allowance | 0.19" (4.83 mm) | 0.17" | 0.2" (5 mm) |
+
+At the bar's size, a 16 oz glove would be smaller than the 14 oz one, which can't be right. At the PDF's size everything matches. The user had also asked for "the same size as the PDF". **So the DXF is at the PDF's size, and the scale bar is left out of the DXF** (it would only mislead). Still worth confirming with a test print measured against a real ruler.
+
+### Format: like the 14 oz files
+
+- Inches (`$INSUNITS` = 1), R2018, every line a `SPLINE` on `Layer 1`, the same as the 14 oz DXFs, so the existing scripts can read it.
+- Lace holes as `CIRCLE`s on `Layer 1`.
+- Piece names as `MTEXT` on their own layer `Labels`, so a cutting machine can leave them out.
+- The sheet is laid out exactly as the PDF (pieces where they are on the paper), 15.84" × 40.83", origin at the bottom-left of the stitched scan.
+
+### Where it was saved
+
+As [`../CLAUDE.md`](../CLAUDE.md) says for any new DXF: in `dxf/archives/` under a descriptive name, with a row in `dxf/archives/README.md`. Then the user was asked, word for word, "Do you want to make this the latest regular-printer file now? If yes, I will start creating copies." **No answer yet.**
+
+## How the tracing works
+
+All in `scripts/pdf_scan_to_dxf.py`. The settings for this PDF are at the top of the file.
+
+1. **Read the pages** (`page_images`). Takes the embedded image from each page and works out px per inch from where it sits on the page (152.47). Checks that the pixels are square and all pages match.
+2. **Stitch the tiles** (`assemble`). Each tile is cropped exactly at its corner marks and the tiles are **butted**, with no overlap:
+   - Column 1 marks at x = 20 and 1228, column 2 at x = 31 and 1238 (page pixels).
+   - Row 1 marks at y = 20 and 1599, rows 2–3 at y = 30 and 1599, row 4 at y = 30 and 1538.
+   - The stitched image is 2415 × 6225 px.
+   - The row or column of pixels right at a join is faint, so it borrows the darker of its neighbours; otherwise lines would break at every join.
+3. **Sort the ink** (`classify`). Grey below 170 counts as ink. Each connected blob is sorted by size:
+   - longer than 60 px → **solid line**
+   - up to 11 px long and up to 34 px of ink → **dash**. (It was 9 px at first, but some dashes are 10 px, and losing one left a gap.)
+   - a thin, round, hollow ring 18–32 px across → **lace hole**. A circle is fitted to it, and every hole is written with the median radius.
+   - anything else 12 px or bigger and fairly solid → **lettering** (used only to place the labels)
+   - everything above row 145 → the **scale bar**, ignored
+4. **Solid lines → centre lines.** The lines are thinned to 1 px (skeletonize), then followed into paths between junctions (`trace`). Next `clean` tidies them:
+   - removes the 2–3 px stubs the thinning leaves between neighbouring junction pixels
+   - snaps line ends within 3 px of each other to one exact point (`snap_ends`), so junctions really connect
+   - removes dangling spurs shorter than 10 px
+   - joins paths that meet end to end
+5. **Dotted lines → centre lines.** Each dash is grown by **7 px** so the dashes in a line merge into one band, then the band is thinned and traced the same way (spurs under 14 px).
+   - 7 px because the palm's dashes are up to 12 px apart, while the closest two parallel dotted lines (the palm's knuckle band, the U rows) are about 21 px apart.
+   - Bands smaller than 60 px are the little tile labels "(1, 1)" etc. and are dropped.
+   - `bridge_gaps` then joins two open ends up to 30 px apart when they point at each other (within 30°).
+   - Short pieces are kept only if they link two other stitch lines at both ends.
+6. **Rebuild a cut line that ran off the page** (`rebuild_clipped`). See below.
+7. **Smooth and write.**
+   - Each path is split at sharp corners (more than 40° of turn over ±6 px), so corners stay sharp.
+   - Each stretch gets a light smoothing spline (about 0.35 px RMS), is resampled every 3 px, and is written as an interpolated cubic `SPLINE`.
+   - Labels go at the middle of each lettering cluster, at about the size of the original lettering.
+
+### The Chone's missing right edge
+
+On page 4 (and the bottom of page 3), the Chone's cut line runs past the edge of the printable area, so **the PDF itself doesn't have it**: only the stitch line next to it was printed. (This isn't a stitching error: there's no ink past the corner marks there.) The traced cut line came out as one open path whose two ends sit on the scan's right border, at (2405, 699) and (2405, 2547) px.
+
+`rebuild_clipped` closes any such path:
+
+1. Find the closed stitch line nearest to it.
+2. Measure the allowance as the median distance from the existing cut line to that stitch line: **29.0 px = 4.83 mm**, the same on the left, top and bottom (28.8–29.2 px).
+3. Move the stitch line outward by that much.
+4. Use the stretch of that outline between the two ends.
+5. Where it misses an end by more than 3 px (here the bottom-right, by 7 px, because the traced stitch corner has a small bevel), carry the side and the bottom edge on straight until they meet, giving a **square corner**.
+
+How good it is: on the parts of the Chone where the cut line *is* in the scan, the moved stitch line lies on it to a median **1 px (0.17 mm)**, and 95% of points are within 2.2 px. It meets the top end within 2 px. The rebuilt stretch is **12.2"** long, the whole right side of the Chone.
+
+## Checks done
+
+| Check | Result |
+| --- | --- |
+| Lines crossing tile joins (lines fitted on each side, compared at the join, including lines at 50–56°) | Meet within 0.9 px (0.15 mm), so the tiles butt with no overlap or gap |
+| Solid ink within 2.5 px (0.4 mm) of a DXF line | 99.97% (33 of 98,385 px off, at most 4.1 px) |
+| Dash ink within 4 px (0.7 mm) of a DXF line | 99.8% (see "not perfect" below) |
+| DXF lines inside the scan, distance to ink | Median 0 px. At most 7 px: these are the gaps between dashes. |
+| Cut lines | All 9 closed (8 pieces whose cut lines are complete in the scan, plus the Chone with its rebuilt edge) |
+| Holes | 20 of 3.95 mm: 18 on the palm (2 rows of 9), 2 on the inside thumb |
+| DXF on its own | Rendered (`renders/16oz-traced.png`) and looked over piece by piece |
+
+The scratch check scripts (coverage, join offsets, overlays) were in the session's temporary folder and weren't kept. The numbers above are what they gave.
+
+## Piece sizes (cut line, from the DXF)
+
+| Piece | Size |
+| --- | --- |
+| Palm | 6.71" × 11.09" (170 × 282 mm) |
+| Cuff | 6.32" × 4.36" (160 × 111 mm) |
+| Chone | 8.97" × 15.74" (228 × 400 mm), with the rebuilt right edge |
+| Chone lining | 15.08" × 8.19" (383 × 208 mm) |
+| Palm lining | 15.08" × 8.17" (383 × 208 mm) |
+| Outside thumb | 6.75" × 6.07" (171 × 154 mm) |
+| Thumb lining | 3.91" × 7.06" (99 × 179 mm) |
+| Inside thumb | 3.53" × 7.04" (90 × 179 mm) |
+| Thumb panel | 6.96" × 0.43" (177 × 11 mm) |
+
+## What's not perfect
+
+- **Thumb tips:** the stitch lines of the Inside thumb and the Thumb lining stop about **3.3 mm and 2.1 mm** short of their pointed tips. There, the two sides of the stitch line are so close that their grown bands merge, and the tip gets trimmed as a spur.
+- **Line ends:** a few stitch lines end up to about 1 mm (≤ 6.4 px) short of their last dash.
+- **Stitch-line corners** are very slightly rounded (under 1 mm) by the thinning. Cut-line corners are sharp.
+- **Rebuilt edge:** the Chone's right cut line is a reconstruction, not traced (see above).
+- **Labels** are plain MTEXT in the default font, smaller and lighter than the bold lettering on the PDF.
+- **Notches** are only 3–5 px wide in the scan (under 1 mm), so in the DXF they're traced as narrow U shapes, not clean slits.
+- **One hand:** the pattern is drawn for one hand only; which one hasn't been worked out. The 14 oz sheets have separate left and right versions (`scripts/mirror_hand.py`).
+- **No cutting files** have been made from it (no mats, no `items/`, no 105% Thumb). The 14 oz rule that the Thumb is 105% on the cutting machine was found on the 14 oz glove. Don't assume it carries over to this pattern's thumb pieces without asking.
+
+## Open questions
+
+- **Make it the latest?** The user was asked the CLAUDE.md question and hasn't answered. A yes would replace the 14 oz pattern in `dxf/left/`, `dxf/right/` and `dxf/latest/` with a different glove, and would need a left and right version (mirroring). Confirm that's really what they want first.
+- **Test print:** print a piece at 100% and measure it, to confirm the PDF-size decision.
+- **Commit:** nothing from this work is committed yet: the PDF in `print/`, the DXF, the two renders, the script, this doc and the README rows. Per [`../CLAUDE.md`](../CLAUDE.md), commits go straight to `main`.
+
+## Files touched
+
+| File | Change |
+| --- | --- |
+| `print/695215123-boxing-glove-patterns.pdf` | Added by the user (the source) |
+| `dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf` | New: the traced pattern |
+| `dxf/archives/README.md` | New row for it in "All files" |
+| `scripts/pdf_scan_to_dxf.py` | New: the tracing script |
+| `scripts/README.md` | New section "Importing a scanned pattern", and its command under "Commands" |
+| `renders/16oz-traced.png`, `renders/16oz-traced-over-scan.png` | New images |
+| `docs/16oz-pdf-trace.md` | This doc |
+| `docs/README.md`, `print/README.md` | A row each pointing here |
+
+## Using the script on another scanned PDF
+
+The method is general, but the settings at the top of `pdf_scan_to_dxf.py` are for this PDF. Change them for a new one:
+
+- `TILES`: which page is which `(column, row)`. Read the tile labels on each page.
+- `MARK_X`, `MARK_Y`: corner-mark positions in page pixels for each column and row. Find them by looking for small cross-shaped blobs near each page corner.
+- `RULER_BOTTOM`: the stitched-image row the scale bar ends above (0 if there's none).
+- `LABELS`: each label's text, rough centre in stitched px, and rotation.
+- `THRESH`, `DASH_BRIDGE`, and the size limits in `classify`, if the scan's resolution or line weights differ. Check them by measuring a few dashes, holes and gaps first.
+
+Then check it as above: lines crossing the joins should meet, nearly all ink should be within a few px of a DXF line, and every cut line should be closed.

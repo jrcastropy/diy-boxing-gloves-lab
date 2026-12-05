@@ -61,11 +61,19 @@ Libraries: `ezdxf` and `matplotlib` for all of them. Some also need `shapely`, `
 | `export_3d.py` | Exports the Chone and both foam moulds as flat triangle meshes in one shared frame, to `viewer/glove-data.js`. See [`../docs/chone-fit-lab.md`](../docs/chone-fit-lab.md). |
 | `mould_from_chone.py` | Designs one foam mould from the Chone's stitch line (pulled in by the foam thickness plus ease, wrist edge flush). Writes a DXF and, optionally, a viewer config. See "A mould designed from the Chone" in [`../PATTERN-NOTES.md`](../PATTERN-NOTES.md). |
 
+## Importing a scanned pattern
+
+| Script | What it does |
+| --- | --- |
+| `pdf_scan_to_dxf.py` | Traces a scanned, tiled pattern PDF (one image per page) into a DXF at the PDF's printed size: butts the tiles at their corner marks, turns solid and dotted lines into splines along the middle of each drawn line, lace holes into circles and piece names into MTEXT, and rebuilds a cut line that ran off the page from its stitch line. The tile layout, label names and positions are set at the top for `print/695215123-boxing-glove-patterns.pdf`. Optional third argument: an image of the traced lines over the scan. Refuses to overwrite. Needs `pymupdf`, `pillow`, `numpy`, `scipy`, `scikit-image`, `shapely`, `ezdxf`. |
+
 ## Commands
 
 These are the commands used to make the files in this repo. Add `uv run --with ezdxf --with matplotlib --with shapely --with scipy` in front of any of them if you don't have the libraries installed.
 
 ```sh
+python scripts/pdf_scan_to_dxf.py print/695215123-boxing-glove-patterns.pdf "dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf" renders/16oz-traced-over-scan.png
+
 python scripts/render_pieces.py "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" renders
 python scripts/join_chone_cuff.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/chone-with-cuff.png
 python scripts/overlay_palm.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/palm-over-chone-with-cuff.png 0.96
