@@ -13,7 +13,7 @@ This is a **different glove** from the 14 oz pattern the rest of the repo is abo
 | Size | The same as the PDF printed at 100% ("actual size"). Units: inches. |
 | Made by | [`../scripts/pdf_scan_to_dxf.py`](../scripts/pdf_scan_to_dxf.py) |
 | Images | `renders/16oz-traced.png` (the DXF on its own), `renders/16oz-traced-over-scan.png` (traced lines over the stitched scan: red = solid, blue = dotted, green = holes) |
-| Status | In `dxf/archives/` only. **Not** the latest: `dxf/left/`, `dxf/right/`, `dxf/latest/` and `dxf/README.md` are untouched. Not committed yet (see [Open questions](#open-questions)). |
+| Status | In `dxf/archives/` only. **Not** the latest: `dxf/left/`, `dxf/right/`, `dxf/latest/` and `dxf/README.md` are untouched. Committed and pushed to `main` on 2026-12-05 (commit `5fff93a`). |
 
 Rebuild it (refuses to overwrite, so move the old file away first):
 
@@ -165,7 +165,6 @@ The scratch check scripts (coverage, join offsets, overlays) were in the session
 
 - **Make it the latest?** The user was asked the CLAUDE.md question and hasn't answered. A yes would replace the 14 oz pattern in `dxf/left/`, `dxf/right/` and `dxf/latest/` with a different glove, and would need a left and right version (mirroring). Confirm that's really what they want first.
 - **Test print:** print a piece at 100% and measure it, to confirm the PDF-size decision.
-- **Commit:** nothing from this work is committed yet: the PDF in `print/`, the DXF, the two renders, the script, this doc and the README rows. Per [`../CLAUDE.md`](../CLAUDE.md), commits go straight to `main`.
 
 ## Files touched
 
