@@ -21,7 +21,8 @@ through the slots and holes with a ballpoint pen.
 The marks are moved from the printer sheet onto the items outline by the rotation
 (no mirroring, no scaling) that best matches the two outlines; the match is printed.
 
-Usage: python scripts/palm_template.py <regular-printer.dxf> <items/palm.dxf> <out.dxf> <out.png>
+Usage: python scripts/palm_template.py <regular-printer.dxf> <items/palm.dxf> <out.dxf> <out.png> [slot width mm] [slot length mm]
+Defaults: 2 mm wide, 60 mm long (the first templates used 1.5 and 12).
 Refuses to overwrite.
 """
 import sys
@@ -36,10 +37,9 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.ops import substring, unary_union
 
 MM = 1 / 25.4
-SLOT_W = 1.5 * MM
-SLOT_L = 12 * MM
+SLOT_W = 2 * MM
+SLOT_L = 60 * MM
 BRIDGE = 4 * MM
-END_MARGIN = 3 * MM + SLOT_W / 2  # 3 mm of cardboard past the slot's rounded end
 PALM_OUTER = "2EE"  # Front Palm outer cut line on the regular-printer sheet
 DASH = (0.08, 0.11)  # length of one dash mark, in
 HOLE = 0.353  # length (circumference) of one hole, in
@@ -159,7 +159,13 @@ def best_fit(src, dst):
     return best
 
 
-def main(sheet, item, out_dxf, out_png):
+def main(sheet, item, out_dxf, out_png, width_mm=None, length_mm=None):
+    global SLOT_W, SLOT_L
+    if width_mm:
+        SLOT_W = float(width_mm) * MM
+    if length_mm:
+        SLOT_L = float(length_mm) * MM
+    END_MARGIN = 3 * MM + SLOT_W / 2  # 3 mm of cardboard past the slot's rounded end
     for p in (out_dxf, out_png):
         if Path(p).exists():
             sys.exit(f"{p} exists, not overwriting")
