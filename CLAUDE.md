@@ -15,6 +15,7 @@ dxf/
     cutting-machine/items/<piece>.dxf                 one piece per file
   right/                                              the same, for the right hand
   latest/                                             copies of the six files above, all in one folder
+  cardboard_patterns/palm-cardboard-pattern.dxf       cardboard marking template for the palm (both hands, flip it)
   archives/                                           every older and working DXF, with its own README
 ```
 

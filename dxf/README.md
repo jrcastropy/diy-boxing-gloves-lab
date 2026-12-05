@@ -14,6 +14,8 @@ dxf/
         palm.dxf  thumb.dxf  chone-body.dxf  chone-thumb.dxf  chone-cuff.dxf  thumb-panel.dxf
   right/          (the same, for the right hand)
   latest/         copies of the six files above (not the items), in one folder
+  cardboard_patterns/
+    palm-cardboard-pattern.dxf    cardboard marking template for the Front Palm, both hands
   archives/       every older and working DXF
 ```
 
@@ -72,6 +74,20 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | `chone-thumb.dxf` | 5.691 × 6.090 in |
 | `chone-cuff.dxf` | 4.771 × 6.134 in |
 | `thumb-panel.dxf` | 7.315 × 0.451 in |
+
+## Cardboard patterns: `cardboard_patterns/`
+
+Cardboard marking templates, cut on the Cameo 4 Plus. The leather is cut with its outer line only; lay the card on the cut piece, edges matching, and trace through the slots and holes with a ballpoint pen.
+
+### `palm-cardboard-pattern.dxf`
+
+- **Copy of:** `archives/Laces Boxing 14OZ - palm cardboard template - both hands, no lettering - 2mm x 60mm slots - studio top 10mm.dxf`
+- **Since:** 2026-12-05 (the first cardboard pattern; replaces nothing).
+- **What it is:** the Front Palm's outer cut line, exactly as in `left/cutting-machine/items/palm.dxf` (11.159 × 6.472 in, top-left 10 mm in from the mat's top-left, so it opens on the mat in Studio like the leather palm). Inside it, on layer `template-marks`: **slots 2 mm wide and about 60 mm long** (30–65 mm, equal along each line, with 4 mm of card between them) along the palm's two straight lines across the top (2 slots each, stopping 3 mm before the edge) and both U-shaped rows round the lace slot (6 and 7 slots, the inner row's gaps beside the middle of the outer row's slots), and **all 30 holes** at their own size (0.113").
+- **One card for both hands:** use it as it is for the left palm, turned over for the right. The outline only lines up with the cut leather one way, so it has no lettering.
+- **Left out:** the inner seam line and all lettering.
+- **Image:** `../renders/palm-cardboard-template-2mm-60mm.png`
+- **Made by:** `../scripts/palm_template.py` (from the left-hand regular-printer sheet and `items/palm.dxf`).
 
 ## `latest/`
 
