@@ -1,15 +1,17 @@
-"""Mirror the 16 oz Palm and Inside Thumb left-to-right, in place, so every piece of the
-traced 16 oz sheet is drawn for the same direction.
+"""Mirror chosen 16 oz pieces left-to-right, in place, so every piece of the traced 16 oz
+sheet is drawn for the same direction.
 
 As traced, the Palm's thumb notch is on the right while the Chone's thumb is on the left,
-and the Inside Thumb (sewn into that notch) is reversed with it. Each piece is mirrored
+the Inside Thumb (sewn into that notch) is reversed with it, and so is the Cuff. Each piece is mirrored
 about the vertical line through the middle of its own bounding box, so it stays where it
 is on the sheet. Labels (MTEXT) are moved with their piece but stay readable.
 
 Pieces are picked by the box they sit in on the sheet (the traced outlines are split into
 several splines, so there is no single outline handle).
 
-Usage: python scripts/mirror_pieces_16oz.py "dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf" "dxf/archives/Laces Boxing 16OZ - palm and inside thumb mirrored.dxf"
+Usage: python scripts/mirror_pieces_16oz.py SRC DST PIECE [PIECE ...]
+  PIECE is one of: palm, inside-thumb, cuff
+  python scripts/mirror_pieces_16oz.py "dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf" "dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf" palm inside-thumb cuff
 Refuses to overwrite.
 """
 import sys
@@ -22,16 +24,18 @@ from ezdxf.math import Matrix44
 # (x0, x1, y0, y1): an entity whose whole bounding box lies inside belongs to the piece.
 BOXES = {
     "palm": (0.0, 7.0, 28.74, 40.0),
-    "inside thumb": (11.3, 15.2, 0.0, 7.2),
+    "inside-thumb": (11.3, 15.2, 0.0, 7.2),
+    "cuff": (0.0, 7.0, 24.2, 28.72),
 }
 
 
-def main(src, dst):
+def main(src, dst, names):
     if Path(dst).exists():
         sys.exit(f"{dst} already exists; not overwriting")
     doc = ezdxf.readfile(src)
     msp = doc.modelspace()
-    for name, (x0, x1, y0, y1) in BOXES.items():
+    for name in names:
+        x0, x1, y0, y1 = BOXES[name]
         ents = []
         for e in msp:
             b = bbox.extents([e])
@@ -56,4 +60,6 @@ def main(src, dst):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    if len(sys.argv) < 4 or any(n not in BOXES for n in sys.argv[3:]):
+        sys.exit(__doc__)
+    main(sys.argv[1], sys.argv[2], sys.argv[3:])

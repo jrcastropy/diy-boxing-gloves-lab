@@ -173,7 +173,9 @@ Laying the Palm over the Chone and Cuff (like `renders/palm-over-chone-with-cuff
 
 On the overlay: the Palm's bottom ends 0.25" above the Cuff's bottom; the Palm sticks out 0.34" past the Chone's right edge (that edge is the rebuilt one, so treat it loosely); the Cuff's top outer line (6.31") is 0.55" longer than the Chone's bottom inner line (5.76").
 
-Use the mirrored file, not the traced one, for any further 16 oz work.
+**The Cuff was reversed too** (spotted by the user the same day). It is mirrored the same way in `../dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf`, which replaces the file above for all 16 oz work. All three images were redone from it. The overlay numbers above are unchanged, since the Cuff is mirrored about its own middle and the join centres it.
+
+Use `Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf`, not the traced or the first mirrored file, for any further 16 oz work.
 
 The Chone is much narrower than the 14 oz one (8.97" vs 12.20" wide): the 14 oz Chone includes the back of the thumb, while the 16 oz thumb is its own pieces. The user noted (2026-12-13) that the Chone is smaller, and lining the Palm up differently doesn't change that.
 

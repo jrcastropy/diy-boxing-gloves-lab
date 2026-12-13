@@ -12,7 +12,7 @@ by the box they sit in on the sheet, not by handle.
 
 Colours: Chone black, Cuff blue, Palm red, join line red.
 
-Usage: python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - palm and inside thumb mirrored.dxf" renders/16oz-palm-over-chone-with-cuff.png [scale]
+Usage: python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf" renders/16oz-palm-over-chone-with-cuff.png [scale]
 """
 import math
 import sys
