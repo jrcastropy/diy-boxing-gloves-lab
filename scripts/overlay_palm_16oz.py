@@ -16,7 +16,7 @@ by the box they sit in on the sheet, not by handle.
 
 Colours: Chone black, Cuff blue, Palm red, Outside Thumb green, join line red.
 
-Usage: python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf" renders/16oz-palm-over-chone-with-cuff.png [scale] [--thumb]
+Usage: python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf" renders/16oz-palm-over-chone-with-cuff.png [scale] [--thumb]
 """
 import math
 import sys
@@ -32,9 +32,10 @@ from render_pieces import poly
 # holds its whole bounding box.
 BOXES = {
     "palm": (0.0, 7.0, 28.74, 40.0),
-    "cuff": (0.0, 7.0, 24.2, 28.72),
-    "chone": (6.9, 16.1, 24.0, 40.0),
-    "outside thumb": (0.4, 7.5, 1.0, 7.4),
+    # roomy enough for the scaled pieces (scale_chone_16oz.py), still clear of their neighbours
+    "cuff": (-0.5, 7.0, 23.95, 28.72),
+    "chone": (6.9, 18.0, 24.0, 42.5),
+    "outside thumb": (-0.5, 7.5, 0.95, 7.7),
 }
 CHONE_OUTER_BOTTOM, CHONE_INNER_BOTTOM = "58", "78"
 CUFF_OUTER_TOP = "48"
@@ -86,7 +87,11 @@ def attach_thumb(msp, db, ents):
     for i in sharp_corners(th, thr=30):
         if not ends or math.dist(th[i], th[ends[-1]]) > 0.15:
             ends.append(i)
-    assert len(ends) == 2, ends
+    # the straight edge: the pair of corners joined by a stretch of outline as long as the
+    # straight line between them (a loop's start point can show up as a false corner)
+    from compare_thumb_seam import shorter_arc
+    pairs = [(a, b) for k, a in enumerate(ends) for b in ends[k + 1:] if math.dist(th[a], th[b]) > 2]
+    ends = list(min(pairs, key=lambda ab: shorter_arc(th, *ab) - math.dist(th[ab[0]], th[ab[1]])))
     tip, top = sorted((th[i] for i in ends), key=lambda q: q[1])  # tip = the lower end
     edge = math.dist(tip, top)
     bottom = poly(db[CHONE_OUTER_BOTTOM])

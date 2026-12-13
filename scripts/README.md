@@ -16,6 +16,8 @@ Libraries: `ezdxf` and `matplotlib` for all of them. Some also need `shapely`, `
 | `overlay_palm_16oz.py` | The same for the 16 oz DXF (use the mirrored one): picks the pieces by where they sit on the sheet (its outlines are split into several splines), joins the Cuff to the Chone, and puts the Palm's notch corner on the join's left end. Optional scale; `--thumb` also lays the Outside Thumb on the Chone's lower-left edge. |
 | `mirror_pieces_16oz.py` | Mirrors the 16 oz pieces you name (`palm`, `inside-thumb`, `cuff`) left-to-right in place (labels kept readable), so every piece of the traced sheet is drawn for the same direction. Refuses to overwrite. |
 | `reshape_cuff_16oz.py` | Makes the 16 oz Cuff follow the Chone: squares off the Chone's bottom-right corner, then redraws the Cuff with its top as long as the Chone's bottom, its right side carrying on from the Chone's right edge, its own left-side slope and height, and the inner line at its old allowance. Changes the lines in place (same handles). Refuses to overwrite. |
+| `scale_chone_16oz.py` | Scales the 16 oz Chone, Outside Thumb and Cuff together (default 108.5%, so the join's right corners land on the Palm's right edge), each about a point that keeps it clear of the other pieces on the sheet. Refuses to overwrite. |
+| `compare_14oz_16oz.py` | Draws the 14 oz and 16 oz pieces over each other with sizes: Chone (16 oz with its Outside Thumb sewn on) and Palm. |
 | `compare_thumb_seam_16oz.py` | The 16 oz Thumb seam, outer line to outer line: the Palm notch (corner to corner) against the Inside Thumb's hooked edge (tip to tip), measured along the curve and drawn as bars with `compare_thumb_seam.py`'s `draw_bars`. |
 | `compare_thumb_seam.py` | Straightens the two edges of the Thumb seam and draws them side by side at true length. |
 | `thumb_seam_3d.py` | Writes `viewer/thumb-seam-3d.html`, a 3D view (three.js) of the Thumb sewn edge to edge onto the Front Palm's thumb notch, matched by distance along the edge: start at A, centred or at B, Thumb direction, fold angle. Extra length past A or B shows in red. Uses the cut lines; only the seam edges are exact. Template: `thumb_seam_3d.html`. Usage: `python scripts/thumb_seam_3d.py dxf/archives/latest.dxf viewer/thumb-seam-3d.html` |
@@ -80,8 +82,10 @@ python scripts/pdf_scan_to_dxf.py print/695215123-boxing-glove-patterns.pdf "dxf
 python scripts/mirror_pieces_16oz.py "dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf" "dxf/archives/Laces Boxing 16OZ - palm and inside thumb mirrored.dxf" palm inside-thumb
 python scripts/mirror_pieces_16oz.py "dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf" "dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf" palm inside-thumb cuff
 python scripts/reshape_cuff_16oz.py "dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf" "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf"
-python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf" renders/16oz-palm-over-chone-with-cuff.png
-python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf" renders/16oz-palm-over-chone-with-cuff-and-thumb.png --thumb
+python scripts/scale_chone_16oz.py "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf" "dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf"
+python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf" renders/16oz-palm-over-chone-with-cuff.png
+python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf" renders/16oz-palm-over-chone-with-cuff-and-thumb.png --thumb
+python scripts/compare_14oz_16oz.py dxf/right/regular-printer/right-regular-printer.dxf "dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf" renders/chone-14oz-vs-16oz.png renders/palm-14oz-vs-16oz.png
 python scripts/compare_thumb_seam_16oz.py "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf" renders/16oz-thumb-seam-compare.png
 
 python scripts/render_pieces.py "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" renders

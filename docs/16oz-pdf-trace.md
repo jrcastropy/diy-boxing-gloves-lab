@@ -175,7 +175,7 @@ On the overlay: the Palm's bottom ends 0.25" above the Cuff's bottom; the Palm s
 
 **The Cuff was reversed too** (spotted by the user the same day). It is mirrored the same way in `../dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf`, which replaces the file above for all 16 oz work. All three images were redone from it. The overlay numbers above are unchanged, since the Cuff is mirrored about its own middle and the join centres it.
 
-That file was then superseded the same day by `Laces Boxing 16OZ - cuff follows chone.dxf` (see "Cuff follows the Chone" below), which is the one to use for further 16 oz work.
+That file was then superseded the same day by `Laces Boxing 16OZ - cuff follows chone.dxf` (see "Cuff follows the Chone" below), itself superseded by the 108.5% file below.
 
 The Chone is much narrower than the 14 oz one (8.97" vs 12.20" wide): the 14 oz Chone includes the back of the thumb, while the 16 oz thumb is its own pieces. The user noted (2026-12-13) that the Chone is smaller, and lining the Palm up differently doesn't change that.
 
@@ -183,7 +183,7 @@ The Chone is much narrower than the 14 oz one (8.97" vs 12.20" wide): the 14 oz 
 
 On the overlay the Cuff's top (6.309") was wider than the Chone's bottom, and its right side slanted in while the Chone's right edge runs straight down. The user wanted the Cuff to follow the Chone's line on the right, as on the 14 oz (`renders/palm-over-chone-with-cuff-105.png`). Options tried as previews and turned down: scaling the whole Cuff to 97%; both Cuff sides following the Chone's sides; the left side following the Chone's lower-left edge or the line from its thumb bulge.
 
-Result: `../dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf`, made by [`../scripts/reshape_cuff_16oz.py`](../scripts/reshape_cuff_16oz.py). Use this one for 16 oz work.
+Result: `../dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf`, made by [`../scripts/reshape_cuff_16oz.py`](../scripts/reshape_cuff_16oz.py). Later scaled up (next section).
 
 | | Before | After |
 | --- | --- | --- |
@@ -195,6 +195,24 @@ Result: `../dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf`, made by [`
 | Cuff bottom / height / allowance | 5.824" / 4.355" / about 0.19" | 5.862" / 4.355" / 0.188" |
 
 The Outside Thumb's straight edge (4.899") matches the Chone's lower-left straight edge (4.900"), so that is where it is sewn: `renders/16oz-palm-over-chone-with-cuff-and-thumb.png` shows it there, tip on the Chone's bottom-left corner. It fits without mirroring. In the DXF it stays where it is on the sheet.
+
+## Chone, Outside Thumb and Cuff at 108.5% (2026-12-13)
+
+Laid over the Palm, the Chone looked too small for the two to work when sewn. Compared with the 14 oz Chone (one piece with its thumb), the 16 oz Chone with its Outside Thumb sewn on was 136.3 sq in against 128.8 (106%), and Chone ÷ Palm area was 2.17 against 2.13. The user then asked to scale the Chone, its thumb and the Cuff up until the Chone's bottom-right outer corner and the Cuff's top-right outer corner touch the Palm's right outer edge on the overlay (Palm pinned at the join's left end).
+
+That is **108.5%** (108.47% for the Chone corner, 108.51% for the Cuff corner; 0.003" apart). Result: `../dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf`, made by [`../scripts/scale_chone_16oz.py`](../scripts/scale_chone_16oz.py). Use this one for 16 oz work.
+
+| | Before | At 108.5% |
+| --- | --- | --- |
+| Chone | 8.97" x 15.74" | 9.74" x 17.08" |
+| Cuff (top outer edge) | 6.119" x 4.355" | 6.640" x 4.725" |
+| Outside Thumb | 6.75" x 6.07" | 7.32" x 6.59" |
+| Chone + Outside Thumb, area | 136.3 sq in (106% of the 14 oz Chone) | 160.5 sq in (125%) |
+| Chone (with thumb) ÷ Palm, area | 2.17 (14 oz: 2.13) | 2.56 |
+
+The Palm, Inside Thumb, linings and Thumb Panel are not scaled. The Outside Thumb's straight edge still matches the Chone's lower-left edge (both scaled). The pieces stay clear of each other on the sheet (closest: the Cuff, 0.03" from the Chone lining), but the Chone now reaches past the traced sheet's right and top edges.
+
+Images: `renders/16oz-palm-over-chone-with-cuff.png`, `renders/16oz-palm-over-chone-with-cuff-and-thumb.png`, `renders/chone-14oz-vs-16oz.png`, `renders/palm-14oz-vs-16oz.png` (by `scripts/compare_14oz_16oz.py`), `renders/16oz-sheet.png`.
 
 ## Thumb seam, outer to outer (2026-12-13)
 

@@ -12,10 +12,12 @@ PNG images of the pattern made by the scripts in [`../scripts/`](../scripts/). T
 | `palm-over-chone-with-cuff-105.png` (and `-102`, `-103`, `-110`, `-115`, `-120`) | The same, using the scaled Chone test patterns | `overlay_palm.py` |
 | `palm-over-chone-with-cuff-95.png` (and `-96`, `-97`) | The 95% (or 96%, 97%) Front Palm over the original Chone and matched Cuff, from the matching `palm+thumb` DXF | `overlay_palm.py` |
 | `16oz-mirrored.png` | The whole 16 oz sheet with the Palm, Inside Thumb and Cuff mirrored, so every piece is drawn for the same direction | ezdxf drawing of `dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf` |
-| `16oz-sheet.png` | The whole 16 oz sheet, from `dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf` | ezdxf drawing |
-| `16oz-palm-over-chone-with-cuff.png` | The 16 oz Palm over the 16 oz Chone and Cuff, from `Laces Boxing 16OZ - cuff follows chone.dxf` | `overlay_palm_16oz.py` |
+| `16oz-sheet.png` | The whole 16 oz sheet, from `dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf` | ezdxf drawing |
+| `16oz-palm-over-chone-with-cuff.png` | The 16 oz Palm over the 16 oz Chone and Cuff, from `Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf` | `overlay_palm_16oz.py` |
 | `16oz-palm-over-chone-with-cuff-and-thumb.png` | The same, with the Outside Thumb laid on the Chone's lower-left edge (its tip on the Chone's bottom-left corner) | `overlay_palm_16oz.py --thumb` |
-| `16oz-thumb-seam-compare.png` | The 16 oz Thumb seam straightened: Palm notch outer line (6.317") vs Inside Thumb hooked edge outer line (6.443"), outer to outer, from `Laces Boxing 16OZ - cuff follows chone.dxf` | `compare_thumb_seam_16oz.py` |
+| `16oz-thumb-seam-compare.png` | The 16 oz Thumb seam straightened: Palm notch outer line (6.317") vs Inside Thumb hooked edge outer line (6.443"), outer to outer (Palm and Inside Thumb are the same in every 16 oz file) | `compare_thumb_seam_16oz.py` |
+| `chone-14oz-vs-16oz.png` | Outer cut lines over each other: the 14 oz Chone (thumb included, right-hand printer sheet) and the 16 oz Chone with its Outside Thumb sewn on, from `Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf` | `compare_14oz_16oz.py` |
+| `palm-14oz-vs-16oz.png` | The same for the palms (the 14 oz right-hand palm mirrored to face the same way) | `compare_14oz_16oz.py` |
 | `thumb-seam-compare.png` | The two edges of the Thumb seam, straightened side by side | `compare_thumb_seam.py` |
 | `chone-vs-mould1.png` | Mould 1 inside the Chone at 100/110/115/120%, coloured by how much room is left to wrap the foam | `chone_vs_mould.py` |
 | `chone-mould-relation.png` | The gap between each mould and the leather that covers it, after the even-gap fit | `chone_mould_relation.py` |
