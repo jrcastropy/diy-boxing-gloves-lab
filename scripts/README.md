@@ -22,6 +22,7 @@ Libraries: `ezdxf` and `matplotlib` for all of them. Some also need `shapely`, `
 | `leather_cut_16oz.py` | 16 oz leather cut (lay it out on mats with `leather_cut.py layout`, which names its outputs "Laces Boxing 16OZ" / `renders/16oz-...` for a 16 oz source): outer cut lines only, 5 mm join strips (Chone/Cuff, Chone/Outside Thumb), Cuff bottom cut to the Palm's with the Cuff joined outer to outer. Refuses to overwrite. |
 | `render_leather_cut_16oz.py` | Picture of a 16 oz leather cut over the pattern's outer lines. |
 | `render_mat.py` | Picture of a laid-out mat as Silhouette Studio shows it (for mats not made by `leather_cut.py layout`, e.g. mirrored ones). |
+| `render_sheet.py` | Picture of a whole DXF sheet, black on white (ezdxf's drawing add-on). |
 | `palm_template_16oz.py` | 16 oz Palm cardboard marking template (the 14 oz `palm_template.py` rules on the 16 oz lines). Refuses to overwrite. |
 | `compare_14oz_16oz.py` | Draws the 14 oz and 16 oz pieces over each other with sizes: Chone (16 oz with its Outside Thumb sewn on) and Palm. |
 | `compare_thumb_seam_16oz.py` | The 16 oz Thumb seam, outer line to outer line: the Palm notch (corner to corner) against the Inside Thumb's hooked edge (tip to tip), measured along the curve and drawn as bars with `compare_thumb_seam.py`'s `draw_bars`. |

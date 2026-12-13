@@ -13,6 +13,7 @@ PNG images of the pattern made by the scripts in [`../scripts/`](../scripts/). T
 | `palm-over-chone-with-cuff-95.png` (and `-96`, `-97`) | The 95% (or 96%, 97%) Front Palm over the original Chone and matched Cuff, from the matching `palm+thumb` DXF | `overlay_palm.py` |
 | `16oz-mirrored.png` | The whole 16 oz sheet with the Palm, Inside Thumb and Cuff mirrored, so every piece is drawn for the same direction | ezdxf drawing of `dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf` |
 | `16oz-sheet.png` | The whole 16 oz sheet, from `dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf` | ezdxf drawing |
+| `16oz-sheet-right-hand.png`, `16oz-sheet-left-hand.png` | The 16 oz right- and left-hand sheets, from `dxf/16oz/<hand>/regular-printer/<hand>-regular-printer.dxf` | `render_sheet.py` |
 | `16oz-palm-over-chone-with-cuff.png` | The 16 oz Palm over the 16 oz Chone and Cuff, from `Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf` | `overlay_palm_16oz.py` |
 | `16oz-palm-over-chone-with-cuff-and-thumb.png` | The same, with the Outside Thumb laid on the Chone's lower-left edge (its tip on the Chone's bottom-left corner) | `overlay_palm_16oz.py --thumb` |
 | `16oz-widened-vs-not.png` | The 16 oz Chone, Cuff and Outside Thumb joined as sewn: not widened (`Laces Boxing 16OZ - cuff follows chone.dxf`, grey) against widened 0.72" on the right (`Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf`, blue) | `compare_16oz_versions.py` |

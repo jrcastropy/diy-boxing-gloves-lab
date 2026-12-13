@@ -49,7 +49,7 @@ The full sheet for one hand: every piece (Palm, Cuff, Chone, Outside Thumb, Insi
 
   The details are in `../../docs/16oz-pdf-trace.md`.
 - **What was deleted:** nothing.
-- **Image:** `../../renders/16oz-sheet.png` (the sheet before the hand split, where the Palm and Inside Thumb face the other way).
+- **Images:** `../../renders/16oz-sheet-right-hand.png`, `../../renders/16oz-sheet-left-hand.png` (`../../scripts/render_sheet.py`).
 
 ## Cutting machine: `<hand>/cutting-machine/`
 
