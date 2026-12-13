@@ -75,14 +75,22 @@ def main(dxf, out, palm_scale=1.0):
     doc = ezdxf.readfile(dxf)
     palm = palm_notch_inner(doc) * palm_scale
     thumb = thumb_top_outer(doc)
-    diff = palm - thumb
-    longer = "Front Palm" if diff > 0 else "Thumb"
-
     bars = [
         (f"Front Palm notch, inner line (palm as in {Path(dxf).name}"
          + (f", then scaled to {palm_scale:.0%}" if palm_scale != 1 else "") + ")", palm, "#d62728"),
         ("Thumb top edge, outer line", thumb, "#1f4fd6"),
     ]
+    longer, diff = draw_bars(bars, out, ("Front Palm", "Thumb"))
+    print(f"palm notch inner ({palm_scale:.3f}): {palm:.3f}\"   thumb top outer: {thumb:.3f}\"   "
+          f"{longer} longer by {abs(diff):.3f}\" ({abs(diff) * 25.4:.2f} mm)")
+
+
+def draw_bars(bars, out, names):
+    """Two straightened edges as bars at true length, with a zoom on their ends.
+    bars: [(label, length, colour)] x 2; names: short names for the title. Returns (longer name, diff)."""
+    (_, palm, _), (_, thumb, _) = bars
+    diff = palm - thumb
+    longer = names[0] if diff > 0 else names[1]
     fig, (ax, zoom) = plt.subplots(2, 1, figsize=(12, 5.5), gridspec_kw={"height_ratios": [3, 2]})
 
     for k, (label, length, colour) in enumerate(bars):
@@ -118,8 +126,8 @@ def main(dxf, out, palm_scale=1.0):
 
     fig.tight_layout()
     fig.savefig(out, dpi=110, facecolor="white")
-    print(f"palm notch inner ({palm_scale:.3f}): {palm:.3f}\"   thumb top outer: {thumb:.3f}\"   "
-          f"{longer} longer by {abs(diff):.3f}\" ({abs(diff) * 25.4:.2f} mm)")
+    plt.close(fig)
+    return longer, diff
 
 
 if __name__ == "__main__":

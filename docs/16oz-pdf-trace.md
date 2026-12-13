@@ -175,6 +175,21 @@ On the overlay: the Palm's bottom ends 0.25" above the Cuff's bottom; the Palm s
 
 Use the mirrored file, not the traced one, for any further 16 oz work.
 
+The Chone is much narrower than the 14 oz one (8.97" vs 12.20" wide): the 14 oz Chone includes the back of the thumb, while the 16 oz thumb is its own pieces. The user noted (2026-12-13) that the Chone is smaller, and lining the Palm up differently doesn't change that.
+
+## Thumb seam, outer to outer (2026-12-13)
+
+Like the 14 oz check (`renders/thumb-seam-compare.png`), but outer line to outer line as the user asked, measured along the curve. The Inside Thumb's hooked edge has the notch's shape, so it is the edge compared.
+
+| | Length |
+| --- | --- |
+| 16 oz Palm notch, outer line, corner to corner | 6.317" (160.4 mm) |
+| 16 oz Inside Thumb hooked edge, outer line, tip to tip | 6.443" (163.7 mm) |
+| **Difference** | **Inside Thumb 0.126" (3.2 mm) longer** |
+| For comparison, 14 oz printer files, same way: Palm notch at 96% vs Thumb at 100% | 6.096" vs 6.282": Thumb 0.186" (4.7 mm) longer |
+
+Image: `renders/16oz-thumb-seam-compare.png`, made by `scripts/compare_thumb_seam_16oz.py`.
+
 ## Open questions
 
 - **Make it the latest?** The user was asked the CLAUDE.md question and hasn't answered. A yes would replace the 14 oz pattern in `dxf/left/`, `dxf/right/` and `dxf/latest/` with a different glove, and would need a left and right version (mirroring). Confirm that's really what they want first.
