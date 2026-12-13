@@ -89,7 +89,10 @@ LAYOUT_STEP = 0.05  # search grid, inches
 # Mat size -> {piece: allowed rotations} where a piece may not use 0/90/180/270.
 TILT = {(14.0, 15.0): {"chone-body": [41.0]}}
 PIECE_COLOURS = {"chone-body": "#333", "chone-thumb": "#777", "front-palm": "#c33",
-                 "chone-cuff": "#25c", "thumb": "#2a7", "thumb-panel": "#a5c"}
+                 "chone-cuff": "#25c", "thumb": "#2a7", "thumb-panel": "#a5c",
+                 # 16 oz layers (scripts/leather_cut_16oz.py)
+                 "chone": "#333", "cuff": "#25c", "outside-thumb": "#777", "palm": "#c33",
+                 "inside-thumb": "#2a7"}
 
 
 def is_hole(e):
@@ -364,10 +367,12 @@ def layout(src, mat_w, mat_h, only=None, label=None):
             sys.exit(f"no such layer(s): {', '.join(sorted(missing))}")
         if n > 1:
             sys.exit(f"{only} needs {n} {tag} mats, not one")
-    outs = [(Path(src).parent / ("Laces Boxing 14OZ - leather cut - "
+    oz16 = Path(src).name.startswith("Laces Boxing 16OZ")
+    name_prefix, png_prefix = ("Laces Boxing 16OZ", "16oz-") if oz16 else ("Laces Boxing 14OZ", "")
+    outs = [(Path(src).parent / (f"{name_prefix} - leather cut - "
              + (f"{label} {tag}" if label else f"{tag} mat {i + 1} of {n}") + f" - studio top {EDGE_MARGIN / MM:g}mm edge {LAYOUT_GAP / MM:g}mm gap.dxf"),
-             Path("renders") / (f"leather-cut-{label.replace(' ', '-')}-{tag}-{EDGE_MARGIN / MM:g}mm-edge-{LAYOUT_GAP / MM:g}mm-gap.png" if label
-                                else f"leather-cut-mat{tag}-mat{i + 1}-{EDGE_MARGIN / MM:g}mm-edge-{LAYOUT_GAP / MM:g}mm-gap.png")) for i in range(n)]
+             Path("renders") / (png_prefix + (f"leather-cut-{label.replace(' ', '-')}-{tag}-{EDGE_MARGIN / MM:g}mm-edge-{LAYOUT_GAP / MM:g}mm-gap.png" if label
+                                else f"leather-cut-mat{tag}-mat{i + 1}-{EDGE_MARGIN / MM:g}mm-edge-{LAYOUT_GAP / MM:g}mm-gap.png"))) for i in range(n)]
     for d, png in outs:
         for f in (d, png):
             if f.exists():

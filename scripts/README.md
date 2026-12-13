@@ -19,7 +19,7 @@ Libraries: `ezdxf` and `matplotlib` for all of them. Some also need `shapely`, `
 | `scale_chone_16oz.py` | Scales the 16 oz Chone, Outside Thumb and Cuff together (default 108.5%, so the join's right corners land on the Palm's right edge), each about a point that keeps it clear of the other pieces on the sheet. Refuses to overwrite. |
 | `widen_right_16oz.py` | Widens the 16 oz Chone and Cuff on their right side only (the extra width eases in across the middle of the Chone's rounded top), so everything on the left and every height stays the same. Default amount: what brings the join's right corners onto the Palm's right edge on the overlay; or give inches. Refuses to overwrite. |
 | `compare_16oz_versions.py` | Draws several 16 oz versions' Chone, Cuff and Outside Thumb over each other, joined as sewn, with sizes. |
-| `leather_cut_16oz.py` | 16 oz leather cut: outer cut lines only, 5 mm join strips (Chone/Cuff, Chone/Outside Thumb), Cuff bottom cut to the Palm's with the Cuff joined outer to outer. Refuses to overwrite. |
+| `leather_cut_16oz.py` | 16 oz leather cut (lay it out on mats with `leather_cut.py layout`, which names its outputs "Laces Boxing 16OZ" / `renders/16oz-...` for a 16 oz source): outer cut lines only, 5 mm join strips (Chone/Cuff, Chone/Outside Thumb), Cuff bottom cut to the Palm's with the Cuff joined outer to outer. Refuses to overwrite. |
 | `render_leather_cut_16oz.py` | Picture of a 16 oz leather cut over the pattern's outer lines. |
 | `palm_template_16oz.py` | 16 oz Palm cardboard marking template (the 14 oz `palm_template.py` rules on the 16 oz lines). Refuses to overwrite. |
 | `compare_14oz_16oz.py` | Draws the 14 oz and 16 oz pieces over each other with sizes: Chone (16 oz with its Outside Thumb sewn on) and Palm. |
@@ -97,6 +97,8 @@ python scripts/leather_cut_16oz.py "dxf/archives/Laces Boxing 16OZ - chone and c
 python scripts/render_leather_cut_16oz.py "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" "dxf/archives/Laces Boxing 16OZ - leather cut - outer line only, 5mm join strips, cuff trimmed to palm.dxf" renders/16oz-leather-cut.png
 python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" renders/16oz-leather-cut-palm-over-chone.png --thumb --cut "dxf/archives/Laces Boxing 16OZ - leather cut - outer line only, 5mm join strips, cuff trimmed to palm.dxf"
 python scripts/palm_template_16oz.py "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" "dxf/archives/Laces Boxing 16OZ - palm cardboard template - no lettering - 2mm x 60mm slots - studio top 10mm.dxf" renders/16oz-palm-cardboard-template-2mm-60mm.png
+python scripts/leather_cut.py layout "dxf/archives/Laces Boxing 16OZ - leather cut - outer line only, 5mm join strips, cuff trimmed to palm.dxf" 12 24 chone,cuff,outside-thumb,thumb-panel "chone colour"
+python scripts/leather_cut.py layout "dxf/archives/Laces Boxing 16OZ - leather cut - outer line only, 5mm join strips, cuff trimmed to palm.dxf" 12 24 palm,inside-thumb "palm colour"
 python scripts/compare_thumb_seam_16oz.py "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" renders/16oz-thumb-seam-compare.png
 
 python scripts/render_pieces.py "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" renders
