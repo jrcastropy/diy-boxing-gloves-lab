@@ -12,7 +12,7 @@ The project has three parts:
 
 | Folder | What's in it |
 | --- | --- |
-| [`dxf/`](dxf/) | Pattern files (DXF, in inches): the current files per hand (`left/`, `right/`, copies in `latest/`) and every older version in `archives/` |
+| [`dxf/`](dxf/) | Pattern files (DXF, in inches): the current files per glove size and hand (`14oz/` and `16oz/`, each with `left/`, `right/` and copies in `latest/`) and every older version in `archives/` |
 | [`scripts/`](scripts/) | Python scripts that read the DXFs and make renders, prints, scaled DXFs and the 3D data |
 | [`viewer/`](viewer/) | The Chone Fit Lab: one HTML page and its mesh data |
 | [`renders/`](renders/) | PNG images made by the scripts |
@@ -23,18 +23,18 @@ The project has three parts:
 
 ## The current pattern files
 
-The current files are in [`dxf/left/`](dxf/left/) and [`dxf/right/`](dxf/right/), each with two folders:
+There are two gloves, each in its own folder: the 14 oz in [`dxf/14oz/`](dxf/14oz/) and the 16 oz in [`dxf/16oz/`](dxf/16oz/). Each has `left/` and `right/`, and each hand has two folders:
 
-- **`regular-printer/<hand>-regular-printer.dxf`**: the full pattern sheet for printing on a normal printer (A4). Thumb at 100%.
-- **`cutting-machine/`**: ready-to-cut leather for the Silhouette Cameo 4 Plus: `<hand>-cutting-machine-chone-colour.dxf` and `<hand>-cutting-machine-palm-colour.dxf` (12"×24" mat, outer cut line only, Thumb at 105%), and `items/` with each piece on its own.
+- **`regular-printer/<hand>-regular-printer.dxf`**: the full pattern sheet for printing on a normal printer (A4).
+- **`cutting-machine/`**: ready-to-cut leather for the Silhouette Cameo 4 Plus: `<hand>-cutting-machine-chone-colour.dxf` and `<hand>-cutting-machine-palm-colour.dxf` (12"×24" mat, outer cut line only), and `items/` with each piece on its own.
 
-[`dxf/latest/`](dxf/latest/) has copies of all six files in one folder. The two Thumb sizes are on purpose: 100% is right when printed, 105% when cut on the machine. [`dxf/README.md`](dxf/README.md) says what each file is a copy of and what changed. Older files are in [`dxf/archives/`](dxf/archives/).
+Each size's `latest/` has copies of its six files in one folder. The 14 oz Thumb is 100% on the printer and 105% on the cutting machine, on purpose: 100% is right when printed, 105% when cut on the machine. The 16 oz uses one Thumb size for both. [`dxf/14oz/README.md`](dxf/14oz/README.md) and [`dxf/16oz/README.md`](dxf/16oz/README.md) say what each file is a copy of and what changed. Older files are in [`dxf/archives/`](dxf/archives/).
 
 ## Quick start
 
 The scripts need Python 3.10+ and [uv](https://docs.astral.sh/uv/). Run them from the repo root. `uv run --with …` installs the libraries for that one run.
 
-Render each pattern piece on its own (swap in `dxf/right/regular-printer/right-regular-printer.dxf` for the current pattern):
+Render each pattern piece on its own (swap in `dxf/14oz/right/regular-printer/right-regular-printer.dxf` for the current pattern):
 
 ```sh
 uv run --with ezdxf --with matplotlib python scripts/render_pieces.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/
@@ -61,7 +61,7 @@ cd viewer && python3 -m http.server 8000
 - [`docs/chone-fit-lab.md`](docs/chone-fit-lab.md): how the Chone Fit Lab works
 - [`viewer/TODO.md`](viewer/TODO.md): planned and in-progress viewer features
 - [`PATTERN-NOTES.md`](PATTERN-NOTES.md): pattern analysis, the palm rescale and the Chone tests
-- [`dxf/README.md`](dxf/README.md): the current files; [`dxf/archives/README.md`](dxf/archives/README.md): every older DXF
+- [`dxf/14oz/README.md`](dxf/14oz/README.md) and [`dxf/16oz/README.md`](dxf/16oz/README.md): the current files; [`dxf/archives/README.md`](dxf/archives/README.md): every older DXF
 
 ## Contributing
 
@@ -72,4 +72,4 @@ Anyone can contribute. These are the rules:
 3. **Only the maintainer ([jrcastropy](https://github.com/jrcastropy)) can merge into `main`**, and only after the pull request is approved.
 4. **No direct pushes to `main`.** The branch is protected.
 
-When you change a script or the viewer, update the matching doc in the same pull request. If a pull request makes a new DXF current, it should also copy it into `dxf/<hand>/...` and `dxf/latest/`, and update `dxf/README.md`.
+When you change a script or the viewer, update the matching doc in the same pull request. If a pull request makes a new DXF current, it should also copy it into `dxf/<size>/<hand>/...` and `dxf/<size>/latest/`, and update `dxf/<size>/README.md`.

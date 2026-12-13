@@ -11,6 +11,10 @@ several splines, so there is no single outline handle).
 
 Usage: python scripts/mirror_pieces_16oz.py SRC DST PIECE [PIECE ...]
   PIECE is one of: palm, inside-thumb, cuff
+       python scripts/mirror_pieces_16oz.py SRC DST sheet
+  sheet: mirror the whole sheet about its centre (makes the left-hand sheet from the right-hand
+  one, as the 14 oz mirror_hand.py left-sheet); each label is moved to where its piece now is
+  (its middle mirrored) but stays readable.
   python scripts/mirror_pieces_16oz.py "dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf" "dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf" palm inside-thumb cuff
 Refuses to overwrite.
 """
@@ -59,7 +63,37 @@ def main(src, dst, names):
     doc.saveas(dst)
 
 
+def sheet(src, dst):
+    if Path(dst).exists():
+        sys.exit(f"{dst} already exists; not overwriting")
+    doc = ezdxf.readfile(src)
+    msp = doc.modelspace()
+    ents = [e for e in msp if bbox.extents([e]).has_data]
+    b = bbox.extents(ents)
+    cx = (b.extmin.x + b.extmax.x) / 2
+    m = Matrix44.chain(Matrix44.translate(-cx, 0, 0), Matrix44.scale(-1, 1, 1), Matrix44.translate(cx, 0, 0))
+    n_text = 0
+    for e in ents:
+        if e.dxftype() == "MTEXT":
+            t = bbox.extents([e])
+            mid = (t.extmin.x + t.extmax.x) / 2
+            ins = e.dxf.insert
+            e.dxf.insert = (ins.x + 2 * (cx - mid), ins.y, ins.z)
+            if e.dxf.hasattr("rotation"):
+                e.dxf.rotation = -e.dxf.rotation
+            n_text += 1
+        else:
+            e.transform(m)
+    nb = bbox.extents(ents)
+    print(f"whole sheet: {len(ents)} entities ({n_text} labels kept readable) mirrored about x={cx:.3f}; "
+          f"box x {b.extmin.x:.3f}..{b.extmax.x:.3f} -> {nb.extmin.x:.3f}..{nb.extmax.x:.3f}")
+    doc.saveas(dst)
+
+
 if __name__ == "__main__":
+    if sys.argv[3:] == ["sheet"]:
+        sheet(sys.argv[1], sys.argv[2])
+        sys.exit()
     if len(sys.argv) < 4 or any(n not in BOXES for n in sys.argv[3:]):
         sys.exit(__doc__)
     main(sys.argv[1], sys.argv[2], sys.argv[3:])

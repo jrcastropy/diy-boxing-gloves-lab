@@ -2,11 +2,11 @@
 
 How to get the leather cut files onto the Silhouette Cameo 4 Plus, and what had to be fixed for them to open correctly. Worked out and tested on 2026-11-28 with Silhouette Studio 5.0.402 on macOS 27.2.
 
-When the user says "import it on the app" (or "open it in Silhouette"), it means: open the right file from `dxf/<hand>/cutting-machine/` in Silhouette Studio, as in [Opening a file](#opening-a-file) below, then ask the user to check it.
+When the user says "import it on the app" (or "open it in Silhouette"), it means: open the right file from `dxf/<size>/<hand>/cutting-machine/` (`<size>` is `14oz` or `16oz`) in Silhouette Studio, as in [Opening a file](#opening-a-file) below, then ask the user to check it.
 
 ## Which file to open
 
-The ready-to-cut files are in `dxf/left/cutting-machine/` and `dxf/right/cutting-machine/` (copies of the whole mats are also in `dxf/latest/`). Each hand has one 12" × 24" mat per leather colour, and an `items/` folder with each piece on its own. [`../dxf/README.md`](../dxf/README.md) says what each one is a copy of. They have the outer cut line only (no holes) and the Thumb at 105%.
+The ready-to-cut files are in `dxf/14oz/left/cutting-machine/` and `dxf/14oz/right/cutting-machine/` (copies of the whole mats are also in `dxf/14oz/latest/`). Each hand has one 12" × 24" mat per leather colour, and an `items/` folder with each piece on its own. [`../dxf/14oz/README.md`](../dxf/14oz/README.md) says what each one is a copy of. They have the outer cut line only (no holes) and the Thumb at 105%.
 
 | Leather | Mat loaded | File to open |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ The ready-to-cut files are in `dxf/left/cutting-machine/` and `dxf/right/cutting
 From the terminal (this is what Claude runs). It starts Studio if it's closed, and opens the file in a new tab:
 
 ```sh
-open -a "Silhouette Studio" "/Users/jayrcastro/Repositories/personal-projects/boxing/dxf/right/cutting-machine/right-cutting-machine-chone-colour.dxf"
+open -a "Silhouette Studio" "/Users/jayrcastro/Repositories/personal-projects/boxing/dxf/14oz/right/cutting-machine/right-cutting-machine-chone-colour.dxf"
 ```
 
 By hand: **File → Open** in Studio, pick the DXF.
@@ -52,7 +52,7 @@ Press ⌘A in Studio. The toolbar shows **W**, **H**, **X** and **Y**, and the s
 | --- | --- | --- |
 | `<hand>-cutting-machine-chone-colour.dxf` | 11.191 × 22.984 in | 0.394, 0.394 |
 | `<hand>-cutting-machine-palm-colour.dxf` | 11.159 × 10.045 in | 0.394, 4.412 |
-| `items/<piece>.dxf` | that piece's size (in [`../dxf/README.md`](../dxf/README.md)) | 0.394, 0.394 |
+| `items/<piece>.dxf` | that piece's size (in [`../dxf/14oz/README.md`](../dxf/14oz/README.md)) | 0.394, 0.394 |
 
 X 0.394 in is 10 mm: every piece is 10 mm from the mat's edges and 10 mm apart. The palm-colour mat starts 4.412 in down because the 105% Thumb only fits below the Front Palm. Left and right hand give the same numbers.
 
@@ -60,7 +60,7 @@ These sizes are for the current files. If the files are rebuilt, read the new si
 
 Also check:
 
-- Every piece is there, with smooth curves and no holes (the pieces of each mat are listed in [`../dxf/README.md`](../dxf/README.md)).
+- Every piece is there, with smooth curves and no holes (the pieces of each mat are listed in [`../dxf/14oz/README.md`](../dxf/14oz/README.md)).
 - All pieces are inside the **red line** (the cutting area). The Chone-colour mat is the fullest: about 16 mm spare at the bottom.
 - In **Page Setup**, the machine is the Cameo 4 Plus and the mat size matches the mat loaded.
 

@@ -13,7 +13,7 @@ This is a **different glove** from the 14 oz pattern the rest of the repo is abo
 | Size | The same as the PDF printed at 100% ("actual size"). Units: inches. |
 | Made by | [`../scripts/pdf_scan_to_dxf.py`](../scripts/pdf_scan_to_dxf.py) |
 | Images | `renders/16oz-traced.png` (the DXF on its own), `renders/16oz-traced-over-scan.png` (traced lines over the stitched scan: red = solid, blue = dotted, green = holes) |
-| Status | In `dxf/archives/` only. **Not** the latest: `dxf/left/`, `dxf/right/`, `dxf/latest/` and `dxf/README.md` are untouched. Committed and pushed to `main` on 2026-12-05 (commit `5fff93a`). |
+| Status | The raw trace, in `dxf/archives/`. Committed and pushed to `main` on 2026-12-05 (commit `5fff93a`). The current 16 oz files, made from it by the steps below, are in [`../dxf/16oz/`](../dxf/16oz/README.md) since 2026-12-13. |
 
 Rebuild it (refuses to overwrite, so move the old file away first):
 
@@ -244,7 +244,19 @@ The 14 oz cutting-file changes, made on the widened file:
   - The Cuff's bottom is cut 11.2 mm so it ends level with the Palm's bottom (6.3 mm with the pattern's rule).
   - Images: `renders/16oz-leather-cut.png`, `renders/16oz-leather-cut-palm-over-chone.png` (`overlay_palm_16oz.py --cut` draws the Cuff as cut, so nothing shows below the Palm).
 - **Palm cardboard template**: `../dxf/archives/Laces Boxing 16OZ - palm cardboard template - no lettering - 2mm x 60mm slots - studio top 10mm.dxf` ([`../scripts/palm_template_16oz.py`](../scripts/palm_template_16oz.py)), the 14 oz card's rules. The 16 oz palm draws its marks as solid double lines (the 14 oz as dashes), and has one more line, a curve from the thumb crotch to the right side, which gets slots too. The palm's holes were mirrored with the piece, so their stored centres are in a flipped coordinate system: the script takes each hole's centre from its drawn points. Image: `renders/16oz-palm-cardboard-template-2mm-60mm.png`.
-- **Mats, the latest 16 oz cutting-machine files** (the user, 2026-12-13; the 14 oz stay in `dxf/left|right|latest`) (12" x 24", 10 mm from the edges and between pieces, moved for Studio, by `scripts/leather_cut.py layout`): `../dxf/archives/Laces Boxing 16OZ - leather cut - chone colour 12x24 - studio top 10mm edge 10mm gap.dxf` (Chone, Outside Thumb, Cuff, Thumb Panel) and `../dxf/archives/Laces Boxing 16OZ - leather cut - palm colour 12x24 - studio top 10mm edge 10mm gap.dxf` (Palm, Inside Thumb). Images: `renders/16oz-leather-cut-chone-colour-12x24-10mm-edge-10mm-gap.png`, `renders/16oz-leather-cut-palm-colour-12x24-10mm-edge-10mm-gap.png`. The pieces face one way, as on the pattern sheet; for the other hand, flip the leather or mirror the design in Studio.
+- **Mats** (12" x 24", 10 mm from the edges and between pieces, moved for Studio, by `scripts/leather_cut.py layout`): `../dxf/archives/Laces Boxing 16OZ - leather cut - right hand - chone colour 12x24 - studio top 10mm edge 10mm gap.dxf` (Chone, Outside Thumb, Cuff, Thumb Panel) and `../dxf/archives/Laces Boxing 16OZ - leather cut - left hand - palm colour 12x24 - studio top 10mm edge 10mm gap.dxf` (Palm, Inside Thumb). Images: `renders/16oz-leather-cut-right-hand-chone-colour-12x24-10mm-edge-10mm-gap.png`, `renders/16oz-leather-cut-left-hand-palm-colour-12x24-10mm-edge-10mm-gap.png`. They were then given hands; see the next section.
+
+## Left and right hands, `dxf/16oz/` (2026-12-13)
+
+The user asked for the 16 oz to be laid out like the 14 oz: `dxf/` now has `14oz/` and `16oz/`, each with `left/`, `right/`, `latest/` and `cardboard_patterns/` (the 14 oz files moved unchanged from `dxf/left|right|latest|cardboard_patterns`). [`../dxf/16oz/README.md`](../dxf/16oz/README.md) says what each 16 oz file is a copy of.
+
+- **Hands, as on the 14 oz** (the user chose this): on every 14 oz hand sheet the Palm's thumb notch is on the opposite side to the Chone's thumb. The 16 oz sheet had the Palm and Inside Thumb mirrored to face the Chone (for the palm-over-Chone pictures), which is the mix the old 14 oz `+2cm` sheet had. The 16 oz Chone's thumb is on the left, as on the 14 oz right hand, so:
+  - right-hand sheet: the widened file with the Palm and Inside Thumb mirrored back (each about its own centre), `Laces Boxing 16OZ - chone and cuff widened 0.72in on the right - right hand.dxf`;
+  - left-hand sheet: that mirrored whole, lettering kept readable, `... - left hand.dxf` (`scripts/mirror_pieces_16oz.py ... sheet`).
+- **Mats:** the Chone-colour mat laid out earlier is the right hand's and the palm-colour mat the left hand's; both were renamed with their hand. The other two are those mirrored whole (`scripts/mirror_hand.py mat`; the gaps and the design box are unchanged).
+- **Items:** `scripts/split_items.py`, one piece per file.
+- **Card:** one card for both hands, as for the 14 oz: as it is for the left palm, turned over for the right.
+- The pictures that lay the Palm over the Chone (`16oz-palm-over-chone-*`, `16oz-leather-cut-palm-over-chone.png`) still use the widened file, with the Palm facing the Chone.
 
 ## Thumb seam, outer to outer (2026-12-13)
 
@@ -261,7 +273,7 @@ Image: `renders/16oz-thumb-seam-compare.png`, made by `scripts/compare_thumb_sea
 
 ## Open questions
 
-- **Make it the latest?** The user was asked the CLAUDE.md question and hasn't answered. A yes would replace the 14 oz pattern in `dxf/left/`, `dxf/right/` and `dxf/latest/` with a different glove, and would need a left and right version (mirroring). Confirm that's really what they want first.
+- **Make it the latest?** The user was asked the CLAUDE.md question and hasn't answered. A yes would replace the 14 oz pattern in `dxf/14oz/left/`, `dxf/14oz/right/` and `dxf/14oz/latest/` with a different glove, and would need a left and right version (mirroring). Confirm that's really what they want first.
 - **Test print:** print a piece at 100% and measure it, to confirm the PDF-size decision.
 
 ## Files touched
