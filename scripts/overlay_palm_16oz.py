@@ -16,7 +16,7 @@ by the box they sit in on the sheet, not by handle.
 
 Colours: Chone black, Cuff blue, Palm red, Outside Thumb green, join line red.
 
-Usage: python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" renders/16oz-palm-over-chone-with-cuff.png [scale] [--thumb]
+Usage: python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" renders/16oz-palm-over-chone-with-cuff.png [scale] [--thumb] [--cut LEATHER_CUT.dxf] [--outer-join]
 """
 import math
 import sys
@@ -109,26 +109,60 @@ def attach_thumb(msp, db, ents):
             e.dxf.rotation = e.dxf.get("rotation", 0) + math.degrees(ang)
         else:
             e.transform(m)
-        e.dxf.color = 3
+        e.dxf.color = 6 if e.dxftype() == "LWPOLYLINE" else 3
     return edge, math.dist(c0, c1)
 
 
-def main(dxf, out, scale=1.0, thumb=False):
+CUT_LAYERS = {"chone": "chone", "cuff": "cuff", "outside-thumb": "outside thumb"}
+
+
+def main(dxf, out, scale=1.0, thumb=False, cut=None, outer_join=False):
     doc = ezdxf.readfile(dxf)
     msp = doc.modelspace()
     db = doc.entitydb
     p = pieces(msp)
+    if cut:
+        # The leather-cut outlines (scripts/leather_cut_16oz.py, same sheet positions) go
+        # with their pieces, in magenta; the pattern's own lines stay for reference.
+        for e in ezdxf.readfile(cut).modelspace():
+            name = CUT_LAYERS.get(e.dxf.layer)
+            if name and (thumb or name != "outside thumb"):
+                c = msp.add_lwpolyline([(x, y) for x, y, *_ in e.get_points()], close=True)
+                p[name].add(c.dxf.handle)
 
     # cuff onto the Chone
-    ox0, ox1, _ = span(db[CHONE_OUTER_BOTTOM])
+    ox0, ox1, oy = span(db[CHONE_OUTER_BOTTOM])
     cx0, cx1, cy = span(db[CHONE_INNER_BOTTOM])
     ux0, ux1, uy = span(db[CUFF_OUTER_TOP])
-    dx, dy = (ox0 + ox1) / 2 - (ux0 + ux1) / 2, cy - uy
+    # --outer-join (implied by --cut, the rule for the leather cut): the Cuff's top outer line
+    # butts the Chone's bottom outer line and the 5 mm strips make the seam; otherwise the
+    # Cuff sits on the Chone's inner line (the pattern's seam rule).
+    dx, dy = (ox0 + ox1) / 2 - (ux0 + ux1) / 2, (oy if outer_join else cy) - uy
     for h in p["cuff"]:
         db[h].transform(Matrix44.translate(dx, dy, 0))
         db[h].dxf.color = 5
     for h in p["chone"]:
         db[h].dxf.color = 7
+    for h in p["cuff"] | p["chone"] | p["outside thumb"]:
+        if db[h].dxftype() == "LWPOLYLINE":
+            db[h].dxf.color = 6
+    if cut:
+        # The Cuff is cut off at the bottom: clip the pattern's own Cuff lines there too,
+        # so the picture shows the Cuff as it is cut.
+        from shapely.geometry import LineString, box
+        cut_cuff = [db[h] for h in p["cuff"] if db[h].dxftype() == "LWPOLYLINE"]
+        y_cut = min(y for e in cut_cuff for _, y, *_ in e.get_points())
+        for h in list(p["cuff"]):
+            e = db[h]
+            if e.dxftype() != "SPLINE":
+                continue
+            g = LineString([(q.x, q.y) for q in e.flattening(0.002)]).intersection(box(-99, y_cut, 99, 99))
+            p["cuff"].discard(h)
+            msp.delete_entity(e)
+            for part in getattr(g, "geoms", [g]):
+                if part.geom_type == "LineString" and part.length > 0.01:
+                    n = msp.add_lwpolyline(list(part.coords), dxfattribs={"color": 5})
+                    p["cuff"].add(n.dxf.handle)
     tx, ty = ux0 + dx, cy
     seam = msp.add_line((min(cx0, tx), cy), (max(cx1, ux1 + dx), cy), dxfattribs={"color": 1})
 
@@ -164,5 +198,7 @@ def main(dxf, out, scale=1.0, thumb=False):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--thumb"]
-    main(args[0], args[1], float(args[2]) if len(args) > 2 else 1.0, "--thumb" in sys.argv)
+    argv = sys.argv[1:]
+    cut = argv[argv.index("--cut") + 1] if "--cut" in argv else None
+    args = [a for i, a in enumerate(argv) if a not in ("--thumb", "--cut", "--outer-join") and (i == 0 or argv[i - 1] != "--cut")]
+    main(args[0], args[1], float(args[2]) if len(args) > 2 else 1.0, "--thumb" in argv, cut, "--outer-join" in argv or cut is not None)

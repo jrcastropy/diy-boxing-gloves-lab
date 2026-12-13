@@ -234,6 +234,18 @@ Result: `../dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on th
 
 Images: `renders/16oz-widened-vs-not.png` (by `scripts/compare_16oz_versions.py`), `renders/16oz-palm-over-chone-with-cuff-and-thumb.png`, `renders/16oz-palm-over-chone-with-cuff.png`, `renders/chone-14oz-vs-16oz.png`, `renders/palm-14oz-vs-16oz.png`, `renders/16oz-sheet.png`.
 
+## Leather cut and palm cardboard template (2026-12-13)
+
+The 14 oz cutting-file changes, made on the widened file:
+
+- **Leather cut**: `../dxf/archives/Laces Boxing 16OZ - leather cut - outer line only, 5mm join strips, cuff trimmed to palm.dxf` ([`../scripts/leather_cut_16oz.py`](../scripts/leather_cut_16oz.py)). Outer cut lines only.
+  - 5 mm strips at both joins: below the Chone's bottom and above the Cuff's top, and along the Chone's lower-left edge and the Outside Thumb's straight edge (the thumb seam). Each strip has straight sides at its own piece's corners; a first try let the Chone's bottom strip run past the Cuff's left side.
+  - The Cuff is joined **outer line to outer line** (the user's rule): its top outer line butts the Chone's bottom outer line and the strips make the seam. The pattern's own rule (Cuff on the Chone's inner line) puts it 4.8 mm higher.
+  - The Cuff's bottom is cut 11.2 mm so it ends level with the Palm's bottom (6.3 mm with the pattern's rule).
+  - Images: `renders/16oz-leather-cut.png`, `renders/16oz-leather-cut-palm-over-chone.png` (`overlay_palm_16oz.py --cut` draws the Cuff as cut, so nothing shows below the Palm).
+- **Palm cardboard template**: `../dxf/archives/Laces Boxing 16OZ - palm cardboard template - no lettering - 2mm x 60mm slots - studio top 10mm.dxf` ([`../scripts/palm_template_16oz.py`](../scripts/palm_template_16oz.py)), the 14 oz card's rules. The 16 oz palm draws its marks as solid double lines (the 14 oz as dashes), and has one more line, a curve from the thumb crotch to the right side, which gets slots too. The palm's holes were mirrored with the piece, so their stored centres are in a flipped coordinate system: the script takes each hole's centre from its drawn points. Image: `renders/16oz-palm-cardboard-template-2mm-60mm.png`.
+- Not done yet: laying the pieces out on mats for the Silhouette.
+
 ## Thumb seam, outer to outer (2026-12-13)
 
 Like the 14 oz check (`renders/thumb-seam-compare.png`), but outer line to outer line as the user asked, measured along the curve. The Inside Thumb's hooked edge has the notch's shape, so it is the edge compared.
