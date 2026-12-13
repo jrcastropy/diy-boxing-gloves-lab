@@ -175,9 +175,26 @@ On the overlay: the Palm's bottom ends 0.25" above the Cuff's bottom; the Palm s
 
 **The Cuff was reversed too** (spotted by the user the same day). It is mirrored the same way in `../dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf`, which replaces the file above for all 16 oz work. All three images were redone from it. The overlay numbers above are unchanged, since the Cuff is mirrored about its own middle and the join centres it.
 
-Use `Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf`, not the traced or the first mirrored file, for any further 16 oz work.
+That file was then superseded the same day by `Laces Boxing 16OZ - cuff follows chone.dxf` (see "Cuff follows the Chone" below), which is the one to use for further 16 oz work.
 
 The Chone is much narrower than the 14 oz one (8.97" vs 12.20" wide): the 14 oz Chone includes the back of the thumb, while the 16 oz thumb is its own pieces. The user noted (2026-12-13) that the Chone is smaller, and lining the Palm up differently doesn't change that.
+
+## Cuff follows the Chone (2026-12-13)
+
+On the overlay the Cuff's top (6.309") was wider than the Chone's bottom, and its right side slanted in while the Chone's right edge runs straight down. The user wanted the Cuff to follow the Chone's line on the right, as on the 14 oz (`renders/palm-over-chone-with-cuff-105.png`). Options tried as previews and turned down: scaling the whole Cuff to 97%; both Cuff sides following the Chone's sides; the left side following the Chone's lower-left edge or the line from its thumb bulge.
+
+Result: `../dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf`, made by [`../scripts/reshape_cuff_16oz.py`](../scripts/reshape_cuff_16oz.py). Use this one for 16 oz work.
+
+| | Before | After |
+| --- | --- | --- |
+| Chone bottom-right corner (outer) | rebuilt edge bulged out to 15.865" and hooked back to 15.767" over its last 0.5" | straight down at 15.852" below 24.6", bottom line extended to meet it |
+| Chone bottom outer edge | 6.034" (line stopped short of the hook) | 6.119" corner to corner |
+| Cuff top outer edge | 6.309" | 6.119", meeting both Chone corners |
+| Cuff right side | 0.053" inward per inch down | straight down, carrying on from the Chone's right edge |
+| Cuff left side | 0.059" inward per inch down | the same |
+| Cuff bottom / height / allowance | 5.824" / 4.355" / about 0.19" | 5.862" / 4.355" / 0.188" |
+
+The Outside Thumb's straight edge (4.899") matches the Chone's lower-left straight edge (4.900"), so that is where it is sewn: `renders/16oz-palm-over-chone-with-cuff-and-thumb.png` shows it there, tip on the Chone's bottom-left corner. It fits without mirroring. In the DXF it stays where it is on the sheet.
 
 ## Thumb seam, outer to outer (2026-12-13)
 

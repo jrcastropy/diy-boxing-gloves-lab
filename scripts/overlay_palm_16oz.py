@@ -10,9 +10,13 @@ by the box they sit in on the sheet, not by handle.
   or mirrored; optionally scaled about that corner. Use the DXF with the Palm already
   mirrored (mirror_pieces_16oz.py): as traced, its notch faces away from the Chone's thumb.
 
-Colours: Chone black, Cuff blue, Palm red, join line red.
+- Outside Thumb (with --thumb): its straight edge is laid on the Chone's lower-left
+  straight edge, outer line to outer line, with its tip on the Chone's bottom-left corner.
+  Rotated and moved, not mirrored or scaled.
 
-Usage: python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf" renders/16oz-palm-over-chone-with-cuff.png [scale]
+Colours: Chone black, Cuff blue, Palm red, Outside Thumb green, join line red.
+
+Usage: python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf" renders/16oz-palm-over-chone-with-cuff.png [scale] [--thumb]
 """
 import math
 import sys
@@ -30,6 +34,7 @@ BOXES = {
     "palm": (0.0, 7.0, 28.74, 40.0),
     "cuff": (0.0, 7.0, 24.2, 28.72),
     "chone": (6.9, 16.1, 24.0, 40.0),
+    "outside thumb": (0.4, 7.5, 1.0, 7.4),
 }
 CHONE_OUTER_BOTTOM, CHONE_INNER_BOTTOM = "58", "78"
 CUFF_OUTER_TOP = "48"
@@ -71,7 +76,39 @@ def notch_corner(e):
     return best, bdeg
 
 
-def main(dxf, out, scale=1.0):
+def attach_thumb(msp, db, ents):
+    """Rotate and move the Outside Thumb onto the Chone's lower-left edge (see the docstring)."""
+    from compare_thumb_seam import sharp_corners
+    from compare_thumb_seam_16oz import outer_loop
+
+    th = outer_loop(msp, BOXES["outside thumb"])
+    ends = []
+    for i in sharp_corners(th, thr=30):
+        if not ends or math.dist(th[i], th[ends[-1]]) > 0.15:
+            ends.append(i)
+    assert len(ends) == 2, ends
+    tip, top = sorted((th[i] for i in ends), key=lambda q: q[1])  # tip = the lower end
+    edge = math.dist(tip, top)
+    bottom = poly(db[CHONE_OUTER_BOTTOM])
+    c0 = min(bottom, key=lambda q: q[0])  # Chone bottom-left outer corner
+    ch = outer_loop(msp, BOXES["chone"])
+    c1 = min((q for q in ch if q[1] > c0[1] + 0.5 and q[0] < c0[0] + 0.1 and q[1] < c0[1] + 6),
+             key=lambda q: abs(math.dist(q, c0) - edge))
+    ang = math.atan2(c1[1] - c0[1], c1[0] - c0[0]) - math.atan2(top[1] - tip[1], top[0] - tip[0])
+    m = Matrix44.chain(Matrix44.translate(-tip[0], -tip[1], 0), Matrix44.z_rotate(ang),
+                       Matrix44.translate(c0[0], c0[1], 0))
+    for h in ents:
+        e = db[h]
+        if e.dxftype() == "MTEXT":
+            e.dxf.insert = m.transform(e.dxf.insert)
+            e.dxf.rotation = e.dxf.get("rotation", 0) + math.degrees(ang)
+        else:
+            e.transform(m)
+        e.dxf.color = 3
+    return edge, math.dist(c0, c1)
+
+
+def main(dxf, out, scale=1.0, thumb=False):
     doc = ezdxf.readfile(dxf)
     msp = doc.modelspace()
     db = doc.entitydb
@@ -90,6 +127,11 @@ def main(dxf, out, scale=1.0):
     tx, ty = ux0 + dx, cy
     seam = msp.add_line((min(cx0, tx), cy), (max(cx1, ux1 + dx), cy), dxfattribs={"color": 1})
 
+    # thumb first, while only the Chone sits in the Chone's box
+    if thumb:
+        edge, on_chone = attach_thumb(msp, db, p["outside thumb"])
+        print(f"outside thumb: straight edge {edge:.3f}\" laid on the Chone's lower-left edge ({on_chone:.3f}\" chord)")
+
     # palm: notch corner onto the join's left end
     (px, py), deg = notch_corner(db[PALM_NOTCH_SIDE])
     move = Matrix44.chain(
@@ -101,7 +143,7 @@ def main(dxf, out, scale=1.0):
         db[h].transform(move)
         db[h].dxf.color = 1
 
-    keep = p["chone"] | p["cuff"] | p["palm"] | {seam.dxf.handle}
+    keep = p["chone"] | p["cuff"] | p["palm"] | {seam.dxf.handle} | (p["outside thumb"] if thumb else set())
     b = render(doc, keep, out)
 
     pb = bbox.extents([db[h] for h in p["palm"]])
@@ -117,4 +159,5 @@ def main(dxf, out, scale=1.0):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 1.0)
+    args = [a for a in sys.argv[1:] if a != "--thumb"]
+    main(args[0], args[1], float(args[2]) if len(args) > 2 else 1.0, "--thumb" in sys.argv)
