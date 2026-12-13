@@ -161,6 +161,20 @@ The scratch check scripts (coverage, join offsets, overlays) were in the session
 - **One hand:** the pattern is drawn for one hand only; which one hasn't been worked out. The 14 oz sheets have separate left and right versions (`scripts/mirror_hand.py`).
 - **No cutting files** have been made from it (no mats, no `items/`, no 105% Thumb). The 14 oz rule that the Thumb is 105% on the cutting machine was found on the 14 oz glove. Don't assume it carries over to this pattern's thumb pieces without asking.
 
+## Palm and Inside Thumb mirrored (2026-12-13)
+
+Laying the Palm over the Chone and Cuff (like `renders/palm-over-chone-with-cuff.png` for 14 oz) showed the Palm's thumb notch on the right while the Chone's thumb is on the left; the user confirmed the Palm and the Inside Thumb were in reverse. So both were mirrored left-to-right, each about the middle of its own bounding box (it stays in the same place on the sheet), labels kept readable, into a new file. Every piece is now drawn for one direction.
+
+| | |
+| --- | --- |
+| Result | `../dxf/archives/Laces Boxing 16OZ - palm and inside thumb mirrored.dxf` (the traced file is unchanged) |
+| Made by | [`../scripts/mirror_pieces_16oz.py`](../scripts/mirror_pieces_16oz.py) |
+| Images | `renders/16oz-mirrored.png` (the sheet), `renders/16oz-palm-over-chone-with-cuff.png` (by `scripts/overlay_palm_16oz.py`) |
+
+On the overlay: the Palm's bottom ends 0.25" above the Cuff's bottom; the Palm sticks out 0.34" past the Chone's right edge (that edge is the rebuilt one, so treat it loosely); the Cuff's top outer line (6.31") is 0.55" longer than the Chone's bottom inner line (5.76").
+
+Use the mirrored file, not the traced one, for any further 16 oz work.
+
 ## Open questions
 
 - **Make it the latest?** The user was asked the CLAUDE.md question and hasn't answered. A yes would replace the 14 oz pattern in `dxf/left/`, `dxf/right/` and `dxf/latest/` with a different glove, and would need a left and right version (mirroring). Confirm that's really what they want first.
