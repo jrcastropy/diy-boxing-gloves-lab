@@ -17,6 +17,8 @@ Libraries: `ezdxf` and `matplotlib` for all of them. Some also need `shapely`, `
 | `mirror_pieces_16oz.py` | Mirrors the 16 oz pieces you name (`palm`, `inside-thumb`, `cuff`) left-to-right in place (labels kept readable), so every piece of the traced sheet is drawn for the same direction. Refuses to overwrite. |
 | `reshape_cuff_16oz.py` | Makes the 16 oz Cuff follow the Chone: squares off the Chone's bottom-right corner, then redraws the Cuff with its top as long as the Chone's bottom, its right side carrying on from the Chone's right edge, its own left-side slope and height, and the inner line at its old allowance. Changes the lines in place (same handles). Refuses to overwrite. |
 | `scale_chone_16oz.py` | Scales the 16 oz Chone, Outside Thumb and Cuff together (default 108.5%, so the join's right corners land on the Palm's right edge), each about a point that keeps it clear of the other pieces on the sheet. Refuses to overwrite. |
+| `widen_right_16oz.py` | Widens the 16 oz Chone and Cuff on their right side only (the extra width eases in across the middle of the Chone's rounded top), so everything on the left and every height stays the same. Default amount: what brings the join's right corners onto the Palm's right edge on the overlay; or give inches. Refuses to overwrite. |
+| `compare_16oz_versions.py` | Draws several 16 oz versions' Chone, Cuff and Outside Thumb over each other, joined as sewn, with sizes. |
 | `compare_14oz_16oz.py` | Draws the 14 oz and 16 oz pieces over each other with sizes: Chone (16 oz with its Outside Thumb sewn on) and Palm. |
 | `compare_thumb_seam_16oz.py` | The 16 oz Thumb seam, outer line to outer line: the Palm notch (corner to corner) against the Inside Thumb's hooked edge (tip to tip), measured along the curve and drawn as bars with `compare_thumb_seam.py`'s `draw_bars`. |
 | `compare_thumb_seam.py` | Straightens the two edges of the Thumb seam and draws them side by side at true length. |
@@ -83,10 +85,12 @@ python scripts/mirror_pieces_16oz.py "dxf/archives/Laces Boxing 16OZ - traced fr
 python scripts/mirror_pieces_16oz.py "dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf" "dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf" palm inside-thumb cuff
 python scripts/reshape_cuff_16oz.py "dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf" "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf"
 python scripts/scale_chone_16oz.py "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf" "dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf"
-python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf" renders/16oz-palm-over-chone-with-cuff.png
-python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf" renders/16oz-palm-over-chone-with-cuff-and-thumb.png --thumb
-python scripts/compare_14oz_16oz.py dxf/right/regular-printer/right-regular-printer.dxf "dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf" renders/chone-14oz-vs-16oz.png renders/palm-14oz-vs-16oz.png
-python scripts/compare_thumb_seam_16oz.py "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf" renders/16oz-thumb-seam-compare.png
+python scripts/widen_right_16oz.py "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf" "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" 0.7166
+python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" renders/16oz-palm-over-chone-with-cuff.png
+python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" renders/16oz-palm-over-chone-with-cuff-and-thumb.png --thumb
+python scripts/compare_14oz_16oz.py dxf/right/regular-printer/right-regular-printer.dxf "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" renders/chone-14oz-vs-16oz.png renders/palm-14oz-vs-16oz.png
+python scripts/compare_16oz_versions.py renders/16oz-widened-vs-not.png "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf=not widened" "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf=widened 0.72\" (18.2 mm) on the right"
+python scripts/compare_thumb_seam_16oz.py "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" renders/16oz-thumb-seam-compare.png
 
 python scripts/render_pieces.py "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" renders
 python scripts/join_chone_cuff.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/chone-with-cuff.png

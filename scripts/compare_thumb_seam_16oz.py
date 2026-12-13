@@ -7,7 +7,7 @@ Both measured along the curve and drawn as straight bars at true length.
 The traced outlines are split into several splines, so each piece's are chained into
 loops and the largest loop (the cut line) is used.
 
-Usage: python scripts/compare_thumb_seam_16oz.py "dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf" renders/16oz-thumb-seam-compare.png
+Usage: python scripts/compare_thumb_seam_16oz.py "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" renders/16oz-thumb-seam-compare.png
 """
 import math
 import sys

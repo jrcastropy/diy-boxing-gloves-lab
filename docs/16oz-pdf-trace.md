@@ -200,7 +200,7 @@ The Outside Thumb's straight edge (4.899") matches the Chone's lower-left straig
 
 Laid over the Palm, the Chone looked too small for the two to work when sewn. Compared with the 14 oz Chone (one piece with its thumb), the 16 oz Chone with its Outside Thumb sewn on was 136.3 sq in against 128.8 (106%), and Chone ÷ Palm area was 2.17 against 2.13. The user then asked to scale the Chone, its thumb and the Cuff up until the Chone's bottom-right outer corner and the Cuff's top-right outer corner touch the Palm's right outer edge on the overlay (Palm pinned at the join's left end).
 
-That is **108.5%** (108.47% for the Chone corner, 108.51% for the Cuff corner; 0.003" apart). Result: `../dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf`, made by [`../scripts/scale_chone_16oz.py`](../scripts/scale_chone_16oz.py). Use this one for 16 oz work.
+That is **108.5%** (108.47% for the Chone corner, 108.51% for the Cuff corner; 0.003" apart). Result: `../dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf`, made by [`../scripts/scale_chone_16oz.py`](../scripts/scale_chone_16oz.py). The user found it too big; replaced by the widened file in the next section.
 
 | | Before | At 108.5% |
 | --- | --- | --- |
@@ -213,6 +213,26 @@ That is **108.5%** (108.47% for the Chone corner, 108.51% for the Cuff corner; 0
 The Palm, Inside Thumb, linings and Thumb Panel are not scaled. The Outside Thumb's straight edge still matches the Chone's lower-left edge (both scaled). The pieces stay clear of each other on the sheet (closest: the Cuff, 0.03" from the Chone lining), but the Chone now reaches past the traced sheet's right and top edges.
 
 Images: `renders/16oz-palm-over-chone-with-cuff.png`, `renders/16oz-palm-over-chone-with-cuff-and-thumb.png`, `renders/chone-14oz-vs-16oz.png`, `renders/palm-14oz-vs-16oz.png` (by `scripts/compare_14oz_16oz.py`), `renders/16oz-sheet.png`.
+
+## Chone and Cuff widened on the right instead (2026-12-13): the latest 16 oz file
+
+The 108.5% version was too big. Instead, starting again from `Laces Boxing 16OZ - cuff follows chone.dxf`, the Chone and Cuff are widened on their right side only, so everything on the left (the thumb side, the Outside Thumb), the Palm and all heights stay the same.
+
+- 0.52" brings the Chone's bottom-right and the Cuff's top-right outer corners onto the Palm's right outer edge on the overlay (0.5184" / 0.5210"). Previews were made at that, at +1 cm (too much) and at +0.5 cm; the user chose **+0.5 cm: 0.7166" (18.2 mm) in all**.
+- Chone: left of x = 11.0" stays put, right of 13.4" moves the full amount, and across the middle of the rounded top the move eases in smoothly, so there is no step (a first try with two straight cuts beside the notch left a flat shoulder). The centre notch moves about half.
+- Cuff: everything right of its middle moves the full amount.
+
+Result: `../dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf`, made by [`../scripts/widen_right_16oz.py`](../scripts/widen_right_16oz.py). **This is the latest 16 oz file.**
+
+| | Not widened | Widened 0.72" |
+| --- | --- | --- |
+| Chone | 8.97" x 15.74", 112.8 sq in | 9.69" x 15.74", 124.0 sq in |
+| Cuff | 6.12" x 4.36", 26.1 sq in | 6.84" x 4.36", 29.2 sq in |
+| Join's right corners vs Palm's right edge | 0.52" inside | 0.24" outside |
+| Chone + Outside Thumb vs the 14 oz Chone | 106% | 115% |
+| Chone (with thumb) / Palm, area | 2.17 | 2.35 (14 oz: 2.13) |
+
+Images: `renders/16oz-widened-vs-not.png` (by `scripts/compare_16oz_versions.py`), `renders/16oz-palm-over-chone-with-cuff-and-thumb.png`, `renders/16oz-palm-over-chone-with-cuff.png`, `renders/chone-14oz-vs-16oz.png`, `renders/palm-14oz-vs-16oz.png`, `renders/16oz-sheet.png`.
 
 ## Thumb seam, outer to outer (2026-12-13)
 

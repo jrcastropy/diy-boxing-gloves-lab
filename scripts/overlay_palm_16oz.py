@@ -16,7 +16,7 @@ by the box they sit in on the sheet, not by handle.
 
 Colours: Chone black, Cuff blue, Palm red, Outside Thumb green, join line red.
 
-Usage: python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf" renders/16oz-palm-over-chone-with-cuff.png [scale] [--thumb]
+Usage: python scripts/overlay_palm_16oz.py "dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" renders/16oz-palm-over-chone-with-cuff.png [scale] [--thumb]
 """
 import math
 import sys
@@ -33,7 +33,7 @@ from render_pieces import poly
 BOXES = {
     "palm": (0.0, 7.0, 28.74, 40.0),
     # roomy enough for the scaled pieces (scale_chone_16oz.py), still clear of their neighbours
-    "cuff": (-0.5, 7.0, 23.95, 28.72),
+    "cuff": (-0.5, 7.6, 23.95, 28.72),  # checked before the Chone, so its wider right side is not taken for the Chone
     "chone": (6.9, 18.0, 24.0, 42.5),
     "outside thumb": (-0.5, 7.5, 0.95, 7.7),
 }
