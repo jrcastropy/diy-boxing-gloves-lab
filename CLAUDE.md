@@ -26,11 +26,11 @@ dxf/
 
 - **The current files** are the ones in `dxf/<size>/left/` and `dxf/<size>/right/`, named `<hand>-<regular-printer|cutting-machine>[-<colour>].dxf`. "The latest", "the current pattern" and "the latest cutting files" mean these, for the size being talked about. If the size isn't clear, ask. **`dxf/<size>/latest/`** holds byte-for-byte copies of that size's six files (not the items).
 - **Regular printer** (A4 on a normal printer): the full sheet, every piece.
-- **Cutting machine** (Silhouette Cameo 4 Plus): leather pieces only, outer cut line only (no holes), 10 mm from the mat's edges and between pieces, moved for Studio. `items/` has each piece on its own, made by `scripts/split_items.py` from that hand's two mats.
+- **Cutting machine** (Silhouette Cameo 4 Plus): leather pieces only, outer cut line only (no holes), 10 mm from the mat's edges and between pieces (the 14 oz Chone-colour mat: 4 mm, so it fits one mat), moved for Studio. `items/` has each piece on its own, made by `scripts/split_items.py` from that hand's two mats.
   - 14 oz pieces: `palm`, `thumb`, `chone-body`, `chone-thumb`, `chone-cuff`, `thumb-panel`.
   - 16 oz pieces: `chone`, `outside-thumb`, `cuff`, `thumb-panel`, `palm`, `inside-thumb`.
-- **14 oz: two Thumb sizes, both correct.** The Thumb at 100% (printer) is right when printed, but it came out 8 mm short when cut on the machine, so the 14 oz machine files use 105%. Both are intended. Don't suggest making them match. When rebuilding 14 oz cutting files from a printer sheet, scale the Thumb to 105% (`scripts/scale_thumb.py mat`).
-- **16 oz: one Thumb size**, the pattern's own, on both machines. Its seam checked out against the palm. Don't apply the 14 oz 105% rule to it.
+- **14 oz: the cutting-machine files are bigger than the printer ones** (since 2026-12-19): the Thumb is at 105% of the printer's and every other piece at 108.3%, so the palm's thumb notch (167.7 mm) matches the Thumb's seam edge (167.6 mm), outer line to outer line. The earlier "100% Thumb is 8 mm short" finding was wrong. The palm card is at 108.3% too; matching foam moulds are in `dxf/archives/` (`foam moulds 108.3%`). Rebuilding 14 oz cutting files from a printer sheet: Thumb to 105% (`scripts/scale_thumb.py mat`), the rest to 108.3% (`scripts/scale_mat.py ... 1.083 thumb`), then `pack_mat.py`.
+- **16 oz: one Thumb size**, the pattern's own, on both machines. Its seam checked out against the palm. Don't apply the 14 oz scaling to it.
 - **16 oz leather cut** (`scripts/leather_cut_16oz.py`):
   - 5 mm strips at the Chone/Cuff and Chone/Outside Thumb joins.
   - The Cuff is joined outer line to outer line, and its bottom is cut level with the palm's bottom.
@@ -48,8 +48,8 @@ dxf/
    - For cutting-machine files, remove that hand's `items/` and rebuild it with `scripts/split_items.py`.
    - Rewrite that file's part of `dxf/<size>/README.md`: **Copy of** (the source filename), **Since** (today's date, and which file it replaces), **What's new**, **What was edited**, **What was deleted** (write "nothing" if nothing was) and the A4 print or mat images.
 4. If they say no, leave the current files, `latest/` and `dxf/<size>/README.md` alone.
-5. When the regular-printer files change, the cutting-machine files are not updated automatically; they're rebuilt only if the user asks (for the 14 oz, with the Thumb at 105%).
+5. When the regular-printer files change, the cutting-machine files are not updated automatically; they're rebuilt only if the user asks (for the 14 oz, with the Thumb at 105% and the rest at 108.3%).
 
 ## Silhouette Studio (cutting machine)
 
-When the user says "import it on the app" or "open it in Silhouette", follow [`docs/silhouette-studio.md`](docs/silhouette-studio.md): open the right `dxf/<size>/<hand>/cutting-machine/` file (a whole mat, or one piece from `items/`) with `open -a "Silhouette Studio" <file>`, then ask for a ⌘A screenshot and check the size and position against that doc. Any new mat DXF must be moved for Studio (`layout` / `pack_mat.py` do it: the design's top-left in from the mat's top-left by the edge margin, y negative), or it opens above the mat. The current mats keep 10 mm between pieces and from the edges; each item file sits 10 mm in from the mat's top-left.
+When the user says "import it on the app" or "open it in Silhouette", follow [`docs/silhouette-studio.md`](docs/silhouette-studio.md): open the right `dxf/<size>/<hand>/cutting-machine/` file (a whole mat, or one piece from `items/`) with `open -a "Silhouette Studio" <file>`, then ask for a ⌘A screenshot and check the size and position against that doc. Any new mat DXF must be moved for Studio (`layout` / `pack_mat.py` do it: the design's top-left in from the mat's top-left by the edge margin, y negative), or it opens above the mat. The current mats keep 10 mm between pieces and from the edges (14 oz Chone colour: 4 mm); each item file sits 10 mm in from the mat's top-left.

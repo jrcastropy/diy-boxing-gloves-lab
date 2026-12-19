@@ -6,7 +6,7 @@ When the user says "import it on the app" (or "open it in Silhouette"), it means
 
 ## Which file to open
 
-The ready-to-cut files are in `dxf/14oz/left/cutting-machine/` and `dxf/14oz/right/cutting-machine/` (copies of the whole mats are also in `dxf/14oz/latest/`). Each hand has one 12" × 24" mat per leather colour, and an `items/` folder with each piece on its own. [`../dxf/14oz/README.md`](../dxf/14oz/README.md) says what each one is a copy of. They have the outer cut line only (no holes) and the Thumb at 105%.
+The ready-to-cut files are in `dxf/14oz/left/cutting-machine/` and `dxf/14oz/right/cutting-machine/` (copies of the whole mats are also in `dxf/14oz/latest/`). Each hand has one 12" × 24" mat per leather colour, and an `items/` folder with each piece on its own. [`../dxf/14oz/README.md`](../dxf/14oz/README.md) says what each one is a copy of. They have the outer cut line only (no holes); every piece is at 108.3% except the Thumb.
 
 | Leather | Mat loaded | File to open |
 | --- | --- | --- |
@@ -50,11 +50,11 @@ Press ⌘A in Studio. The toolbar shows **W**, **H**, **X** and **Y**, and the s
 
 | File | W × H | X, Y |
 | --- | --- | --- |
-| `<hand>-cutting-machine-chone-colour.dxf` | 11.191 × 22.984 in | 0.394, 0.394 |
-| `<hand>-cutting-machine-palm-colour.dxf` | 11.159 × 10.045 in | 0.394, 4.412 |
+| `<hand>-cutting-machine-chone-colour.dxf` | 11.487 × 22.944 in | 0.159, 0.157 |
+| `<hand>-cutting-machine-palm-colour.dxf` | 11.097 × 12.085 in | 0.394, 0.394 |
 | `items/<piece>.dxf` | that piece's size (in [`../dxf/14oz/README.md`](../dxf/14oz/README.md)) | 0.394, 0.394 |
 
-X 0.394 in is 10 mm: every piece is 10 mm from the mat's edges and 10 mm apart. The palm-colour mat starts 4.412 in down because the 105% Thumb only fits below the Front Palm. Left and right hand give the same numbers.
+X 0.394 in is 10 mm, 0.159 in is 4 mm: the palm-colour mat and the items are 10 mm from the mat's edges, the Chone-colour mat only 4 mm (since 2026-12-19, so the 108.3% pieces fit one mat). Left and right hand give the same numbers.
 
 These sizes are for the current files. If the files are rebuilt, read the new sizes from the output of `scripts/leather_cut.py layout` or `studio-top`.
 

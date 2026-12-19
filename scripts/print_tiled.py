@@ -52,6 +52,7 @@ PIECES = {  # name -> [outer outline, inner outline]
     "Thumb": ["32E", "331"],
     "Mould 1": ["320"],  # foam moulds: one outline each
     "Mould 2": ["2FE"],
+    "Cuff Mould": ["E7"],
 }
 EXTRAS = {}  # e.g. {"Chone": ["Chone Cuff", "Thumb"]} to pack other pieces into the free space
 

@@ -28,7 +28,7 @@ There are two gloves, each in its own folder: the 14 oz in [`dxf/14oz/`](dxf/14o
 - **`regular-printer/<hand>-regular-printer.dxf`**: the full pattern sheet for printing on a normal printer (A4).
 - **`cutting-machine/`**: ready-to-cut leather for the Silhouette Cameo 4 Plus: `<hand>-cutting-machine-chone-colour.dxf` and `<hand>-cutting-machine-palm-colour.dxf` (12"×24" mat, outer cut line only), and `items/` with each piece on its own.
 
-Each size's `latest/` has copies of its six files in one folder. The 14 oz Thumb is 100% on the printer and 105% on the cutting machine, on purpose: 100% is right when printed, 105% when cut on the machine. The 16 oz uses one Thumb size for both. [`dxf/14oz/README.md`](dxf/14oz/README.md) and [`dxf/16oz/README.md`](dxf/16oz/README.md) say what each file is a copy of and what changed. Older files are in [`dxf/archives/`](dxf/archives/).
+Each size's `latest/` has copies of its six files in one folder. Since 2026-12-19 the 14 oz cutting-machine files are bigger than the printer ones: every piece at 108.3%, the Thumb at 105%, so the thumb seam matches. Don't mix the two sets. The 16 oz uses one Thumb size for both. [`dxf/14oz/README.md`](dxf/14oz/README.md) and [`dxf/16oz/README.md`](dxf/16oz/README.md) say what each file is a copy of and what changed. Older files are in [`dxf/archives/`](dxf/archives/).
 
 ## Quick start
 
