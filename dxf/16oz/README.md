@@ -20,7 +20,7 @@ dxf/16oz/
 
 ## One Thumb size
 
-Unlike the 14 oz, the 16 oz uses the **same Inside Thumb on the printer and the cutting machine**, at the pattern's size. The 14 oz's 105% machine Thumb fixed a 14 oz Thumb that cut 8 mm short. The 16 oz Inside Thumb's hook is 3.2 mm longer than the Palm's notch, outer line to outer line (`../../renders/16oz-thumb-seam-compare.png`), so it isn't scaled.
+Unlike the 14 oz, the 16 oz uses the **same Inside Thumb on the printer and the cutting machine**, at the pattern's size. The 14 oz's machine files have their own scaling (see [`../14oz/README.md`](../14oz/README.md)). The 16 oz Inside Thumb's hook is 3.2 mm longer than the Palm's notch, outer line to outer line (`../../renders/16oz-thumb-seam-compare.png`), so it isn't scaled.
 
 ## Hands
 

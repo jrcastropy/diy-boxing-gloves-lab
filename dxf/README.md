@@ -17,6 +17,6 @@ dxf/
   archives/       every older and working DXF of both sizes, see archives/README.md
 ```
 
-- [`14oz/README.md`](14oz/README.md): what each 14 oz file is a copy of and what changed. Since 2026-12-19 the 14 oz cutting-machine files are bigger than the printer ones (108.3%, Thumb 105%); don't mix the two.
+- [`14oz/README.md`](14oz/README.md): what each 14 oz file is a copy of and what changed. Since 2026-12-19 the 14 oz cutting-machine files are bigger than the printer ones (palm 108.3%, Chone and Cuff 109.6%, Thumb 106.3%); don't mix the two.
 - [`16oz/README.md`](16oz/README.md): the same for the 16 oz. It has one Thumb size for both machines.
 - The `.studio3` files here are Silhouette Studio documents for the 14 oz.
