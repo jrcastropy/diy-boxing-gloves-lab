@@ -89,7 +89,7 @@ LAYOUT_STEP = 0.05  # search grid, inches
 # Mat size -> {piece: allowed rotations} where a piece may not use 0/90/180/270.
 TILT = {(14.0, 15.0): {"chone-body": [41.0]}}
 PIECE_COLOURS = {"chone-body": "#333", "chone-thumb": "#777", "front-palm": "#c33",
-                 "chone-cuff": "#25c", "thumb": "#2a7", "thumb-panel": "#a5c",
+                 "chone-cuff": "#25c", "thumb": "#2a7", "thumb-panel": "#a5c", "thumb-strap": "#e70",
                  # 16 oz layers (scripts/leather_cut_16oz.py)
                  "chone": "#333", "cuff": "#25c", "outside-thumb": "#777", "palm": "#c33",
                  "inside-thumb": "#2a7"}
