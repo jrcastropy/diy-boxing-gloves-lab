@@ -20,7 +20,7 @@ dxf/
     right/                                              the same, for the right hand
     latest/                                             copies of the eight files above, all in one folder
     cardboard_patterns/palm-cardboard-pattern.dxf       cardboard marking template for the palm (both hands, flip it)
-    cardboard_patterns/thumb-cardboard-pattern.dxf      the same for the Thumb (14 oz only)
+    cardboard_patterns/thumb-cardboard-pattern.dxf      the same for the Thumb
     README.md                                           what each 14 oz file is a copy of
   16oz/                                                 the same, for the 16 oz glove, but with one chone-colour mat per hand (six files)
   archives/                                             every older and working DXF of both sizes, with its own README
@@ -31,11 +31,13 @@ dxf/
 - **Cutting machine** (Silhouette Cameo 4 Plus): leather pieces only, outer cut line only (no holes), 10 mm from the mat's edges and between pieces, moved for Studio. `items/` has each piece on its own, made by `scripts/split_items.py` from that hand's mats.
   - 14 oz has three leather colours since 2026-12-20: Chone body; Chone thumb and Cuff; palm (Front Palm, Thumb, thumb strap). No Thumb Panel: the user doesn't need it. 16 oz has two: Chone and palm.
   - 14 oz pieces: `palm`, `thumb`, `thumb-strap`, `chone-body`, `chone-thumb`, `chone-cuff`.
-  - 16 oz pieces: `chone`, `outside-thumb`, `cuff`, `thumb-panel`, `palm`, `inside-thumb`.
+  - 16 oz pieces: `chone`, `outside-thumb`, `cuff`, `palm`, `inside-thumb`, `thumb-strap` (1 × 6 cm; the 14 oz one is 1 × 4 cm).
 - **14 oz: the cutting-machine files are bigger than the printer ones** (since 2026-12-19), as % of the printer's: Front Palm 108.3%, Chone body, Chone thumb and Chone Cuff 109.6% (108.3%, then +1.2%), Thumb 116.6% (since 2026-12-20). The Thumb is sized so both its tips reach the palm's corners with the cut edges lined up, sewn 5 mm from the edge, with no stretch in the leather: 5 mm inside the cut line it is 174.6 mm against the notch's 172.6 mm. So its seam edge (186.1 mm) is longer than the notch (167.7 mm) at the cut line, on purpose. Never count on leather stretching. Since 2026-12-20 the Cuff is cut level with the palm at the bottom and on the lace side (`trim_cuff_to_palm.py`, `cuff_side_to_palm.py`); redo that if the palm, Chone or Cuff is rescaled. Join: the Cuff's and the Chone thumb's outer (cut) edges go on the Chone body's inner line, one 5.5 mm strip in. The palm-colour mat also has a 1 × 4 cm thumb strap (`scripts/add_strap.py`). The earlier "100% Thumb is 8 mm short" finding was wrong. The palm card is at 108.3%; matching foam moulds are in `dxf/archives/` (`foam moulds 108.3%`); the linings aren't needed. To rebuild the 14 oz cutting files from a printer sheet, use these sizes (`scale_mat.py`, `scale_thumb.py mat`, `add_strap.py`, `pack_mat.py`).
-- **16 oz: one Thumb size**, the pattern's own, on both machines. Its seam checked out against the palm. Don't apply the 14 oz scaling to it.
+- **16 oz: everything is at 101.06%** of the traced (widened) pattern since 2026-12-21, on both machines, so the Palm is 284.7 mm long (`scripts/scale_all_16oz.py`, `SIZE16`). The thumb strap isn't scaled. No Thumb Panel on the cutting machine: the user doesn't need it.
+- **16 oz: one Thumb size** on both machines, and on top of the 101.06%: 106.53% of the traced pattern since 2026-12-21 (`scripts/scale_thumb_16oz.py`). Sewn 5 mm from the edge it is 167.9 mm against the notch's 165.6 mm; the old one was 9.3 mm short. Don't apply the 14 oz scaling to it. The Outside Thumb and Thumb Lining were not scaled. Both 16 oz cards come from `scripts/cards_16oz.py`.
 - **16 oz leather cut** (`scripts/leather_cut_16oz.py`):
   - 5 mm strips at the Chone/Cuff and Chone/Outside Thumb joins.
+  - No notches since 2026-12-21 (`scripts/remove_notches_16oz.py`): the sheets, mats and palm card have none. Remove them again if a file is rebuilt from the traced pattern.
   - The Cuff is joined outer line to outer line, and its bottom is cut level with the palm's bottom.
 - **Hands**, on both sizes: the palm's thumb notch is on the opposite side to the Chone's thumb. The other hand is the mirror (`mirror_hand.py mat` for mats; `mirror_pieces_16oz.py ... sheet` for the 16 oz sheet).
 - What each current file is a copy of, and what changed, is written only in `dxf/14oz/README.md` and `dxf/16oz/README.md`. `dxf/README.md` is just an index. Everything in `dxf/archives/` (including the old `latest.dxf` and `latest-cutting-machine-*` pointers, which are no longer used) is listed in [`dxf/archives/README.md`](dxf/archives/README.md). Don't call any archived file "latest".

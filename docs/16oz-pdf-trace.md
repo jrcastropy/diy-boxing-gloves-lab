@@ -269,6 +269,8 @@ Like the 14 oz check (`renders/thumb-seam-compare.png`), but outer line to outer
 | **Difference** | **Inside Thumb 0.126" (3.2 mm) longer** |
 | For comparison, 14 oz printer files, same way: Palm notch at 96% vs Thumb at 100% | 6.096" vs 6.282": Thumb 0.186" (4.7 mm) longer |
 
+**Superseded 2026-12-21:** this compares cut edges. At the stitch line, 5 mm in, the Inside Thumb was 9.3 mm short, so it is now 106.5% (see [`../dxf/16oz/README.md`](../dxf/16oz/README.md)).
+
 Image: `renders/16oz-thumb-seam-compare.png`, made by `scripts/compare_thumb_seam_16oz.py`.
 
 ## Open questions

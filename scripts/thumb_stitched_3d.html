@@ -19,21 +19,24 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;align-content:s
 fieldset label,button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:6px;cursor:pointer;font:600 16px Barlow,Arial,sans-serif;background:none;color:inherit}
 fieldset label:has(:checked){background:var(--red);border-color:var(--red);color:#fff}fieldset input{margin:0;accent-color:#fff}
 :focus-visible{outline:3px solid #5b8cff;outline-offset:2px}
+[hidden]{display:none!important}
 .note{grid-column:1/-1;max-width:75ch;margin:0}
 @media(max-width:640px){.controls{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<div class="stage"><h1>The thumb, sewn and turned right side out</h1>
+<div class="stage"><h1 id="head">The thumb, sewn and turned right side out</h1>
 <p id="sub"></p><div id="view" role="img" aria-label="3D model of the Front Palm, Thumb and Chone thumb sewn together, right side out"></div></div>
 <div class="controls">
 <fieldset><legend>Look from</legend><button type="button" data-v="palm">Palm side</button><button type="button" data-v="thumb">Thumb side</button><button type="button" data-v="back">Back</button><button type="button" data-v="top">Finger end</button></fieldset>
 <fieldset><legend>Show</legend><label><input type="checkbox" id="chone" checked>Chone thumb</label></fieldset>
+<fieldset id="pick" hidden><legend>Which Thumb</legend></fieldset>
 <p class="note">Cream is the Front Palm, tan is the Thumb, teal is the Chone thumb. The seam edges are lined up and turned inside, so you see the stitch lines. The Chone thumb's open side, at the back, is where the Chone body joins. Right hand shown; the left is its mirror image. Sizes come from the cutting files. The puffed shape and the folds are an estimate: the palm is kept flat, and the filling is air pressure with a light hold outwards, not your foam mould.</p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/delaunator@5.0.1/delaunator.min.js"></script>
 <script>{
-const D=/*DATA*/null,$=i=>document.getElementById(i),S={chone:true};
+// one glove, or {title, sets:[glove, ...]} to choose between; a glove with a label is one choice
+const DATA=/*DATA*/null,ALL=DATA.sets||[DATA],$=i=>document.getElementById(i),S={chone:true,set:0};
 // ---- flat geometry, mm ----
 const hyp=Math.hypot,cum=p=>{const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return c};
 const inside=([x,y],p)=>{let h=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,e]=p[j];if((b>y)!==(e>y)&&x<a+(y-b)*(c-a)/(e-b))h=!h}return h};
@@ -51,16 +54,20 @@ for(let j=0;j<3;j++){const p=f[j],q=f[(j+1)%3],o=f[(j+2)%3],k=p<q?p+'_'+q:q+'_'+
 const dist=(p,q)=>hyp(v[p][0]-v[q][0],v[p][1]-v[q][1]),con=[];
 E.forEach(e=>{con.push([e[0],e[1],dist(e[0],e[1]),.5]);e.length===4&&con.push([e[2],e[3],dist(e[2],e[3]),.12])});
 return{v,n:v.length,tri,con,ring,a,b}}
+// ---- one glove: its pieces, sewn, as a 3D group ----
+function make(D){
 const T=leather(D.thumb.a,D.thumb.b,3.2),C=leather(D.chone.rim,D.chone.back,3.8);
 // palm, centred on the notch
 const mid=D.palm.seam.reduce((s,p)=>[s[0]+p[0]/D.palm.seam.length,s[1]+p[1]/D.palm.seam.length],[0,0]),sh=p=>[p[0]-mid[0],p[1]-mid[1]],palm=D.palm.outline.map(sh),seam=D.palm.seam.map(sh);
+const gap=Math.max(0,D.palm.len-D.thumb.lenA);
 // ---- sewing ----
 function sew(){
 const X=new Float64Array(T.n*3),Y=new Float64Array(C.n*3),pT=new Uint8Array(T.n),pC=new Uint8Array(C.n),G=new Map(),H=new Map();
 // seam 1: the Thumb's edge on the palm's, corner to corner
-const sc=cum(seam),Ls=sc[sc.length-1];T.a.forEach((i,k)=>{const q=at(seam,sc,Ls*k/(T.a.length-1));G.set(i,[q[0],q[1],0]);pT[i]=1});
+// A Thumb that is too short is never stretched: it starts at the wrist corner and leaves a gap at the finger corner.
+const sc=cum(seam),Ls=sc[sc.length-1];T.a.forEach((i,k)=>{const q=at(seam,sc,gap+(Ls-gap)*k/(T.a.length-1));G.set(i,[q[0],q[1],0]);pT[i]=1});
 // the open side, where the Chone body joins: an arc round the back, as long as that side really is
-const f=seam[0],w=seam[seam.length-1],half=hyp(f[0]-w[0],f[1]-w[1])/2,arc=b=>{const o=[];for(let i=0;i<=60;i++){const t=Math.PI*i/60,s=(1-Math.cos(t))/2;o.push([f[0]+(w[0]-f[0])*s,f[1]+(w[1]-f[1])*s,-b*Math.sin(t)])}return o},size3=p=>{let s=0;for(let i=1;i<p.length;i++)s+=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1],p[i][2]-p[i-1][2]);return s};
+const f=at(seam,sc,gap),w=seam[seam.length-1],half=hyp(f[0]-w[0],f[1]-w[1])/2,arc=b=>{const o=[];for(let i=0;i<=60;i++){const t=Math.PI*i/60,s=(1-Math.cos(t))/2;o.push([f[0]+(w[0]-f[0])*s,f[1]+(w[1]-f[1])*s,-b*Math.sin(t)])}return o},size3=p=>{let s=0;for(let i=1;i<p.length;i++)s+=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1],p[i][2]-p[i-1][2]);return s};
 let lo=0,hi=120;for(let i=0;i<30;i++){const m=(lo+hi)/2;size3(arc(m))<D.chone.lenBack*.998?lo=m:hi=m}
 const back=arc(lo),bc=[0];for(let i=1;i<back.length;i++)bc.push(bc[i-1]+hyp(back[i][0]-back[i-1][0],back[i][1]-back[i-1][1],back[i][2]-back[i-1][2]));
 C.b.forEach((i,k)=>{H.set(i,at(back,bc,bc[60]*k/(C.b.length-1)));pC[i]=1});// rim ends at the finger corner, so this side starts there
@@ -99,15 +106,8 @@ for(let it=0;it<LAST;it++){relax(X,T,pT,it,1);relax(Y,C,pC,it,1);join(.5);if(it%
 for(const[i,p,q,t]of tie){pC[i]=1;for(let z=0;z<3;z++)Y[i*3+z]=X[p*3+z]*(1-t)+X[q*3+z]*t}
 for(let it=0;it<300;it++)relax(Y,C,pC,it,1);
 const test=(Z,M)=>{let sum=0,n=0,big=0,o=0;for(const[i,j,r,w]of M.con)if(w>.2){const d=hyp(Z[i*3]-Z[j*3],Z[i*3+1]-Z[j*3+1],Z[i*3+2]-Z[j*3+2])-r;sum+=Math.max(0,d/r);n++;big=Math.max(big,d);if(d>.1)o++}return`stretch mean ${(sum/n*100).toFixed(2)}%, worst ${big.toFixed(2)} mm, ${o}/${n} over 0.1 mm`};
-$('view').dataset.thumb=test(X,T);$('view').dataset.chone=test(Y,C);$('view').dataset.depth=lo.toFixed(0);
-return{X,Y}}
-// ---- scene ----
-const box=$('view'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));box.append(R.domElement);
-const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,1,4000),oc=new THREE.OrbitControls(cam,R.domElement);oc.addEventListener('change',paint);
-sc.add(new THREE.HemisphereLight(0xffffff,0x6a4a44,.62));const sun=new THREE.DirectionalLight(0xffffff,.6);sc.add(sun);
-const all=new THREE.Group();all.scale.x=-1;sc.add(all);// mirrored: right hand
-function paint(){sun.position.copy(cam.position).add(new THREE.Vector3(-160,220,40));R.render(sc,cam)}
-const {X,Y}=sew(),chone=new THREE.Group();all.add(chone);
+return{X,Y,thumb:test(X,T),chone:test(Y,C),depth:lo.toFixed(0)}}
+const all=new THREE.Group(),chone=new THREE.Group(),{X,Y,...test}=sew();all.scale.x=-1;all.add(chone);// mirrored: right hand
 const shp=new THREE.ExtrudeGeometry(new THREE.Shape(palm.map(p=>new THREE.Vector2(...p))),{depth:1.2,bevelEnabled:false});shp.translate(0,0,-1.2);
 all.add(new THREE.Mesh(shp,new THREE.MeshLambertMaterial({color:0xf2e0c4,side:2})),new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(palm.map(p=>new THREE.Vector3(...p,.15))),new THREE.LineBasicMaterial({color:0x241012})));
 const skin=(Z,M,col)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(Z),3));g.setIndex(M.tri);g.computeVertexNormals();return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,side:2,roughness:.55}))};
@@ -117,15 +117,27 @@ const V=(Z,i)=>new THREE.Vector3(Z[i*3],Z[i*3+1],Z[i*3+2]);
 const tube=(p,r,col)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),p.length*2,r,6),new THREE.MeshBasicMaterial({color:col}));
 const seamLine=(pts,to)=>{to.add(tube(pts,.55,0x241012));const c=new THREE.CatmullRomCurve3(pts),n=Math.round(c.getLength()/4.5);for(let i=0;i<n;i++)to.add(tube([0,.25,.5].map(k=>c.getPointAt((i+k)/n)),.8,0xffffff))};
 seamLine(T.a.map(i=>V(X,i)),all);seamLine(T.b.map(i=>V(X,i)),chone);
-const gone=D.chone.len-D.thumb.lenB;
-$('sub').textContent=`Palm, Thumb and Chone thumb, sewn ${D.sew} mm from the edge with nothing stretched. ${gone.toFixed(0)} mm of the Chone thumb is gathered onto the Thumb.`;
+if(gap){const c=cum(seam),p=[];for(let i=0;i<=8;i++)p.push(new THREE.Vector3(...at(seam,c,gap*i/8),.6));const red=tube(p,1.7,0xff2a3c);red.material.depthTest=false;red.material.transparent=true;red.renderOrder=9;all.add(red)}// drawn over the leather, so it always shows
+const spare=D.thumb.lenA-D.palm.len,gone=D.chone.len-D.thumb.lenB;
+const text=`Palm, Thumb and Chone thumb, sewn ${D.sew} mm from the edge with nothing stretched. ${gone.toFixed(0)} mm of the Chone thumb is gathered onto the Thumb.`+(gap?` This Thumb is ${gap.toFixed(1)} mm too short: the red line is the part of the palm it can't reach.`:D.label?` This Thumb reaches both corners, with ${spare.toFixed(1)} mm to spare.`:'');
+return{all,chone,test,text}}
+// ---- scene ----
+const box=$('view'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));box.append(R.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,1,4000),oc=new THREE.OrbitControls(cam,R.domElement);oc.addEventListener('change',paint);
+sc.add(new THREE.HemisphereLight(0xffffff,0x6a4a44,.62));const sun=new THREE.DirectionalLight(0xffffff,.6);sc.add(sun);
+function paint(){sun.position.copy(cam.position).add(new THREE.Vector3(-160,220,40));R.render(sc,cam)}
+if(DATA.title)$('head').textContent=DATA.title;
+if(ALL.length>1){$('pick').hidden=false;ALL.forEach((g,i)=>{const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='set';r.id='set-'+i;r.addEventListener('change',()=>{S.set=i;show()});l.append(r,g.label);$('pick').append(l)})}
+const made=[];
 let look='palm';
 function view(v){look=v;const k=cam.aspect<1?1.5:cam.aspect<1.4?1.15:1,[t,o]={palm:[[38,14,10],[55,-25,300]],thumb:[[48,14,-5],[290,-15,110]],back:[[45,14,-10],[120,30,-290]],top:[[45,14,0],[110,260,150]]}[v];
 oc.target.set(...t);cam.position.set(t[0]+o[0]*k,t[1]+o[1]*k,t[2]+o[2]*k);oc.update();paint()}
 const ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;const first=!box.dataset.on;box.dataset.on=1;cam.aspect=w/h;cam.updateProjectionMatrix();R.setSize(w,h);first?view(look):paint()});ro.observe(box);
-const show=()=>{chone.visible=S.chone;window.claude?.hot?.snapshot?.(()=>({...S}));paint()};
+function show(){window.claude?.hot?.snapshot?.(()=>({...S}));const r=$('set-'+S.set);if(r)r.checked=true;
+const put=()=>{const g=made[S.set]??=make(ALL[S.set]);made.forEach(m=>m&&sc.remove(m.all));sc.add(g.all);g.chone.visible=S.chone;$('sub').textContent=g.text;Object.assign(box.dataset,g.test);paint()};
+if(made[S.set])put();else{$('sub').textContent='Sewing the pieces together…';setTimeout(put,30)}}
 $('chone').addEventListener('change',e=>{S.chone=e.target.checked;show()});
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.v)));
-const begin=s=>{if(s)S.chone=s.chone!==false;$('chone').checked=S.chone;show()};
+const begin=s=>{if(s){S.chone=s.chone!==false;S.set=ALL[s.set]?s.set:0}$('chone').checked=S.chone;show()};
 window.claude?.hot?.ready?window.claude.hot.ready(begin):begin(window.claude?.hot?.data);
 }</script></body></html>

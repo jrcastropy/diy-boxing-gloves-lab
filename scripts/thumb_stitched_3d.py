@@ -94,24 +94,22 @@ def split(p, a, b):
     return q[i:(j if j > i else j + len(p)) + 1], q[j:(i if i > j else i + len(p)) + 1][::-1]
 
 
-def main(out):
-    length = lambda c: LineString(c).length
+length = lambda c: LineString(c).length
+
+
+def glove(palm, notch_edge, thumb, seam, chone, wrist=None):
+    """The page's data for one glove, left hand, in mm: every piece up to its stitch lines.
+    notch_edge and seam run from the finger corner to the wrist corner. wrist: a point beside
+    the Chone thumb's wrist corner; without it, the end away from the rounded crotch is used."""
     r = lambda c: [[round(x, 2), round(y, 2)] for x, y in c]
-    load = lambda f: {x.dxf.layer: mm(x) for x in ezdxf.readfile(f).modelspace()}
-    e = load(ROOT / "14oz/left/cutting-machine/left-cutting-machine-palm-colour.dxf")
-    palm, thumb = e["front-palm"], e["thumb"]
-    (chone,) = load(ROOT / "14oz/left/cutting-machine/items/chone-thumb.dxf").values()
-    if notch_on_right(palm):
-        palm = rot(palm, math.pi)
 
     # Palm: up to the stitch line in the notch, its other edges as cut.
-    line = stitch(palm, notch(palm), SEW)
-    body = Polygon(palm).buffer(0).difference(LineString(notch(palm)).buffer(SEW, cap_style=2, quad_segs=32))
+    line = stitch(palm, notch_edge, SEW)
+    body = Polygon(palm).buffer(0).difference(LineString(notch_edge).buffer(SEW, cap_style=2, quad_segs=32))
     body = max(getattr(body, "geoms", [body]), key=lambda g: g.area)
 
     # Thumb, inside its stitch lines: seam a goes to the palm, seam b to the Chone thumb.
     # a runs from the finger corner to the wrist corner, b from the wrist corner back.
-    seam = seam_edge(thumb)
     a = stitch(thumb, seam, SEW)
     ways = split(inset(thumb, SEW), a[0], a[-1])
     b = max(ways, key=lambda w: abs(length(w) - length(a)))[::-1]
@@ -128,7 +126,8 @@ def main(out):
     rim = max(split(c, side[0], side[-1]), key=length)
     cs = [chone[i] for i in corners(chone)]
     crowd = lambda v: sum(math.dist(v, w) < 15 for w in cs)  # the rounded crotch has several corners
-    if crowd(rim[0]) > crowd(rim[-1]):
+    away = (lambda v: math.dist(v, wrist)) if wrist else crowd
+    if away(rim[0]) > away(rim[-1]):
         rim = rim[::-1]
     back = min(split(c, rim[-1], rim[0]), key=length)
     assert turns_left(rim) != turns_left(b), "the Chone thumb is for the other hand"
@@ -138,12 +137,27 @@ def main(out):
             "thumb": {"a": r(a), "b": r(b), "lenA": round(length(a), 1), "lenB": round(length(b), 1)},
             "chone": {"rim": r(rim), "back": r(back), "len": round(length(rim), 1), "lenBack": round(length(back), 1)}}
     print("palm", data["palm"]["len"], "thumb", data["thumb"]["lenA"], data["thumb"]["lenB"], "chone thumb", data["chone"]["len"], data["chone"]["lenBack"], "gather from", data["gather"])
-    if data["thumb"]["lenA"] < data["palm"]["len"]:
-        sys.exit("this Thumb is too short to reach both corners")
     if data["chone"]["len"] < data["thumb"]["lenB"]:
         sys.exit("the Chone thumb is too short for this Thumb")
-    html = Path(__file__).with_suffix(".html").read_text()
-    Path(out).write_text(html.replace("/*DATA*/null", json.dumps(data, separators=(",", ":"))))
+    return data
+
+
+def page(data, html=None):
+    html = html or Path(__file__).with_suffix(".html").read_text()
+    return html.replace("/*DATA*/null", json.dumps(data, separators=(",", ":")))
+
+
+def main(out):
+    load = lambda f: {x.dxf.layer: mm(x) for x in ezdxf.readfile(f).modelspace()}
+    e = load(ROOT / "14oz/left/cutting-machine/left-cutting-machine-palm-colour.dxf")
+    palm, thumb = e["front-palm"], e["thumb"]
+    (chone,) = load(ROOT / "14oz/left/cutting-machine/items/chone-thumb.dxf").values()
+    if notch_on_right(palm):
+        palm = rot(palm, math.pi)
+    data = glove(palm, notch(palm), thumb, seam_edge(thumb), chone)
+    if data["thumb"]["lenA"] < data["palm"]["len"]:
+        sys.exit("this Thumb is too short to reach both corners")
+    Path(out).write_text(page(data))
 
 
 if __name__ == "__main__":

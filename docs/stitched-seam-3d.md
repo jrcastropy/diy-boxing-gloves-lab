@@ -1,24 +1,23 @@
-# Sewing leather pieces in 3D
+# Sewing the Thumb to the palm in 3D
 
-How the 3D view of the Front Palm, Thumb and Chone thumb sewn together was made, and what it takes to turn it into a viewer where you pick the pieces yourself.
-
-**Status, 2026-12-20: unfinished.** The shape of the thumb in the 3D view is still wrong: it doesn't look like a real glove. The lengths are right, so use the page for those, not for the look. It doesn't affect the cutting files.
+How the 3D view of the palm and Thumb sewn together works, and what it takes to turn it into a viewer where you pick the pieces yourself. It shows only these two pieces.
 
 | File | What it is |
 | --- | --- |
-| [`../viewer/thumb-stitched-3d.html`](../viewer/thumb-stitched-3d.html) | The page: palm, Thumb and Chone thumb. Generated, so don't edit it by hand. |
-| [`../viewer/thumb-stitched-3d-palm-and-thumb.html`](../viewer/thumb-stitched-3d-palm-and-thumb.html) | A saved copy of the page before the Chone thumb was added (2026-12-20) |
-| [`../scripts/thumb_stitched_3d.py`](../scripts/thumb_stitched_3d.py) | Reads the DXF, finds the seam, writes the page |
-| [`../scripts/thumb_stitched_3d.html`](../scripts/thumb_stitched_3d.html) | The template: all the 3D code |
+| [`../viewer/thumb-stitched-3d-palm-and-thumb.html`](../viewer/thumb-stitched-3d-palm-and-thumb.html) | The 14 oz page: palm and Thumb, left hand. Saved 2026-12-20. It is also the source of the 16 oz page, so keep it. |
+| [`../viewer/thumb-stitched-3d-16oz-palm-and-thumb.html`](../viewer/thumb-stitched-3d-16oz-palm-and-thumb.html) | The 16 oz page. Switches between the new Thumb and the old, shorter one. Generated, so don't edit it by hand. |
+| [`../scripts/thumb_on_palm_3d_16oz.py`](../scripts/thumb_on_palm_3d_16oz.py) | Puts the 16 oz pieces into the 14 oz page and writes the 16 oz one |
 
-To rebuild it, from the repo root:
+To rebuild the 16 oz page, from the repo root:
 
 ```sh
-uv run --with ezdxf --with shapely --with matplotlib \
-  python scripts/thumb_stitched_3d.py viewer/thumb-stitched-3d.html
+uv run --with ezdxf --with shapely --with matplotlib --with scipy \
+  python scripts/thumb_on_palm_3d_16oz.py viewer/thumb-stitched-3d-16oz-palm-and-thumb.html
 ```
 
-The page loads three.js 0.128.0 and delaunator 5.0.1 from a CDN, so it needs internet. An older page, `viewer/thumb-seam-3d.html`, matches cut edges only and ignores the stitches. Don't use it to judge whether a piece fits.
+The pages load three.js 0.128.0 and delaunator 5.0.1 from a CDN, so they need internet. An older page, `viewer/thumb-seam-3d.html`, matches cut edges only and ignores the stitches. Don't use it to judge whether a piece fits.
+
+**On the page:** drag to turn, and use the slider to open or close the Thumb (it never changes its size). **Look from** has Side, Above, Finger corner and Wrist corner. Blue is the stitch line; red is the part of it the Thumb can't reach.
 
 ## Rules
 
@@ -34,40 +33,42 @@ The page loads three.js 0.128.0 and delaunator 5.0.1 from a CDN, so it needs int
 | Thumb before 2026-12-20 | 169.6 mm | 158.0 mm: 14.6 mm short |
 | Thumb now, upscaled to fit | 186.1 mm | 174.6 mm: reaches, 2 mm spare |
 
+| 16 oz | Cut edge | Stitch line, 5 mm in |
+| --- | --- | --- |
+| Palm notch | 161.8 mm | 165.6 mm |
+| Inside Thumb without the 106.5% | 165.4 mm | 156.4 mm: 9.2 mm short |
+| Inside Thumb now, 106.5% | 176.2 mm | 167.9 mm: reaches, 2 mm spare |
+
+All at the 16 oz glove's current size, 101.06% of the traced pattern.
+
 ## How it works
 
-The page tries to show the finished look: good sides out, filled, seen from the palm side. It isn't right yet. An earlier version showed the pieces inside out on the sewing table, with the palm flat; that isn't how the glove looks, so it was replaced.
+### 1. Find the seam (Python)
 
-### 1. Find the seams (Python)
-
-1. Read each piece's outline from the DXF, in mm: the palm and Thumb from the left hand's palm-colour mat, and `items/chone-thumb.dxf`.
-2. Find the sharp corners. They split each outline into its seams. The palm's notch goes to the Thumb's shorter edge. The Thumb's longer edge goes to the Chone thumb's curved edge. The Chone thumb's straight side stays open, for the Chone body.
-3. Move every seam in by 5 mm. The 5 mm strips are turned inside the glove, so the page draws each piece only up to its stitch lines. Cut edges that line up give stitch lines that meet.
-4. Measure the stitch lines. The script stops if the Thumb is too short for the palm, or the Chone thumb for the Thumb.
+1. Read the palm's and the Thumb's outlines from the DXF, in mm.
+2. Find the sharp corners. The palm's notch, corner to corner, goes to the Thumb's shorter edge, tip to tip.
+3. Draw the stitch line 5 mm inside each of the two edges and measure both.
+4. If the Thumb's is shorter, the difference is the gap.
 
 ### 2. Make the leather (browser)
 
-The Thumb and Chone thumb become meshes of small triangles, with points every 2 to 4 mm. Every triangle side remembers its flat length. Those lengths are what make it behave like leather.
+The Thumb becomes a mesh of small triangles, with points about every 3 mm. Every triangle side remembers its flat length. Those lengths are what make it behave like leather. The palm is a flat plate.
 
-### 3. Sew, turn and fill
+### 3. Sew it
 
-1. The palm lies flat, good side up. The Thumb starts flat beside it, good side up. The Chone thumb starts under the Thumb, good side down.
-2. The Thumb's edge eases onto the palm's, corner to corner. The Chone thumb's open side eases onto an arc round the back, as long as that side really is.
-3. The Chone thumb's curved edge is tied to the Thumb's. It's longer on purpose: 348 mm against 290 mm, so 58 mm is gathered. It lies flat for the first 8 cm from the wrist corner, up to the gather mark on the Thumb card. After that the gathers are shared evenly, which is a guess.
-4. Air pressure pushes both pieces towards their good sides. A light hold outwards and towards the fingers stands in for the thumb foam. Without it the thumb rolls in over the palm.
-5. The palm is solid: the Thumb stays above it, and the Chone thumb goes round its edge.
-6. After each of 1,500 steps, the sides are pulled back towards their flat lengths. 2,500 last passes, with the filling off, take out any stretch that's left.
-
-The settings (`AIR`, `OUT`, `DOWN`, `UP`) are in the template. They were chosen by comparing the picture with photos of finished gloves. They change the shape, not the sizes.
+1. The Thumb starts flat on the palm, good side down.
+2. Its 5 mm seam strip eases onto the palm's, cut edge on cut edge, corner to corner. Any spare length is shared evenly along the seam. A Thumb that is too short is never stretched: it starts at the wrist corner, and the gap at the finger corner is drawn in red.
+3. The rest of the Thumb is pulled the way the slider says, while its sides are held at their flat lengths. It can't go through the palm.
+4. 900 last passes take out any stretch that's left.
 
 ### 4. Check it
 
-The page measures how far each side ended up over its flat length and stores it on the `#view` element (`data-thumb`, `data-chone`). The average is about 0.1% and the worst spot about 0.3 mm. Check this again after changing any setting: a better-looking shape can come from stretched leather.
+The page stores how far the sides ended up over their flat lengths on the `#view` element (`data-mm`, `data-strain`). On the 16 oz the average along the seam is 0.3% and the worst spot is 0.9 mm. Check this again after changing anything.
 
 ## What is exact and what isn't
 
 - **Exact, from the DXF:** the outlines, the edge and stitch lengths, and whether the Thumb reaches.
-- **Estimated:** the puffed shape and the folds. The palm stays flat, the filling isn't the real foam, and there's no leather thickness, Chone body or lining. Folds can pass through each other.
+- **Estimated:** the folds. The palm stays flat, and there's no foam, lining or leather thickness. Folds can pass through each other.
 - **Not tested:** nothing here has been compared with a sewn glove yet.
 
 **A trap:** sewing puts the tips on the corners *whatever size the piece is*. The picture looks right even for a piece that's too short. Only the length check in step 1 catches that, so a page that lets you choose pieces must do the check itself and show the gap.
@@ -100,14 +101,14 @@ Test files in `dxf/archives/` need a separate "choose a DXF" button. Those hold 
 | List of pieces | One fixed file | A fixed list of the item files above, loaded through `scripts/serve_viewer.py` |
 | Finding the seam | Rules that only suit this palm and Thumb | You click the two ends, snapping to corners |
 | Stitch line | `shapely` in Python | The same offset in the browser, from a library or our own code |
-| Leather mesh and sewing | In the template | Reuse. The filling, the outward hold and the arc at the back only suit the thumb, so each new seam needs its own. |
-| Too short | The script stops | Join from one corner at true length and show the gap in mm. Never stretch it to fit. |
+| Leather mesh and sewing | In the page | Reuse. The palm is a flat plate here, so a second piece that bends is new work. |
+| Too short | The 16 oz page shows the gap in red | The same for any two pieces. Never stretch it to fit. |
 | Too long | Shared evenly along the seam | Show the extra in mm. For gathered seams, also choose where the gathers go. |
 
 ### Build order
 
 1. **Two pieces, one seam.** Check: the palm and the upscaled Thumb must give 172.6 and 174.6 mm, and the old Thumb (`... - thumb seam +2mm - ...` in `dxf/archives/`) must show a 14.6 mm gap.
-2. **Gathered seams,** such as the Chone onto the Thumb. The Chone's edge is much longer on purpose, so that isn't an error. The page already does this for the Chone thumb.
-3. **Three or more pieces, in any order.** The page already sews a third piece onto one that bends, but only this one. Any choice of pieces, and seams that close a loop (such as the Chone body), are the hard part.
+2. **Gathered seams,** where one edge is much longer on purpose, so that isn't an error.
+3. **Three or more pieces, in any order.** Seams that close a loop are the hard part.
 
 Open question for step 2: where each gathered section starts and ends on the real glove. The 14 oz Thumb card marks a gather start 8 cm along the edge from the long tip, but the pattern files don't give the rest.
