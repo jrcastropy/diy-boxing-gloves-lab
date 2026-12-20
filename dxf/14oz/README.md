@@ -24,14 +24,14 @@ The 16 oz glove has the same layout in [`../16oz/`](../16oz/README.md). Older an
 
 ## Sizes: printer and cutting machine
 
-The two sets are different sizes since 2026-12-19. **Don't mix pieces from one with pieces from the other.**
+The two sets are different sizes since 2026-12-19; the machine's Thumb was made bigger again on 2026-12-20. **Don't mix pieces from one with pieces from the other.**
 
 | Machine | Thumb | Thumb seam edge (tip to tip) | Palm's thumb notch | Everything else |
 | --- | --- | --- | --- | --- |
 | Regular printer (A4, cut by hand) | 100% | 159.6 mm | 154.8 mm | 100% (Front Palm at 96% of the original drawing) |
-| Cutting machine (Silhouette Cameo 4 Plus) | 106.3% | 169.6 mm | 167.7 mm | Front Palm **108.3%** of the printer's; Chone body, Chone thumb and Chone Cuff **109.6%** (108.3%, then 1.2% more) |
+| Cutting machine (Silhouette Cameo 4 Plus) | **116.6%** | 186.1 mm | 167.7 mm | Front Palm **108.3%** of the printer's; Chone body, Chone thumb and Chone Cuff **109.6%** (108.3%, then 1.2% more) |
 
-How the machine sizes came about (all 2026-12-19): the machine's Thumb was first made 105% because a 100% one seemed 8 mm short of the palm's notch. Cut again on the machine, the 105% Thumb was much too big for the notch, as the file lengths say (167.6 against 154.8 mm). So everything else was scaled up to 108.3%, which made the notch match. Then the Thumb was made 1.2% bigger, to have 2 mm spare on that seam for cutting and sewing errors, and the Chone and Cuff followed by the same 1.2%. These sizes have not been cut or sewn yet.
+How the machine sizes came about (all 2026-12-19): the machine's Thumb was first made 105% because a 100% one seemed 8 mm short of the palm's notch. Cut again on the machine, the 105% Thumb was much too big for the notch, as the file lengths say (167.6 against 154.8 mm). So everything else was scaled up to 108.3%, which made the notch match. Then the Thumb was made 1.2% bigger, to have 2 mm spare on that seam for cutting and sewing errors, and the Chone and Cuff followed by the same 1.2%. Sewn, that Thumb came out 1-2 cm short of the palm's corner. On 2026-12-20 it was scaled up another 9.7%, so both its tips reach the palm's corners when sewn 5 mm from the edge, with no stretch in the leather: measured 5 mm inside the cut line, the Thumb is 174.6 mm and the notch 172.6 mm. Only the Thumb changed. The new Thumb has not been cut or sewn yet.
 
 ## Regular printer: `<hand>/regular-printer/<hand>-regular-printer.dxf`
 
@@ -55,8 +55,8 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | File | Pieces | Copy of (in `../archives/`) |
 | --- | --- | --- |
 | `<hand>-cutting-machine-chone-body-colour.dxf` | Chone body (upright) | `Laces Boxing 14OZ - leather cut - <hand> hand - chone body colour 12x24 - 109.6% - studio top 10mm edge 10mm gap - outer edge only.dxf` |
-| `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` | Chone thumb, Chone Cuff | `Laces Boxing 14OZ - leather cut - <hand> hand - chone thumb and cuff colour 12x24 - 109.6% - studio top 10mm edge 10mm gap - outer edge only.dxf` |
-| `<hand>-cutting-machine-palm-colour.dxf` | Front Palm (upright), Thumb (beside the palm), thumb strap (above the Thumb) | `Laces Boxing 14OZ - leather cut - <hand> hand - palm colour 12x24 - all 108.3% - thumb seam +2mm - 1x4cm thumb strap - studio top 10mm edge 10mm gap - outer edge only.dxf` |
+| `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` | Chone thumb, Chone Cuff | `Laces Boxing 14OZ - leather cut - <hand> hand - chone thumb and cuff colour 12x24 - 109.6% - cuff level with palm, bottom and side - studio top 10mm edge 10mm gap - outer edge only.dxf` |
+| `<hand>-cutting-machine-palm-colour.dxf` | Front Palm (upright), Thumb (beside the palm), thumb strap (above the Thumb) | `Laces Boxing 14OZ - leather cut - <hand> hand - palm colour 12x24 - all 108.3% - thumb upscaled to fit - 1x4cm thumb strap - studio top 10mm edge 10mm gap - outer edge only.dxf` |
 
 ### The two Chone mats
 
@@ -64,16 +64,19 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 - **What's new:** the Chone body has its own leather colour; the Chone thumb and Chone Cuff share another.
 - **What was edited:** only the layout (`scripts/pack_mat.py`), back to 10 mm spacing from 3 mm. The Cuff is turned 90° and the Chone thumb 180° from how they sat on the replaced mat, or the mirror of that on the right hand. Sizes and shapes are unchanged. The right hand is the left mirrored whole (`scripts/mirror_hand.py mat`).
 - **What was deleted:** the Thumb Panel (not needed). It's still on the regular-printer sheets.
-- **Good to know:** the Cuff's bottom is about 1.5 mm lower than the Front Palm's; trim it after sewing. The join strips are 5.5 mm.
-- **Images:** `../../renders/leather-cut-<hand>-hand-chone-body-colour-12x24-109.6-10mm-edge-10mm-gap.png`, `../../renders/leather-cut-<hand>-hand-chone-thumb-and-cuff-colour-12x24-109.6-10mm-edge-10mm-gap.png`, and `../../renders/14oz-palm-over-chone-chone+1.2.png` (palm over Chone)
+- **The Cuff, changed again later on 2026-12-20** (replacing `... - chone thumb and cuff colour 12x24 - 109.6% - studio top ...` in `../archives/`): it's now level with the Front Palm at the bottom and on the lace side. 7.0 mm cut off the bottom; the lace side moved out 2.2 mm at the top and 4.2 mm at the bottom. 6.808 × 4.953 in (was 6.723 × 5.228 in). The thumb side and the Chone thumb are unchanged. Not cut or sewn yet.
+- **How they join:** the outer (cut) edges of the Cuff's top and of the Chone thumb's straight side sit on the Chone body's inner line, one join strip (5.5 mm) in from the body's cut edge.
+- **Good to know:** the Cuff's top edge (172.9 mm) is about 2 mm longer than the Chone body's line it joins (170.8 mm). Line them up at the thumb side.
+- **Images:** `../../renders/leather-cut-<hand>-hand-chone-body-colour-12x24-109.6-10mm-edge-10mm-gap.png`, `../../renders/leather-cut-<hand>-hand-chone-thumb-and-cuff-colour-12x24-109.6-cuff-level-with-palm.png`, and `../../renders/14oz-palm-over-chone-cuff-level-with-palm.png` (palm over Chone)
 
 ### The palm mat
 
-- **Since:** 2026-12-19, replacing that day's first 108.3% mat (`... - all 108.3% except thumb - studio top ...` in `../archives/`), which replaced the 2026-12-01 mats, kept in `../archives/cut files - thumb 105% - outer edge only/`.
-- **What's new:** a **1 × 4 cm thumb strap** (layer `thumb-strap`) that ties the Thumb to the Chone; the Thumb's seam edge is 2 mm longer than the palm's notch, as spare.
-- **What was edited:** Thumb scaled 101.19% as a whole (`scripts/scale_thumb.py mat`), moved about 1 mm to keep the gap; strap added (`scripts/add_strap.py`). The Front Palm is unchanged.
+- **Since:** 2026-12-20, replacing the 2026-12-19 mat (`... - all 108.3% - thumb seam +2mm - 1x4cm thumb strap - ...` in `../archives/`).
+- **What's new:** a bigger Thumb, 4.421 × 7.180 in (was 4.029 × 6.543 in). Its seam edge is 186.1 mm (was 169.6 mm), so both tips reach the palm's corners when sewn 5 mm from the edge, with no stretch and about 2 mm spare.
+- **What was edited:** the Thumb, scaled evenly to 109.7% (`scripts/scale_thumb.py mat`) and moved on the mat to keep the 10 mm gaps. The Front Palm and the thumb strap are unchanged.
 - **What was deleted:** nothing.
-- **Image:** `../../renders/leather-cut-<hand>-hand-palm-colour-12x24-all-108.3-thumb-seam+2mm-1x4cm-thumb-strap-10mm-edge-10mm-gap.png`
+- **Good to know:** the Thumb's other edge, sewn to the Chone, grew too (291.7 to 320.1 mm). The Chone is unchanged, so there's less of it to gather there: about 58 mm instead of 86 mm, 5 mm in.
+- **Images:** `../../renders/leather-cut-<hand>-hand-palm-colour-12x24-thumb-upscaled-to-fit.png`, and before and after in `../../renders/14oz-thumb-before-vs-upscaled-to-fit.png`. 3D: `../../viewer/thumb-stitched-3d.html`
 
 ### Foam moulds
 
@@ -86,11 +89,11 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | Item | W × H (in Studio, ⌘A) |
 | --- | --- |
 | `palm.dxf` | 7.010 × 12.085 in |
-| `thumb.dxf` | 4.029 × 6.543 in |
+| `thumb.dxf` | 4.421 × 7.180 in |
 | `thumb-strap.dxf` | 0.394 × 1.575 in |
 | `chone-body.dxf` | 9.385 × 17.063 in |
 | `chone-thumb.dxf` | 6.237 × 6.674 in |
-| `chone-cuff.dxf` | 6.723 × 5.228 in |
+| `chone-cuff.dxf` | 6.808 × 4.953 in |
 
 ## Cardboard patterns: `cardboard_patterns/`
 
@@ -116,15 +119,18 @@ Cardboard marking templates, cut on the Cameo 4 Plus. The leather is cut with it
 
 ### `thumb-cardboard-pattern.dxf`
 
-- **Copy of:** `../archives/Laces Boxing 14OZ - thumb cardboard template 106.3% - gather, centre and strap lines - both hands, no lettering - studio top 10mm.dxf`
-- **Since:** 2026-12-20; it replaces nothing.
-- **What it is:** the Thumb's outer cut line, exactly as in `left/cutting-machine/items/thumb.dxf` (4.029 × 6.543 in, top-left 10 mm in from the mat's top-left). Inside it, on layer `template-marks`: the Thumb's 3 holes (0.124"), and three slots, 2 × 10 mm, starting 3 mm in from the edge:
+- **Copy of:** `../archives/Laces Boxing 14OZ - thumb cardboard template 116.6% - gather, centre and strap lines - both hands, no lettering - studio top 10mm.dxf`
+- **Since:** 2026-12-20, replacing that day's `../archives/Laces Boxing 14OZ - thumb cardboard template 106.3% - gather, centre and strap lines - both hands, no lettering - studio top 10mm.dxf`, which matches the old, smaller Thumb.
+- **What it is:** the Thumb's outer cut line, exactly as in `left/cutting-machine/items/thumb.dxf` (4.421 × 7.180 in, top-left 10 mm in from the mat's top-left). Inside it, on layer `template-marks`: the Thumb's 3 holes (0.137"), and three slots, 2 × 10 mm, starting 3 mm in from the edge:
   - gather stitch start: 8 cm along the edge from the long tip;
   - centre of the thumb: beside the lower-left hole;
   - thumb strap: 1 cm further along the edge from the centre line.
+- **What's new:** the size of the new Thumb.
+- **What was edited:** the outline, and the holes scaled and moved with it. The slots keep their size and their rules: 8 cm and 1 cm are still 8 cm and 1 cm.
+- **What was deleted:** nothing.
 - **One card for both hands:** use it as it is for the left Thumb, turned over for the right.
 - **Left out:** the inner seam line and all lettering.
-- **Image:** `../../renders/14oz-thumb-cardboard-template-106.3-marks.png`
+- **Image:** `../../renders/14oz-thumb-cardboard-template-116.6-marks.png`
 - **Made by:** `../../scripts/thumb_template.py ... --marks`
 
 ## `latest/`

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thumb stitched to palm</title>
+<meta name="claude:search" content="A 3D model of part of a boxing glove: the Front Palm, Thumb and Chone thumb sewn together, turned right side out and filled, seen from the palm side like a finished glove. Turn and zoom it, look from set sides, and show or hide the Chone thumb. Pieces are at their real size, with no stretch. Cream, tan and teal leather on a deep red ground.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0d0e);--ink:light-dark(#241012,#fbeee6);--red:#a51c28}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+h1{font:700 clamp(30px,4.6vw,46px)/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;text-wrap:balance}
+.stage{background:#7d141e;color:#fff;padding:20px max(16px,calc((100vw - 1200px)/2)) 0}
+.stage p{margin:6px 0 0;max-width:70ch}
+#view{height:min(60vh,620px);min-height:340px;margin:0 calc(-1*max(16px,calc((100vw - 1200px)/2)));touch-action:pan-y;cursor:grab}
+#view canvas{display:block}
+.controls{padding:22px max(16px,calc((100vw - 1200px)/2));display:grid;grid-template-columns:1fr 1fr;gap:18px 40px}
+label,legend{font-weight:600}input[type=range]{width:100%;height:44px;display:block;accent-color:var(--red)}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;align-content:start;gap:8px}legend{padding:0;margin-bottom:8px}
+fieldset label,button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:6px;cursor:pointer;font:600 16px Barlow,Arial,sans-serif;background:none;color:inherit}
+fieldset label:has(:checked){background:var(--red);border-color:var(--red);color:#fff}fieldset input{margin:0;accent-color:#fff}
+:focus-visible{outline:3px solid #5b8cff;outline-offset:2px}
+.note{grid-column:1/-1;max-width:75ch;margin:0}
+@media(max-width:640px){.controls{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div class="stage"><h1>The thumb, sewn and turned right side out</h1>
+<p id="sub"></p><div id="view" role="img" aria-label="3D model of the Front Palm, Thumb and Chone thumb sewn together, right side out"></div></div>
+<div class="controls">
+<fieldset><legend>Look from</legend><button type="button" data-v="palm">Palm side</button><button type="button" data-v="thumb">Thumb side</button><button type="button" data-v="back">Back</button><button type="button" data-v="top">Finger end</button></fieldset>
+<fieldset><legend>Show</legend><label><input type="checkbox" id="chone" checked>Chone thumb</label></fieldset>
+<p class="note">Cream is the Front Palm, tan is the Thumb, teal is the Chone thumb. The seam edges are lined up and turned inside, so you see the stitch lines. The Chone thumb's open side, at the back, is where the Chone body joins. Right hand shown; the left is its mirror image. Sizes come from the cutting files. The puffed shape and the folds are an estimate: the palm is kept flat, and the filling is air pressure with a light hold outwards, not your foam mould.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/delaunator@5.0.1/delaunator.min.js"></script>
+<script>{
+const D=/*DATA*/null,$=i=>document.getElementById(i),S={chone:true};
+// ---- flat geometry, mm ----
+const hyp=Math.hypot,cum=p=>{const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return c};
+const inside=([x,y],p)=>{let h=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,e]=p[j];if((b>y)!==(e>y)&&x<a+(y-b)*(c-a)/(e-b))h=!h}return h};
+const at=(p,c,s)=>{const n=p.length;let i=0;if(s>=c[n-1])i=n-2;else while(i<n-2&&c[i+1]<s)i++;const l=c[i+1]-c[i]||1e-9,f=(s-c[i])/l;return p[i].map((v,k)=>v+f*(p[i+1][k]-v))};
+const even=(p,step)=>{const c=cum(p),L=c[c.length-1],n=Math.max(2,Math.round(L/step)),o=[];for(let i=0;i<=n;i++)o.push(at(p,c,L*i/n));return o};
+// ---- a piece of leather: triangles that remember their flat lengths. Its outline is two seams, end to end. ----
+function leather(one,two,step){
+const A=even(one,2.2),B=even(two,2.2),v=[...A,...B.slice(1,-1)],ring=v.length,out=v.slice(),a=A.map((_,i)=>i),b=B.map((_,i)=>i===0?A.length-1:i===B.length-1?0:A.length+i-1);
+const far=(q,m)=>{for(const w of v)if(Math.abs(w[0]-q[0])<=m&&hyp(w[0]-q[0],w[1]-q[1])<=m)return false;return true};
+const xs=out.map(p=>p[0]),ys=out.map(p=>p[1]);let odd=0;
+for(let y=Math.min(...ys);y<Math.max(...ys);y+=step*.87,odd^=1)for(let x=Math.min(...xs)+odd*step/2;x<Math.max(...xs);x+=step)inside([x,y],out)&&far([x,y],step*.55)&&v.push([x,y]);
+const t=Delaunator.from(v).triangles,tri=[],E=new Map();
+for(let i=0;i<t.length;i+=3){const f=[t[i],t[i+1],t[i+2]],g=[0,1].map(k=>(v[f[0]][k]+v[f[1]][k]+v[f[2]][k])/3);if(!inside(g,out))continue;tri.push(...f);
+for(let j=0;j<3;j++){const p=f[j],q=f[(j+1)%3],o=f[(j+2)%3],k=p<q?p+'_'+q:q+'_'+p;E.has(k)?E.get(k).push(o):E.set(k,[p,q,o])}}
+const dist=(p,q)=>hyp(v[p][0]-v[q][0],v[p][1]-v[q][1]),con=[];
+E.forEach(e=>{con.push([e[0],e[1],dist(e[0],e[1]),.5]);e.length===4&&con.push([e[2],e[3],dist(e[2],e[3]),.12])});
+return{v,n:v.length,tri,con,ring,a,b}}
+const T=leather(D.thumb.a,D.thumb.b,3.2),C=leather(D.chone.rim,D.chone.back,3.8);
+// palm, centred on the notch
+const mid=D.palm.seam.reduce((s,p)=>[s[0]+p[0]/D.palm.seam.length,s[1]+p[1]/D.palm.seam.length],[0,0]),sh=p=>[p[0]-mid[0],p[1]-mid[1]],palm=D.palm.outline.map(sh),seam=D.palm.seam.map(sh);
+// ---- sewing ----
+function sew(){
+const X=new Float64Array(T.n*3),Y=new Float64Array(C.n*3),pT=new Uint8Array(T.n),pC=new Uint8Array(C.n),G=new Map(),H=new Map();
+// seam 1: the Thumb's edge on the palm's, corner to corner
+const sc=cum(seam),Ls=sc[sc.length-1];T.a.forEach((i,k)=>{const q=at(seam,sc,Ls*k/(T.a.length-1));G.set(i,[q[0],q[1],0]);pT[i]=1});
+// the open side, where the Chone body joins: an arc round the back, as long as that side really is
+const f=seam[0],w=seam[seam.length-1],half=hyp(f[0]-w[0],f[1]-w[1])/2,arc=b=>{const o=[];for(let i=0;i<=60;i++){const t=Math.PI*i/60,s=(1-Math.cos(t))/2;o.push([f[0]+(w[0]-f[0])*s,f[1]+(w[1]-f[1])*s,-b*Math.sin(t)])}return o},size3=p=>{let s=0;for(let i=1;i<p.length;i++)s+=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1],p[i][2]-p[i-1][2]);return s};
+let lo=0,hi=120;for(let i=0;i<30;i++){const m=(lo+hi)/2;size3(arc(m))<D.chone.lenBack*.998?lo=m:hi=m}
+const back=arc(lo),bc=[0];for(let i=1;i<back.length;i++)bc.push(bc[i-1]+hyp(back[i][0]-back[i-1][0],back[i][1]-back[i-1][1],back[i][2]-back[i-1][2]));
+C.b.forEach((i,k)=>{H.set(i,at(back,bc,bc[60]*k/(C.b.length-1)));pC[i]=1});// rim ends at the finger corner, so this side starts there
+// seam 2: each point of the Chone thumb's rim sits between two points of the Thumb's edge
+const LB=D.thumb.lenB,LC=D.chone.len,g=D.gather,tie=C.a.map((i,k)=>{const u=LC*k/(C.a.length-1),t=(u<g?u:g+(u-g)*(LB-g)/(LC-g))/LB*(T.b.length-1),j=Math.min(T.b.length-2,Math.floor(t));return[i,T.b[j],T.b[j+1],t-j]});
+// start flat: Thumb good side up, Chone thumb under it good side down (so mirrored)
+const fit=(pairs)=>{let N=pairs.length,mx=0,my=0,gx=0,gy=0,co=0,si=0;for(const[p,q]of pairs){mx+=p[0]/N;my+=p[1]/N;gx+=q[0]/N;gy+=q[1]/N}for(const[p,q]of pairs){const x=p[0]-mx,y=p[1]-my,u=q[0]-gx,v=q[1]-gy;co+=x*u+y*v;si+=x*v-y*u}const l=hyp(co,si);co/=l;si/=l;return p=>[gx+co*(p[0]-mx)-si*(p[1]-my),gy+si*(p[0]-mx)+co*(p[1]-my)]};
+const fT=fit(T.a.map(i=>[T.v[i],G.get(i)]));T.v.forEach((p,i)=>{const q=fT(p);X[i*3]=q[0];X[i*3+1]=q[1];X[i*3+2]=i<T.ring?1:4});
+const fC=fit(tie.map(([i,a,b,t])=>[[-C.v[i][0],C.v[i][1]],[0,1].map(z=>X[a*3+z]*(1-t)+X[b*3+z]*t)]));C.v.forEach((p,i)=>{const q=fC([-p[0],p[1]]);Y[i*3]=q[0];Y[i*3+1]=q[1];Y[i*3+2]=i<C.ring?-1:-4});
+const X0=X.slice(),Y0=Y.slice();
+const relax=(Z,M,pin,it,only)=>{const n=M.con.length;for(let z=0;z<n;z++){const[i,j,r,w]=M.con[it&1?n-1-z:z],p=pin[i],q=pin[j];if(p&&q||only&&w<.2)continue;const I=i*3,J=j*3,dx=Z[J]-Z[I],dy=Z[J+1]-Z[I+1],dz=Z[J+2]-Z[I+2],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6;if(only&&l<=r)continue;
+const k=(l-r)/l*(only?.5:w<.2?(l>r?.05:.2):l>r?.5:.25)*(p||q?2:1);
+if(!p){Z[I]+=dx*k;Z[I+1]+=dy*k;Z[I+2]+=dz*k}if(!q){Z[J]-=dx*k;Z[J+1]-=dy*k;Z[J+2]-=dz*k}}};
+// which way each point faces, good side out
+const facing=(Z,M,sg)=>{const N=new Float64Array(M.n*3);for(let t=0;t<M.tri.length;t+=3){const a=M.tri[t]*3,b=M.tri[t+1]*3,e=M.tri[t+2]*3,ux=Z[b]-Z[a],uy=Z[b+1]-Z[a+1],uz=Z[b+2]-Z[a+2],vx=Z[e]-Z[a],vy=Z[e+1]-Z[a+1],vz=Z[e+2]-Z[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;for(const k of[a,b,e]){N[k]+=nx*sg;N[k+1]+=ny*sg;N[k+2]+=nz*sg}}for(let i=0;i<M.n*3;i+=3){const l=hyp(N[i],N[i+1],N[i+2])||1;N[i]/=l;N[i+1]/=l;N[i+2]/=l}return N};
+const upT=facing(X,T,1),upC=facing(Y,C,1);let a=0,b=0;for(let i=2;i<T.n*3;i+=3)a+=upT[i];for(let i=2;i<C.n*3;i+=3)b+=upC[i];const gT=a>0?1:-1,gC=b>0?-1:1;
+const ease=(Z,Z0,goal,e)=>{goal.forEach((q,i)=>{for(let z=0;z<3;z++)Z[i*3+z]=Z0[i*3+z]+(q[z]-Z0[i*3+z])*e})};
+// the palm is in the way: the Thumb stays above it, the Chone thumb below
+const bx=Math.min(...palm.map(p=>p[0])),by=Math.min(...palm.map(p=>p[1])),W=90,HH=160,mask=new Uint8Array(W*HH);for(let y=0;y<HH;y++)for(let x=0;x<W;x++)mask[y*W+x]=inside([bx+x*2+1,by+y*2+1],palm)?1:0;
+const over=(x,y)=>{const i=Math.floor((x-bx)/2),j=Math.floor((y-by)/2);return i>=0&&j>=0&&i<W&&j<HH&&mask[j*W+i]};
+// The palm is solid. The Thumb stays above it. Beside the fingers the Chone thumb goes round the palm's edge,
+// never through it.
+const fy=f[1],edgeAt=new Float64Array(HH).fill(1e9);for(let y=0;y<HH;y++)for(let x=0;x<W;x++)if(mask[y*W+x]){edgeAt[y]=bx+x*2;break}
+const block=()=>{for(let i=0;i<T.n*3;i+=3){if(pT[i/3]||!over(X[i],X[i+1]))continue;if(X[i+2]<.6)X[i+2]=.6}
+for(let i=0;i<C.n*3;i+=3){if(i/3<C.a.length||pC[i/3]||!over(Y[i],Y[i+1]))continue;const x=Y[i],y=Y[i+1];if(y>fy+2){if(Y[i+2]<.8){const e=edgeAt[Math.floor((y-by)/2)]-1;Y[i]-=Math.min(.4,Math.max(0,x-e))}}else if(Y[i+2]>-1.8)Y[i+2]=-1.8}};
+const join=k=>{for(const[i,p,q,t]of tie){const free=!pC[i];for(let z=0;z<3;z++){const d=Y[i*3+z]-X[p*3+z]*(1-t)-X[q*3+z]*t;if(free)Y[i*3+z]-=d*k;if(!pT[p])X[p*3+z]+=d*k*(1-t)*.8;if(!pT[q])X[q*3+z]+=d*k*t*.8}}};
+const TOT=1500,MOVE=500,AIR=.08,LAST=2500,OUT=.07,DOWN=.05,UP=.02;let NT,NC;
+for(let it=0;it<TOT;it++){const t=Math.min(1,it/MOVE),e=t*t*(3-2*t);ease(X,X0,G,e);ease(Y,Y0,H,e);
+if(it%4===0){NT=facing(X,T,gT);NC=facing(Y,C,gC)}
+const air=AIR*Math.min(1,it/200);for(let i=0;i<T.n*3;i++)if(!pT[(i/3)|0])X[i]+=NT[i]*air;for(let i=0;i<C.n*3;i++)if(!pC[(i/3)|0])Y[i]+=NC[i]*air;
+// the foam holds the thumb out beside the hand and up towards the fingers, with the seam towards the back
+for(let i=0;i<T.n;i++)if(!pT[i]){X[i*3]-=OUT;X[i*3+1]+=UP;X[i*3+2]-=DOWN*(i<T.ring?1:0)}for(let i=0;i<C.n;i++)if(!pC[i]){Y[i*3]-=OUT;Y[i*3+1]+=UP;Y[i*3+2]-=DOWN}
+relax(X,T,pT,it);relax(Y,C,pC,it);join(Math.min(.5,.05+e*.45));if(it%3===0)block()}
+// last: take out any stretch that is left, with the seam held together
+for(let it=0;it<LAST;it++){relax(X,T,pT,it,1);relax(Y,C,pC,it,1);join(.5);if(it%5===0)block()}
+for(const[i,p,q,t]of tie){pC[i]=1;for(let z=0;z<3;z++)Y[i*3+z]=X[p*3+z]*(1-t)+X[q*3+z]*t}
+for(let it=0;it<300;it++)relax(Y,C,pC,it,1);
+const test=(Z,M)=>{let sum=0,n=0,big=0,o=0;for(const[i,j,r,w]of M.con)if(w>.2){const d=hyp(Z[i*3]-Z[j*3],Z[i*3+1]-Z[j*3+1],Z[i*3+2]-Z[j*3+2])-r;sum+=Math.max(0,d/r);n++;big=Math.max(big,d);if(d>.1)o++}return`stretch mean ${(sum/n*100).toFixed(2)}%, worst ${big.toFixed(2)} mm, ${o}/${n} over 0.1 mm`};
+$('view').dataset.thumb=test(X,T);$('view').dataset.chone=test(Y,C);$('view').dataset.depth=lo.toFixed(0);
+return{X,Y}}
+// ---- scene ----
+const box=$('view'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));box.append(R.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,1,4000),oc=new THREE.OrbitControls(cam,R.domElement);oc.addEventListener('change',paint);
+sc.add(new THREE.HemisphereLight(0xffffff,0x6a4a44,.62));const sun=new THREE.DirectionalLight(0xffffff,.6);sc.add(sun);
+const all=new THREE.Group();all.scale.x=-1;sc.add(all);// mirrored: right hand
+function paint(){sun.position.copy(cam.position).add(new THREE.Vector3(-160,220,40));R.render(sc,cam)}
+const {X,Y}=sew(),chone=new THREE.Group();all.add(chone);
+const shp=new THREE.ExtrudeGeometry(new THREE.Shape(palm.map(p=>new THREE.Vector2(...p))),{depth:1.2,bevelEnabled:false});shp.translate(0,0,-1.2);
+all.add(new THREE.Mesh(shp,new THREE.MeshLambertMaterial({color:0xf2e0c4,side:2})),new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(palm.map(p=>new THREE.Vector3(...p,.15))),new THREE.LineBasicMaterial({color:0x241012})));
+const skin=(Z,M,col)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(Z),3));g.setIndex(M.tri);g.computeVertexNormals();return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,side:2,roughness:.55}))};
+all.add(skin(X,T,0xd98a3d));chone.add(skin(Y,C,0x3f8a91));
+const V=(Z,i)=>new THREE.Vector3(Z[i*3],Z[i*3+1],Z[i*3+2]);
+// a dark crease along each seam, with stitches on it
+const tube=(p,r,col)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),p.length*2,r,6),new THREE.MeshBasicMaterial({color:col}));
+const seamLine=(pts,to)=>{to.add(tube(pts,.55,0x241012));const c=new THREE.CatmullRomCurve3(pts),n=Math.round(c.getLength()/4.5);for(let i=0;i<n;i++)to.add(tube([0,.25,.5].map(k=>c.getPointAt((i+k)/n)),.8,0xffffff))};
+seamLine(T.a.map(i=>V(X,i)),all);seamLine(T.b.map(i=>V(X,i)),chone);
+const gone=D.chone.len-D.thumb.lenB;
+$('sub').textContent=`Palm, Thumb and Chone thumb, sewn ${D.sew} mm from the edge with nothing stretched. ${gone.toFixed(0)} mm of the Chone thumb is gathered onto the Thumb.`;
+let look='palm';
+function view(v){look=v;const k=cam.aspect<1?1.5:cam.aspect<1.4?1.15:1,[t,o]={palm:[[38,14,10],[55,-25,300]],thumb:[[48,14,-5],[290,-15,110]],back:[[45,14,-10],[120,30,-290]],top:[[45,14,0],[110,260,150]]}[v];
+oc.target.set(...t);cam.position.set(t[0]+o[0]*k,t[1]+o[1]*k,t[2]+o[2]*k);oc.update();paint()}
+const ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;const first=!box.dataset.on;box.dataset.on=1;cam.aspect=w/h;cam.updateProjectionMatrix();R.setSize(w,h);first?view(look):paint()});ro.observe(box);
+const show=()=>{chone.visible=S.chone;window.claude?.hot?.snapshot?.(()=>({...S}));paint()};
+$('chone').addEventListener('change',e=>{S.chone=e.target.checked;show()});
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.v)));
+const begin=s=>{if(s)S.chone=s.chone!==false;$('chone').checked=S.chone;show()};
+window.claude?.hot?.ready?window.claude.hot.ready(begin):begin(window.claude?.hot?.data);
+}</script></body></html>
