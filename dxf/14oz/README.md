@@ -17,6 +17,7 @@ dxf/14oz/
   latest/         copies of the eight files above (not the items), in one folder
   cardboard_patterns/
     palm-cardboard-pattern.dxf    cardboard marking template for the Front Palm, both hands
+    thumb-cardboard-pattern.dxf   cardboard marking template for the Thumb, both hands
 ```
 
 The 16 oz glove has the same layout in [`../16oz/`](../16oz/README.md). Older and working DXFs of both are in `../archives/`.
@@ -97,14 +98,34 @@ Cardboard marking templates, cut on the Cameo 4 Plus. The leather is cut with it
 
 ### `palm-cardboard-pattern.dxf`
 
-- **Copy of:** `../archives/Laces Boxing 14OZ - palm cardboard template 108.3% - both hands, no lettering - studio top 10mm.dxf`
-- **Since:** 2026-12-19, replacing `../archives/Laces Boxing 14OZ - palm cardboard template - both hands, no lettering - 2mm x 60mm slots - studio top 10mm.dxf`.
-- **What's new:** the same card at 108.3%, turned 90° to fit the mat, so it matches the bigger leather palm. Nothing deleted.
-- **What it is:** the Front Palm's outer cut line, exactly as in `left/cutting-machine/items/palm.dxf` (7.010 × 12.085 in, top-left 10 mm in from the mat's top-left). Inside it, on layer `template-marks`: slots 2.17 mm wide along the palm's two straight lines across the top and both U-shaped rows round the lace slot, and all 30 holes (0.122").
+- **Copy of:** `../archives/Laces Boxing 14OZ - palm cardboard template 108.3% - strap, grip, straight and centre lines - both hands, no lettering - studio top 10mm.dxf`
+- **Since:** 2026-12-20, replacing `../archives/Laces Boxing 14OZ - palm cardboard template 108.3% - both hands, no lettering - studio top 10mm.dxf`.
+- **What it is:** the Front Palm's outer cut line, exactly as in `left/cutting-machine/items/palm.dxf` (7.010 × 12.085 in, top-left 10 mm in from the mat's top-left). Inside it, on layer `template-marks`: slots 2.17 mm wide along the marking lines, and the palm's holes (0.122").
+- **What's new** (fingertips up, left hand):
+  - thumb strap line: 10 mm long, 3 cm up the left edge from the top grip line;
+  - a second row for each of the two grip lines, above the top one and below the bottom one, with 5 mm of card between the rows;
+  - one straight line through the three circles on the right, from edge to edge, left out between the U's two sides;
+  - centre line: 2 cm long, through the top hole.
+- **What was edited:** the outer row of the double U is 2.6 mm further out, for 5 mm of card between the rows. The top hole and the three circles are now part of the new slots.
+- **What was deleted:** nothing else.
+- **Good to know:** only 1.3 mm of card is left between the bottom grip row and the three holes below it.
 - **One card for both hands:** use it as it is for the left palm, turned over for the right. The outline only lines up with the cut leather one way, so it has no lettering.
 - **Left out:** the inner seam line and all lettering.
-- **Image:** `../../renders/14oz-moulds-and-palm-card-108.3.png`
-- **Made by:** `../../scripts/scale_moulds_card.py card`, from the replaced card (made by `palm_template.py`).
+- **Image:** `../../renders/14oz-palm-cardboard-template-108.3-marks.png`
+- **Made by:** `../../scripts/palm_card_lines.py`, from the replaced card.
+
+### `thumb-cardboard-pattern.dxf`
+
+- **Copy of:** `../archives/Laces Boxing 14OZ - thumb cardboard template 106.3% - gather, centre and strap lines - both hands, no lettering - studio top 10mm.dxf`
+- **Since:** 2026-12-20; it replaces nothing.
+- **What it is:** the Thumb's outer cut line, exactly as in `left/cutting-machine/items/thumb.dxf` (4.029 × 6.543 in, top-left 10 mm in from the mat's top-left). Inside it, on layer `template-marks`: the Thumb's 3 holes (0.124"), and three slots, 2 × 10 mm, starting 3 mm in from the edge:
+  - gather stitch start: 8 cm along the edge from the long tip;
+  - centre of the thumb: beside the lower-left hole;
+  - thumb strap: 1 cm further along the edge from the centre line.
+- **One card for both hands:** use it as it is for the left Thumb, turned over for the right.
+- **Left out:** the inner seam line and all lettering.
+- **Image:** `../../renders/14oz-thumb-cardboard-template-106.3-marks.png`
+- **Made by:** `../../scripts/thumb_template.py ... --marks`
 
 ## `latest/`
 

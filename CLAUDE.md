@@ -20,6 +20,7 @@ dxf/
     right/                                              the same, for the right hand
     latest/                                             copies of the eight files above, all in one folder
     cardboard_patterns/palm-cardboard-pattern.dxf       cardboard marking template for the palm (both hands, flip it)
+    cardboard_patterns/thumb-cardboard-pattern.dxf      the same for the Thumb (14 oz only)
     README.md                                           what each 14 oz file is a copy of
   16oz/                                                 the same, for the 16 oz glove, but with one chone-colour mat per hand (six files)
   archives/                                             every older and working DXF of both sizes, with its own README
