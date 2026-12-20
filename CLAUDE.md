@@ -13,23 +13,25 @@ dxf/
   14oz/
     left/
       regular-printer/left-regular-printer.dxf          full pattern sheet
-      cutting-machine/left-cutting-machine-chone-colour.dxf   12"x24" mat
+      cutting-machine/left-cutting-machine-chone-body-colour.dxf             12"x24" mat
+      cutting-machine/left-cutting-machine-chone-thumb-and-cuff-colour.dxf   12"x24" mat
       cutting-machine/left-cutting-machine-palm-colour.dxf    12"x24" mat
       cutting-machine/items/<piece>.dxf                 one piece per file
     right/                                              the same, for the right hand
-    latest/                                             copies of the six files above, all in one folder
+    latest/                                             copies of the eight files above, all in one folder
     cardboard_patterns/palm-cardboard-pattern.dxf       cardboard marking template for the palm (both hands, flip it)
     README.md                                           what each 14 oz file is a copy of
-  16oz/                                                 the same, for the 16 oz glove
+  16oz/                                                 the same, for the 16 oz glove, but with one chone-colour mat per hand (six files)
   archives/                                             every older and working DXF of both sizes, with its own README
 ```
 
-- **The current files** are the ones in `dxf/<size>/left/` and `dxf/<size>/right/`, named `<hand>-<regular-printer|cutting-machine>[-<colour>].dxf`. "The latest", "the current pattern" and "the latest cutting files" mean these, for the size being talked about. If the size isn't clear, ask. **`dxf/<size>/latest/`** holds byte-for-byte copies of that size's six files (not the items).
+- **The current files** are the ones in `dxf/<size>/left/` and `dxf/<size>/right/`, named `<hand>-<regular-printer|cutting-machine>[-<colour>].dxf`. "The latest", "the current pattern" and "the latest cutting files" mean these, for the size being talked about. If the size isn't clear, ask. **`dxf/<size>/latest/`** holds byte-for-byte copies of that size's files (14 oz: eight, 16 oz: six; not the items).
 - **Regular printer** (A4 on a normal printer): the full sheet, every piece.
-- **Cutting machine** (Silhouette Cameo 4 Plus): leather pieces only, outer cut line only (no holes), 10 mm from the mat's edges and between pieces (the 14 oz Chone-colour mat: 3 mm, so it fits one mat), moved for Studio. `items/` has each piece on its own, made by `scripts/split_items.py` from that hand's two mats.
-  - 14 oz pieces: `palm`, `thumb`, `thumb-strap`, `chone-body`, `chone-thumb`, `chone-cuff`, `thumb-panel`.
+- **Cutting machine** (Silhouette Cameo 4 Plus): leather pieces only, outer cut line only (no holes), 10 mm from the mat's edges and between pieces, moved for Studio. `items/` has each piece on its own, made by `scripts/split_items.py` from that hand's mats.
+  - 14 oz has three leather colours since 2026-12-20: Chone body; Chone thumb and Cuff; palm (Front Palm, Thumb, thumb strap). No Thumb Panel: the user doesn't need it. 16 oz has two: Chone and palm.
+  - 14 oz pieces: `palm`, `thumb`, `thumb-strap`, `chone-body`, `chone-thumb`, `chone-cuff`.
   - 16 oz pieces: `chone`, `outside-thumb`, `cuff`, `thumb-panel`, `palm`, `inside-thumb`.
-- **14 oz: the cutting-machine files are bigger than the printer ones** (since 2026-12-19), as % of the printer's: Front Palm and Thumb Panel 108.3%, Chone body, Chone thumb and Chone Cuff 109.6% (108.3%, then +1.2%), Thumb 106.3%. The Thumb's seam edge (169.6 mm) is 2 mm longer than the palm's notch (167.7 mm), outer line to outer line, on purpose, as spare for errors. The palm-colour mat also has a 1 × 4 cm thumb strap (`scripts/add_strap.py`). The earlier "100% Thumb is 8 mm short" finding was wrong. The palm card is at 108.3%; matching foam moulds are in `dxf/archives/` (`foam moulds 108.3%`); the linings aren't needed. To rebuild the 14 oz cutting files from a printer sheet, use these sizes (`scale_mat.py`, `scale_thumb.py mat`, `add_strap.py`, `pack_mat.py`).
+- **14 oz: the cutting-machine files are bigger than the printer ones** (since 2026-12-19), as % of the printer's: Front Palm 108.3%, Chone body, Chone thumb and Chone Cuff 109.6% (108.3%, then +1.2%), Thumb 106.3%. The Thumb's seam edge (169.6 mm) is 2 mm longer than the palm's notch (167.7 mm), outer line to outer line, on purpose, as spare for errors. The palm-colour mat also has a 1 × 4 cm thumb strap (`scripts/add_strap.py`). The earlier "100% Thumb is 8 mm short" finding was wrong. The palm card is at 108.3%; matching foam moulds are in `dxf/archives/` (`foam moulds 108.3%`); the linings aren't needed. To rebuild the 14 oz cutting files from a printer sheet, use these sizes (`scale_mat.py`, `scale_thumb.py mat`, `add_strap.py`, `pack_mat.py`).
 - **16 oz: one Thumb size**, the pattern's own, on both machines. Its seam checked out against the palm. Don't apply the 14 oz scaling to it.
 - **16 oz leather cut** (`scripts/leather_cut_16oz.py`):
   - 5 mm strips at the Chone/Cuff and Chone/Outside Thumb joins.
@@ -52,4 +54,4 @@ dxf/
 
 ## Silhouette Studio (cutting machine)
 
-When the user says "import it on the app" or "open it in Silhouette", follow [`docs/silhouette-studio.md`](docs/silhouette-studio.md): open the right `dxf/<size>/<hand>/cutting-machine/` file (a whole mat, or one piece from `items/`) with `open -a "Silhouette Studio" <file>`, then ask for a ⌘A screenshot and check the size and position against that doc. Any new mat DXF must be moved for Studio (`layout` / `pack_mat.py` do it: the design's top-left in from the mat's top-left by the edge margin, y negative), or it opens above the mat. The current mats keep 10 mm between pieces and from the edges (14 oz Chone colour: 3 mm); each item file sits 10 mm in from the mat's top-left.
+When the user says "import it on the app" or "open it in Silhouette", follow [`docs/silhouette-studio.md`](docs/silhouette-studio.md): open the right `dxf/<size>/<hand>/cutting-machine/` file (a whole mat, or one piece from `items/`) with `open -a "Silhouette Studio" <file>`, then ask for a ⌘A screenshot and check the size and position against that doc. Any new mat DXF must be moved for Studio (`layout` / `pack_mat.py` do it: the design's top-left in from the mat's top-left by the edge margin, y negative), or it opens above the mat. The current mats keep 10 mm between pieces and from the edges; each item file sits 10 mm in from the mat's top-left.

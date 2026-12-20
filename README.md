@@ -26,9 +26,9 @@ The project has three parts:
 There are two gloves, each in its own folder: the 14 oz in [`dxf/14oz/`](dxf/14oz/) and the 16 oz in [`dxf/16oz/`](dxf/16oz/). Each has `left/` and `right/`, and each hand has two folders:
 
 - **`regular-printer/<hand>-regular-printer.dxf`**: the full pattern sheet for printing on a normal printer (A4).
-- **`cutting-machine/`**: ready-to-cut leather for the Silhouette Cameo 4 Plus: `<hand>-cutting-machine-chone-colour.dxf` and `<hand>-cutting-machine-palm-colour.dxf` (12"×24" mat, outer cut line only), and `items/` with each piece on its own.
+- **`cutting-machine/`**: ready-to-cut leather for the Silhouette Cameo 4 Plus: one 12"×24" mat per leather colour, outer cut line only (14 oz: `<hand>-cutting-machine-chone-body-colour.dxf`, `...-chone-thumb-and-cuff-colour.dxf` and `...-palm-colour.dxf`; 16 oz: `...-chone-colour.dxf` and `...-palm-colour.dxf`), and `items/` with each piece on its own.
 
-Each size's `latest/` has copies of its six files in one folder. Since 2026-12-19 the 14 oz cutting-machine files are bigger than the printer ones: the palm at 108.3%, the Chone and Cuff at 109.6%, the Thumb at 106.3%, so the thumb seam matches with 2 mm spare. Don't mix the two sets. The 16 oz uses one Thumb size for both. [`dxf/14oz/README.md`](dxf/14oz/README.md) and [`dxf/16oz/README.md`](dxf/16oz/README.md) say what each file is a copy of and what changed. Older files are in [`dxf/archives/`](dxf/archives/).
+Each size's `latest/` has copies of its printer sheets and mats in one folder. Since 2026-12-19 the 14 oz cutting-machine files are bigger than the printer ones: the palm at 108.3%, the Chone and Cuff at 109.6%, the Thumb at 106.3%, so the thumb seam matches with 2 mm spare. Don't mix the two sets. The 16 oz uses one Thumb size for both. [`dxf/14oz/README.md`](dxf/14oz/README.md) and [`dxf/16oz/README.md`](dxf/16oz/README.md) say what each file is a copy of and what changed. Older files are in [`dxf/archives/`](dxf/archives/).
 
 ## Quick start
 

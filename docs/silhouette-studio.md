@@ -10,9 +10,10 @@ The ready-to-cut files are in `dxf/14oz/left/cutting-machine/` and `dxf/14oz/rig
 
 | Leather | Mat loaded | File to open |
 | --- | --- | --- |
-| Chone colour (Chone body, Chone thumb, Chone Cuff, Thumb Panel) | 12" × 24" | `<hand>-cutting-machine-chone-colour.dxf` |
+| Chone body colour (Chone body) | 12" × 24" | `<hand>-cutting-machine-chone-body-colour.dxf` |
+| Chone thumb and cuff colour (Chone thumb, Chone Cuff) | 12" × 24" | `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` |
 | Palm colour (Front Palm, Thumb, thumb strap) | 12" × 24" | `<hand>-cutting-machine-palm-colour.dxf` |
-| One piece only | any it fits | `items/<piece>.dxf` (`palm`, `thumb`, `thumb-strap`, `chone-body`, `chone-thumb`, `chone-cuff`, `thumb-panel`) |
+| One piece only | any it fits | `items/<piece>.dxf` (`palm`, `thumb`, `thumb-strap`, `chone-body`, `chone-thumb`, `chone-cuff`) |
 
 ## Opening the app
 
@@ -25,7 +26,7 @@ The ready-to-cut files are in `dxf/14oz/left/cutting-machine/` and `dxf/14oz/rig
 From the terminal (this is what Claude runs). It starts Studio if it's closed, and opens the file in a new tab:
 
 ```sh
-open -a "Silhouette Studio" "/Users/jayrcastro/Repositories/personal-projects/boxing/dxf/14oz/right/cutting-machine/right-cutting-machine-chone-colour.dxf"
+open -a "Silhouette Studio" "/Users/jayrcastro/Repositories/personal-projects/boxing/dxf/14oz/right/cutting-machine/right-cutting-machine-chone-body-colour.dxf"
 ```
 
 By hand: **File → Open** in Studio, pick the DXF.
@@ -50,18 +51,19 @@ Press ⌘A in Studio. The toolbar shows **W**, **H**, **X** and **Y**, and the s
 
 | File | W × H | X, Y |
 | --- | --- | --- |
-| `<hand>-cutting-machine-chone-colour.dxf` | 11.553 × 23.500 in | 0.120, 0.118 |
+| `<hand>-cutting-machine-chone-body-colour.dxf` | 9.385 × 17.063 in | 0.396, 0.396 |
+| `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` | 11.068 × 10.143 in | 0.394, 0.394 |
 | `<hand>-cutting-machine-palm-colour.dxf` | 11.160 × 12.085 in | 0.394, 0.394 |
 | `items/<piece>.dxf` | that piece's size (in [`../dxf/14oz/README.md`](../dxf/14oz/README.md)) | 0.394, 0.394 |
 
-X 0.394 in is 10 mm, 0.12 in is 3 mm: the palm-colour mat and the items are 10 mm from the mat's edges, the Chone-colour mat only 3 mm (since 2026-12-19, so the bigger pieces fit one mat). Left and right hand give the same numbers.
+X 0.394 in is 10 mm: every mat and item is 10 mm from the mat's edges. Left and right hand give the same numbers.
 
 These sizes are for the current files. If the files are rebuilt, read the new sizes from the output of `scripts/leather_cut.py layout` or `studio-top`.
 
 Also check:
 
 - Every piece is there, with smooth curves and no holes (the pieces of each mat are listed in [`../dxf/14oz/README.md`](../dxf/14oz/README.md)).
-- All pieces are inside the **red line** (the cutting area). The Chone-colour mat is the fullest: about 16 mm spare at the bottom.
+- All pieces are inside the **red line** (the cutting area). The Chone body mat is the longest: 17.85" of the 24".
 - In **Page Setup**, the machine is the Cameo 4 Plus and the mat size matches the mat loaded.
 
 If the size is wrong, fix the Import setting and reopen. Don't just type the right W into the toolbar: that fixes the size but not the position.
@@ -97,7 +99,7 @@ What else the file needs (from Silhouette's DXF support notes):
 1. In the **Send** tab, choose the Cameo 4 Plus. Bluetooth works: turn it on on the Mac and press the Bluetooth button on the Cameo. USB is safer, because a dropped connection stops the cut partway.
 2. Set the material and blade for the leather. The machine takes material up to 3 mm thick.
 3. Cut the holes before the outlines (cut order), so a piece doesn't shift once it's cut free.
-4. Do a paper test first, especially for the Chone-colour mat, the fullest one.
+4. Do a paper test first, especially for the Chone body mat, the biggest piece.
 
 Silhouette lists macOS 13–15 for the Cameo 4 Plus; this Mac is on 27.2, which is newer than the list. If the machine doesn't connect, that may be why.
 
