@@ -18,6 +18,8 @@ dxf/14oz/
   cardboard_patterns/
     palm-cardboard-pattern.dxf    cardboard marking template for the Front Palm, both hands
     thumb-cardboard-pattern.dxf   cardboard marking template for the Thumb, both hands
+  foam_moulds/
+    left-foam-moulds.dxf  right-foam-moulds.dxf    Mould 1, Mould 2 and Cuff Mould, to go with the cutting-machine leather
 ```
 
 The 16 oz glove has the same layout in [`../16oz/`](../16oz/README.md). Older and working DXFs of both are in `../../archives/dxf/`.
@@ -26,7 +28,7 @@ The 16 oz glove has the same layout in [`../16oz/`](../16oz/README.md). Older an
 
 The cutting-machine pieces are bigger than the regular-printer ones. **Don't mix pieces from one with pieces from the other.** The size of every cutting-machine piece is in [`../../docs/size-chart.md`](../../docs/size-chart.md).
 
-The Thumb is made to reach both corners of the palm's thumb notch when sewn 5 mm from the edge, with no stretch in the leather: at that line the Thumb is 174.6 mm and the notch 172.6 mm.
+The Thumb is made to reach both corners of the palm's thumb notch when sewn 5 mm from the edge, with no stretch in the leather: at that line the Thumb is 163.3 mm and the notch 162.5 mm.
 
 ## Regular printer: `<hand>/regular-printer/<hand>-regular-printer.dxf`
 
@@ -42,10 +44,10 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` | Chone thumb, Chone Cuff |
 | `<hand>-cutting-machine-palm-colour.dxf` | Front Palm (upright), Thumb (beside the palm), thumb strap (above the Thumb) |
 
-- **How they join:** the outer (cut) edges of the Cuff's top and of the Chone thumb's straight side sit on the Chone body's inner line, one join strip (5.5 mm) in from the body's cut edge.
-- **Cuff:** level with the Front Palm at the bottom and on the lace side. Its top edge (172.9 mm) is about 2 mm longer than the Chone body's line it joins (170.8 mm). Line them up at the thumb side.
+- **How they join:** the outer (cut) edges of the Cuff's top and of the Chone thumb's straight side sit on the Chone body's inner line, one join strip (5.15 mm) in from the body's cut edge.
+- **Cuff:** level with the Front Palm at the bottom and on the lace side. Its top edge (162.6 mm) is about 2 mm longer than the Chone body's line it joins (160.6 mm). Line them up at the thumb side.
 - **Pictures:** [`../../images/14oz/`](../../images/14oz/)
-- **Foam moulds** to go with this leather: `../../print/14oz/mould-1.pdf`, `mould-2.pdf` and `cuff-mould.pdf`. The ones on the regular-printer sheets are too small for it.
+- **Foam moulds** to go with this leather: `foam_moulds/<hand>-foam-moulds.dxf`, printed in `../../print/14oz/mould-1.pdf`, `mould-2.pdf` and `cuff-mould.pdf`. The ones on the regular-printer sheets are too small for it.
 
 ### `items/`: one piece per file
 
@@ -53,12 +55,12 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 
 | Item | W × H (in Studio, ⌘A) |
 | --- | --- |
-| `palm.dxf` | 7.010 × 12.085 in |
-| `thumb.dxf` | 4.421 × 7.180 in |
-| `thumb-strap.dxf` | 0.394 × 1.575 in |
-| `chone-body.dxf` | 9.385 × 17.063 in |
-| `chone-thumb.dxf` | 6.237 × 6.674 in |
-| `chone-cuff.dxf` | 6.808 × 4.953 in |
+| `palm.dxf` | 6.589 × 11.360 in |
+| `thumb.dxf` | 4.155 × 6.749 in |
+| `thumb-strap.dxf` | 0.370 × 1.480 in |
+| `chone-body.dxf` | 8.822 × 16.040 in |
+| `chone-thumb.dxf` | 5.863 × 6.274 in |
+| `chone-cuff.dxf` | 6.400 × 4.656 in |
 
 ## Cardboard patterns: `cardboard_patterns/`
 
@@ -68,23 +70,23 @@ One card does both hands: use it as it is for the left, turned over for the righ
 
 ### `palm-cardboard-pattern.dxf`
 
-The Front Palm's outer cut line, the same as `items/palm.dxf`, with slots 2.17 mm wide along the marking lines and the palm's holes (0.122"):
+The Front Palm's outer cut line, the same as `items/palm.dxf`, with slots 2.04 mm wide along the marking lines and the palm's holes (0.115"):
 
-- thumb strap line: 10 mm long, 3 cm up the left edge from the top grip line;
-- two rows for each of the two grip lines, 5 mm of card between the rows;
+- thumb strap line: 9.4 mm long, 2.8 cm up the left edge from the top grip line;
+- two rows for each of the two grip lines, 4.7 mm of card between the rows;
 - one straight line through the three circles on the right, from edge to edge, left out between the U's two sides;
-- the double U around the lace slot, 5 mm of card between the rows;
-- centre line: 2 cm long, through the top hole.
+- the double U around the lace slot, 4.7 mm of card between the rows;
+- centre line: 1.9 cm long, through the top hole.
 
-Only 1.3 mm of card is left between the bottom grip row and the three holes below it. Made by `../../scripts/palm_card_lines.py`.
+Only 1.2 mm of card is left between the bottom grip row and the three holes below it. Made by `../../scripts/palm_card_lines.py`.
 
 ### `thumb-cardboard-pattern.dxf`
 
-The Thumb's outer cut line, the same as `items/thumb.dxf`, with its 3 holes (0.137") and three slots, 2 × 10 mm, starting 3 mm in from the edge:
+The Thumb's outer cut line, the same as `items/thumb.dxf`, with its 3 holes (0.129") and three slots, 1.9 × 9.4 mm, starting 2.8 mm in from the edge:
 
-- gather stitch start: 8 cm along the edge from the long tip;
+- gather stitch start: 7.5 cm along the edge from the long tip;
 - centre of the thumb: beside the lower-left hole;
-- thumb strap: 1 cm further along the edge from the centre line.
+- thumb strap: 9.4 mm further along the edge from the centre line.
 
 Made by `../../scripts/thumb_template.py ... --marks`.
 

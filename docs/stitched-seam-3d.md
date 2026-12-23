@@ -29,8 +29,8 @@ The pages load three.js 0.128.0 and delaunator 5.0.1 from a CDN, so they need in
 
 | 14 oz, left hand | Cut edge | Stitch line, 5 mm in |
 | --- | --- | --- |
-| Palm notch | 167.7 mm | 172.6 mm |
-| Thumb | 186.1 mm | 174.6 mm: reaches, 2 mm spare |
+| Palm notch | 157.6 mm | 162.5 mm |
+| Thumb | 174.9 mm | 163.3 mm: reaches, 0.8 mm spare |
 
 | 16 oz | Cut edge | Stitch line, 5 mm in |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ Test files in `archives/dxf/` need a separate "choose a DXF" button. Those hold 
 
 ### Build order
 
-1. **Two pieces, one seam.** Check: the palm and the upscaled Thumb must give 172.6 and 174.6 mm, and the old Thumb (`... - thumb seam +2mm - ...` in `archives/dxf/`) must show a 14.6 mm gap.
+1. **Two pieces, one seam.** Check: the palm and the upscaled Thumb must give 162.5 and 163.3 mm, and the old Thumb (`... - thumb seam +2mm - ...` in `archives/dxf/`) must show a 14.6 mm gap.
 2. **Gathered seams,** where one edge is much longer on purpose, so that isn't an error.
 3. **Three or more pieces, in any order.** Seams that close a loop are the hard part.
 

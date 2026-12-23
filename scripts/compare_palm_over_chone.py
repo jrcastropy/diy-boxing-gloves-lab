@@ -8,7 +8,7 @@ thumb-notch corner at 0,0, on the end of the Chone and Cuff join.
 
 - 14 oz (from the left-hand mats): the cut edges of the Cuff's top and of the Chone thumb's
   straight side sit on the Chone body's inner line, one strip in from its cut edge (5 mm
-  before the upscale, 5.5 mm now).
+  before the upscale, 5.15 mm now).
 - 16 oz (from the leather-cut file the mats were laid out from): placed as in
   overlay_palm_16oz.py --thumb --cut. Its pieces are checked against the current mats.
 - The Thumb is drawn on its own: long tip at 0,0, the other seam tip straight above.
@@ -45,7 +45,7 @@ SHEET16 = "archives/dxf/Laces Boxing 16OZ - chone and cuff widened 0.72in on the
 CUT16 = "archives/dxf/Laces Boxing 16OZ - leather cut - outer line only, 5mm join strips, cuff trimmed to palm.dxf"
 MATS16 = ["dxf/16oz/left/cutting-machine/left-cutting-machine-%s-colour.dxf" % c for c in ("chone", "palm")]
 SIZE16 = 1.010648  # brings the archived 16 oz sheet and leather cut to the current size
-STRIP_OLD, STRIP = 5, 5 * 1.083 * 1.012  # mm, the 14 oz join strip before and after the upscale
+STRIP_OLD, STRIP = 5, 5.15  # mm, the 14 oz join strip before the upscale and now
 
 
 def layers(f):

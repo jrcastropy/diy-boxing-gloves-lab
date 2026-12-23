@@ -1,8 +1,8 @@
 """Write docs/size-chart.md: the size of every current piece, measured from the DXFs.
 
 Leather pieces: dxf/<size>/left/cutting-machine/items/ (the right hand is checked to be the
-same size). Cards: dxf/<size>/cardboard_patterns/. 14 oz foam moulds: the archived
-DXF (MOULDS below), skipped with a note if archives/ isn't there. Width x height of the
+same size). Cards: dxf/<size>/cardboard_patterns/. 14 oz foam moulds:
+dxf/14oz/foam_moulds/. Width x height of the
 cut line, with the piece upright as in images/<size>/items/. Overwrites the chart.
 
 Usage, from the repo's root:
@@ -20,7 +20,7 @@ from render_pieces import poly
 from print_tiled import PIECES
 from thumb_stitched_3d import MM, mm, rot
 
-MOULDS = Path("archives/dxf/Laces Boxing 14OZ - foam moulds 108.3% - left hand.dxf")
+MOULDS = Path("dxf/14oz/foam_moulds/left-foam-moulds.dxf")
 # what the piece is, 14 oz file, 16 oz file, leather colour (14 oz; 16 oz)
 ROWS = [("Palm", "palm", "palm", "palm; palm"),
         ("Thumb, palm side", "thumb", "inside-thumb", "palm; palm"),
@@ -80,13 +80,10 @@ These are the **cutting-machine sizes**, which are also the sizes of the prints 
         for c in ("palm", "thumb"):
             out.append(f"| {oz[:2]} oz {c} | {cells(measure(f'dxf/{oz}/cardboard_patterns/{c}-cardboard-pattern.dxf', CARD_TURN[oz][c]))} |")
     out += ["\n## Foam moulds\n", "14 oz only, sized to go with the cutting-machine leather. The 16 oz pattern has none.\n"]
-    if MOULDS.exists():
-        db = ezdxf.readfile(MOULDS).entitydb
-        out += ["| Mould | mm | inches |", "| --- | --- | --- |"]
-        for n in ("Mould 1", "Mould 2", "Cuff Mould"):
-            out.append(f"| {n} | {cells(size([[(x * MM, y * MM) for x, y in poly(db[PIECES[n][0]])]]))} |")
-    else:
-        out.append("Not measured: `archives/` isn't on this computer.")
+    db = ezdxf.readfile(MOULDS).entitydb
+    out += ["| Mould | mm | inches |", "| --- | --- | --- |"]
+    for n in ("Mould 1", "Mould 2", "Cuff Mould"):
+        out.append(f"| {n} | {cells(size([[(x * MM, y * MM) for x, y in poly(db[PIECES[n][0]])]]))} |")
     out += ["\n## Remaking this chart\n", "After the current DXFs change, from the repo's root:\n", "```",
             "uv run --with ezdxf --with shapely --with matplotlib python scripts/make_size_chart.py", "```", ""]
     Path("docs/size-chart.md").write_text("\n".join(out))

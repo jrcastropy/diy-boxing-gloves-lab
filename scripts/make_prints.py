@@ -4,7 +4,7 @@ Left hand, at the cutting-machine size, so the paper matches the cut leather (fl
 for the right hand). The palm and the thumb come from the cardboard patterns: the same
 outline as the leather piece, plus the holes and marking lines. The rest come from
 dxf/<size>/left/cutting-machine/items/. The 14 oz foam moulds are not made here
-(print_free.py, from the archived foam moulds DXF).
+(print_free.py, from dxf/14oz/foam_moulds/).
 
 A piece too big for one page goes on as few as possible with butt joins (print_free.py):
 cut on the solid border, butt the edges together, tape. Every page has check rulers.

@@ -51,9 +51,9 @@ Press ⌘A in Studio. The toolbar shows **W**, **H**, **X** and **Y**, and the s
 
 | File | W × H | X, Y |
 | --- | --- | --- |
-| `<hand>-cutting-machine-chone-body-colour.dxf` | 9.385 × 17.063 in | 0.396, 0.396 |
-| `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` | 11.068 × 10.143 in | 0.394, 0.394 |
-| `<hand>-cutting-machine-palm-colour.dxf` | 11.160 × 12.085 in | 0.394, 0.394 |
+| `<hand>-cutting-machine-chone-body-colour.dxf` | 8.822 × 16.040 in | 0.394, 0.394 |
+| `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` | 10.677 × 9.794 in | 0.394, 0.394 |
+| `<hand>-cutting-machine-palm-colour.dxf` | 10.856 × 11.391 in | 0.394, 0.394 |
 | `items/<piece>.dxf` | that piece's size (in [`../dxf/14oz/README.md`](../dxf/14oz/README.md)) | 0.394, 0.394 |
 
 X 0.394 in is 10 mm: every mat and item is 10 mm from the mat's edges. Left and right hand give the same numbers.
@@ -63,7 +63,7 @@ These sizes are for the current files. If the files are rebuilt, read the new si
 Also check:
 
 - Every piece is there, with smooth curves and no holes (the pieces of each mat are listed in [`../dxf/14oz/README.md`](../dxf/14oz/README.md)).
-- All pieces are inside the **red line** (the cutting area). The Chone body mat is the longest: 17.85" of the 24".
+- All pieces are inside the **red line** (the cutting area). The Chone body mat is the longest: 16.43" of the 24".
 - In **Page Setup**, the machine is the Cameo 4 Plus and the mat size matches the mat loaded.
 
 If the size is wrong, fix the Import setting and reopen. Don't just type the right W into the toolbar: that fixes the size but not the position.

@@ -8,12 +8,12 @@ These are the **cutting-machine sizes**, which are also the sizes of the prints 
 
 | Piece | File in `items/` | Leather colour | mm | inches |
 | --- | --- | --- | --- | --- |
-| Palm | `palm.dxf` | palm | 178.0 × 307.0 | 7.01 × 12.09 |
-| Thumb, palm side | `thumb.dxf` | palm | 112.3 × 182.4 | 4.42 × 7.18 |
-| Thumb strap | `thumb-strap.dxf` | palm | 10.0 × 40.0 | 0.39 × 1.57 |
-| Chone body | `chone-body.dxf` | Chone body | 238.4 × 433.4 | 9.39 × 17.06 |
-| Chone thumb | `chone-thumb.dxf` | Chone thumb and Cuff | 158.4 × 169.5 | 6.24 × 6.67 |
-| Cuff | `chone-cuff.dxf` | Chone thumb and Cuff | 172.9 × 125.8 | 6.81 × 4.95 |
+| Palm | `palm.dxf` | palm | 167.4 × 288.6 | 6.59 × 11.36 |
+| Thumb, palm side | `thumb.dxf` | palm | 105.5 × 171.4 | 4.16 × 6.75 |
+| Thumb strap | `thumb-strap.dxf` | palm | 9.4 × 37.6 | 0.37 × 1.48 |
+| Chone body | `chone-body.dxf` | Chone body | 224.1 × 407.4 | 8.82 × 16.04 |
+| Chone thumb | `chone-thumb.dxf` | Chone thumb and Cuff | 148.9 × 159.4 | 5.86 × 6.27 |
+| Cuff | `chone-cuff.dxf` | Chone thumb and Cuff | 162.6 × 118.3 | 6.40 × 4.66 |
 
 ## 16 oz
 
@@ -32,10 +32,10 @@ How much bigger the 14 oz piece is, in mm. A minus means the 16 oz is bigger.
 
 | Piece | Width | Height |
 | --- | --- | --- |
-| Palm | +5.9 | +22.3 |
-| Chone body | −10.3 | +24.3 |
-| Cuff | −2.6 | +20.3 |
-| Thumb strap | 0 | −20.0 |
+| Palm | −4.7 | +3.9 |
+| Chone body | −24.6 | −1.7 |
+| Cuff | −12.9 | +12.8 |
+| Thumb strap | −0.6 | −22.4 |
 
 The Thumb and Chone thumb are left out: they're drawn at different angles in the two sizes, so their width and height don't compare. [`../images/14oz-vs-16oz.png`](../images/14oz-vs-16oz.png) shows them lined up.
 
@@ -43,8 +43,8 @@ The Thumb and Chone thumb are left out: they're drawn at different angles in the
 
 | Card | mm | inches |
 | --- | --- | --- |
-| 14 oz palm | 178.0 × 307.0 | 7.01 × 12.09 |
-| 14 oz thumb | 112.3 × 182.4 | 4.42 × 7.18 |
+| 14 oz palm | 167.4 × 288.6 | 6.59 × 11.36 |
+| 14 oz thumb | 105.5 × 171.4 | 4.16 × 6.75 |
 | 16 oz palm | 172.1 × 284.7 | 6.77 × 11.21 |
 | 16 oz thumb | 96.2 × 192.5 | 3.79 × 7.58 |
 
@@ -54,9 +54,9 @@ The Thumb and Chone thumb are left out: they're drawn at different angles in the
 
 | Mould | mm | inches |
 | --- | --- | --- |
-| Mould 1 | 304.6 × 335.8 | 11.99 × 13.22 |
-| Mould 2 | 256.6 × 318.6 | 10.10 × 12.54 |
-| Cuff Mould | 149.7 × 116.5 | 5.89 × 4.59 |
+| Mould 1 | 286.3 × 315.6 | 11.27 × 12.43 |
+| Mould 2 | 241.2 × 299.5 | 9.50 × 11.79 |
+| Cuff Mould | 140.7 × 109.6 | 5.54 × 4.31 |
 
 ## Remaking this chart
 

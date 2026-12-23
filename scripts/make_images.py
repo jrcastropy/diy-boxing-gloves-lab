@@ -29,13 +29,14 @@ from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
 from shapely.geometry import Polygon
 
 import render_mat
-from compare_palm_over_chone import CUR, STRIP, glove14, glove16, layers
+from compare_palm_over_chone import CUR, STRIP, glove14, layers, longest, move, thumb_alone
 from leather_cut import PIECE_COLOURS
 from thumb_stitched_3d import mm, rot
 
 # degrees each piece or card is turned from its place on the mat, so it stands upright
 TURN = {"14oz": {"palm": 180}, "16oz": {"palm": -90, "cuff": 90, "inside-thumb": 90}}
 CARD_TURN = {"14oz": {"palm": 180, "thumb": 0}, "16oz": {"palm": 0, "thumb": 90}}
+STRIP16 = 5.05  # mm, the 16 oz join strip
 COLOURS = {"14oz": ("chone-body", "chone-thumb-and-cuff", "palm"), "16oz": ("chone", "palm")}
 
 
@@ -68,13 +69,59 @@ def item(src, out, turn):
     fig.savefig(out, dpi=120, facecolor="white")
 
 
+def glove16():
+    """The current 16 oz left-hand pieces, joined, from dxf/16oz/ only. Both sides of a join have a
+    5 mm strip and the strips lie over each other, so each piece goes two strips past the other's edge.
+    0,0 is the palm's lower thumb-notch corner, on the Cuff's top left."""
+    def piece(name):
+        (e,) = ezdxf.readfile(f"dxf/16oz/left/cutting-machine/items/{name}.dxf").modelspace()
+        return rot(mm(e), math.radians(TURN["16oz"].get(name, 0)))
+    flip = lambda q: [(-x, y) for x, y in q]  # the back faces the other way from the palm
+    lap = 2 * STRIP16
+    palm = piece("palm")
+    cuff = flip(piece("cuff"))
+    cuff = move(cuff, -min(x for x, _ in cuff), -max(y for _, y in cuff))
+    # the palm's bottom is level with the Cuff's; its lower notch corner is the leftmost point below the notch
+    foot = min(y for _, y in palm)
+    palm = move(palm, -min(x for x, y in palm if y < foot + 130), min(y for _, y in cuff) - foot)
+    corner = min((v for v in palm if v[1] < min(y for _, y in palm) + 130), key=lambda v: v[0])
+    assert abs(corner[1]) < 2, f"the 16 oz palm's notch corner is {corner[1]:.1f} mm off the join"
+    body = flip(piece("chone"))
+    low = min(y for _, y in body)
+    right = max(x for x, y in body if y < low + 0.1)
+    body = move(body, max(x for x, _ in cuff) - right, -lap - low)
+    # the Chone's straight thumb-side edge, lower end first
+    s = list(Polygon(body).simplify(0.15).exterior.coords)
+    mid = sum(x for x, _ in body) / len(body)
+    (x0, y0), (x1, y1) = max((sorted(q, key=lambda v: v[1]) for q in zip(s, s[1:])
+                              if max(q[0][0], q[1][0]) < mid and max(q[0][1], q[1][1]) < 150), key=lambda q: math.dist(*q))
+    d = math.dist((x0, y0), (x1, y1))
+    ux, uy = (x1 - x0) / d, (y1 - y0) / d
+    th = flip(piece("outside-thumb"))
+    a, b = longest(th)
+    for s0, s1 in ((a, b), (b, a)):
+        q = rot(move(th, -s0[0], -s0[1]), math.atan2(uy, ux) - math.atan2(s1[1] - s0[1], s1[0] - s0[0]))
+        c = Polygon(q).centroid
+        if ux * c.y - uy * c.x > 0:  # the piece is on the left of the edge
+            thumb = move(q, x0 + uy * lap, y0 - ux * lap)
+            k = (-STRIP16 - min(y for _, y in thumb)) / uy  # along the edge, its foot one strip below the join
+            thumb = move(thumb, ux * k, uy * k)
+    return {"palm": palm, "cuff": cuff, "chone": body, "chone thumb": thumb,
+            "thumb": thumb_alone(piece("inside-thumb"))}
+
+
 def glove(size):
     return glove14({k: v for f in CUR for k, v in layers(f).items()}, STRIP) if size == "14oz" else glove16()
 
 
 def compare(out):
     """Both sizes over each other, same scale: the joined glove, the palm and the Thumb."""
-    a, b = glove("14oz"), glove("16oz")
+    def from_corner(g):
+        """The joined glove with the palm's bottom right corner at 0,0; the Thumb keeps its long tip there."""
+        low = min(y for _, y in g["palm"])
+        x, y = max(v for v in g["palm"] if v[1] < low + 0.5)
+        return {n: q if n == "thumb" else move(q, -x, -y) for n, q in g.items()}
+    a, b = from_corner(glove("14oz")), from_corner(glove("16oz"))
     back = ("chone", "chone thumb", "cuff")
     fig, axs = plt.subplots(1, 3, figsize=(24, 15), gridspec_kw={"width_ratios": [38, 21, 14]}, layout="constrained")
     for ax, names, title in zip(axs, (back + ("palm",), ("palm",), ("thumb",)),
@@ -93,11 +140,11 @@ def compare(out):
         ax.set_xlabel("cm")
         ax.set_aspect("equal")
         ax.grid(alpha=0.25)
-    for label, x, y in (("Chone", 7, 30), ("Chone thumb", -10, 9.7), ("Palm", 9, 14), ("Cuff", 5, -7)):
+    for label, x, y in (("Chone", -9, 42), ("Chone thumb", -26, 21), ("Palm", -7, 25.5), ("Cuff", -11, 5)):
         axs[0].text(x, y, label, ha="center", va="center", fontsize=16, color="#333", weight="bold")
     key = [plt.Line2D([], [], color=c, lw=3, label=n) for c, n in (("#1f5fd0", "14 oz"), ("#d9480f", "16 oz"))]
     fig.legend(handles=key, loc="outside lower center", ncols=2, fontsize=20, frameon=False)
-    fig.suptitle("Current cut lines of both sizes, lined up at the dot. Each panel has its own scale, in cm", fontsize=19)
+    fig.suptitle("Current cut lines of both sizes, lined up at the dot (the palm's bottom right corner; the Thumb's long tip). Each panel has its own scale, in cm", fontsize=19)
     fig.savefig(out, dpi=100, facecolor="white")
 
 

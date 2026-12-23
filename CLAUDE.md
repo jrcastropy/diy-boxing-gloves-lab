@@ -21,6 +21,7 @@ dxf/
     latest/                                             copies of the eight files above, all in one folder
     cardboard_patterns/palm-cardboard-pattern.dxf       cardboard marking template for the palm (both hands, flip it)
     cardboard_patterns/thumb-cardboard-pattern.dxf      the same for the Thumb
+    foam_moulds/<hand>-foam-moulds.dxf                  foam moulds for the cutting-machine leather (14 oz only)
     README.md                                           the current 14 oz files and their sizes
   16oz/                                                 the same, for the 16 oz glove, but with one chone-colour mat per hand (six files)
 ```
@@ -38,9 +39,9 @@ The size of every current piece is in `docs/size-chart.md`, remade by `scripts/m
 - **Cutting machine** (Silhouette Cameo 4 Plus): leather pieces only, outer cut line only (no holes), 10 mm from the mat's edges and between pieces, moved for Studio. `items/` has each piece on its own, made by `scripts/split_items.py` from that hand's mats.
   - 14 oz has three leather colours since 2026-12-20: Chone body; Chone thumb and Cuff; palm (Front Palm, Thumb, thumb strap). No Thumb Panel: the user doesn't need it. 16 oz has two: Chone and palm.
   - 14 oz pieces: `palm`, `thumb`, `thumb-strap`, `chone-body`, `chone-thumb`, `chone-cuff`.
-  - 16 oz pieces: `chone`, `outside-thumb`, `cuff`, `palm`, `inside-thumb`, `thumb-strap` (1 × 6 cm; the 14 oz one is 1 × 4 cm).
+  - 16 oz pieces: `chone`, `outside-thumb`, `cuff`, `palm`, `inside-thumb`, `thumb-strap` (1 × 6 cm; the 14 oz one is 9.4 × 37.6 mm).
 - **The current pieces are the baseline (100%).** Their sizes, in mm, are in `docs/size-chart.md`. When the user gives a percentage, apply it evenly to every piece they mean, from the current size, and answer in mm. Don't bring up earlier scaling steps or older percentages, and don't write them in the docs.
-- **14 oz:** the cutting-machine pieces are bigger than the regular-printer ones; don't mix the two. The Thumb is sized so both its tips reach the palm's corners sewn 5 mm from the edge, with no stretch in the leather: 5 mm inside the cut line it is 174.6 mm against the notch's 172.6 mm. At the cut line its seam edge is longer than the notch, on purpose. Never count on leather stretching. The Cuff is cut level with the palm at the bottom and on the lace side (`trim_cuff_to_palm.py`, `cuff_side_to_palm.py`); redo that if only the palm, Chone or Cuff changes size. Join: the Cuff's and the Chone thumb's outer (cut) edges go on the Chone body's inner line, one 5.5 mm strip in. The palm-colour mat also has a 1 × 4 cm thumb strap (`scripts/add_strap.py`). The linings aren't needed.
+- **14 oz:** the cutting-machine pieces are bigger than the regular-printer ones; don't mix the two. The Thumb is sized so both its tips reach the palm's corners sewn 5 mm from the edge, with no stretch in the leather: 5 mm inside the cut line it is 163.3 mm against the notch's 162.5 mm. At the cut line its seam edge is longer than the notch, on purpose. Never count on leather stretching. The Cuff is cut level with the palm at the bottom and on the lace side (`trim_cuff_to_palm.py`, `cuff_side_to_palm.py`); redo that if only the palm, Chone or Cuff changes size. Join: the Cuff's and the Chone thumb's outer (cut) edges go on the Chone body's inner line, one 5.15 mm strip in. The palm-colour mat also has a 9.4 × 37.6 mm thumb strap (`scripts/add_strap.py`). The linings aren't needed.
 - **16 oz:** the same sizes on both machines. The Palm is 284.7 mm long. No Thumb Panel on the cutting machine: the user doesn't need it.
 - **16 oz Thumb:** sewn 5 mm from the edge it is 167.9 mm against the notch's 165.6 mm. Both 16 oz cards come from `scripts/cards_16oz.py`.
 - **16 oz leather cut** (`scripts/leather_cut_16oz.py`):

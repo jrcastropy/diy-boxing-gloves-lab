@@ -24,7 +24,7 @@ To redraw them after the current DXFs change (all but the moulds), from the repo
 uv run --with ezdxf --with shapely --with matplotlib python scripts/make_prints.py
 ```
 
-The moulds come from `scripts/print_free.py` and the 14 oz foam moulds DXF in `archives/dxf/`.
+The moulds come from `scripts/print_free.py` and `dxf/14oz/foam_moulds/left-foam-moulds.dxf`.
 
 | Source file | What it is |
 | --- | --- |
