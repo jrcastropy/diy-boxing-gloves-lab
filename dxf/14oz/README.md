@@ -32,7 +32,7 @@ The Thumb is made to reach both corners of the palm's thumb notch when sewn 5 mm
 
 ## Regular printer: `<hand>/regular-printer/<hand>-regular-printer.dxf`
 
-The full pattern sheet for one hand: every piece (Front Palm, linings, Chone, Chone Cuff, Thumb, Thumb Panel, the foam Moulds, the Cuff Mould) with inner lines, holes, dash marks, lettering and the scale bar. The left hand is the mirror of the right.
+The full pattern sheet for one hand: every piece (Front Palm, linings, Chone, Chone Cuff, Thumb, Thumb Panel, the foam Moulds, the Cuff Mould) with inner lines, holes, dash marks, lettering and the scale bar. The left hand is the mirror of the right. The Chone's lace side runs into the Cuff's in one smooth line, as on the cutting-machine pieces.
 
 ## Cutting machine: `<hand>/cutting-machine/`
 
