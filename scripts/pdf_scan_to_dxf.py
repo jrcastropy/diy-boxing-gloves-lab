@@ -1,6 +1,6 @@
 """Trace a scanned, tiled pattern PDF (one image per page) into a DXF at the PDF's printed size.
 
-Made for print/695215123-boxing-glove-patterns.pdf (16 oz lace-up glove, 8 A4 pages, 2 x 4 tiles).
+Made for print/source/16oz-boxing-glove-patterns.pdf (16 oz lace-up glove, 8 A4 pages, 2 x 4 tiles).
 The tiles are butted at their corner marks, then:
   - solid lines (cut lines, lace slot, notches) -> SPLINE on "Layer 1" (centre of the drawn line)
   - dotted lines (stitch lines)                  -> SPLINE on "Layer 1"
@@ -15,7 +15,7 @@ image is 1260 px across 595 pt, so 152.47 px = 1 inch.
 
 Usage (from the repo root):
   uv run --with pymupdf --with pillow --with numpy --with scipy --with scikit-image --with shapely --with ezdxf \
-    python scripts/pdf_scan_to_dxf.py print/695215123-boxing-glove-patterns.pdf "dxf/archives/<name>.dxf" [overlay.png]
+    python scripts/pdf_scan_to_dxf.py print/source/16oz-boxing-glove-patterns.pdf "archives/dxf/<name>.dxf" [overlay.png]
 The optional overlay draws the traced lines over the stitched scan. Refuses to overwrite.
 """
 import io

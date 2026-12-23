@@ -4,7 +4,7 @@ The thumb tip is where the thumb's centre line (from the first DXF) meets the ou
 thumb-side end of the straight bottom (wrist) edge. Drawn flipped (thumb on the left, like the Chone), all in the
 first DXF's frame, the same way as compare_mould1_outlines.py.
 
-  uv run --with ezdxf --with shapely --with matplotlib python scripts/measure_thumb_reach.py renders/out.png \
+  uv run --with ezdxf --with shapely --with matplotlib python scripts/measure_thumb_reach.py archives/renders/out.png \
     "dxf/A.dxf" "Label A" "dxf/B.dxf" "Label B" ...
 Refuses to overwrite an existing file.
 """

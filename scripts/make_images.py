@@ -1,0 +1,164 @@
+"""Draw every picture in images/ from the current pattern files in dxf/14oz/ and dxf/16oz/.
+
+For each size, in images/<size>/:
+- items/<piece>.png             each leather piece on its own, left hand, as cut (cutting machine)
+- palm-over-chone-with-cuff.png the palm over the joined Chone, Chone thumb and Cuff, left hand
+- full-layout.png               the whole left-hand regular-printer sheet
+- colours/<hand>-<colour>.png   each cutting-machine mat, both hands
+- cardboard/<palm|thumb>.png    the cardboard patterns
+and images/14oz-vs-16oz.png, both sizes over each other.
+
+Redraws (overwrites) the images. Run it again after the current DXFs change.
+
+Usage, from the repo's root:
+  uv run --with ezdxf --with shapely --with matplotlib python scripts/make_images.py [14oz|16oz]
+"""
+import math
+import sys
+from pathlib import Path
+
+import ezdxf
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from ezdxf import bbox
+from ezdxf.addons.drawing import Frontend, RenderContext
+from ezdxf.addons.drawing.config import BackgroundPolicy, ColorPolicy, Configuration
+from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
+from shapely.geometry import Polygon
+
+import render_mat
+from compare_palm_over_chone import CUR, STRIP, glove14, glove16, layers
+from leather_cut import PIECE_COLOURS
+from thumb_stitched_3d import mm, rot
+
+# degrees each piece or card is turned from its place on the mat, so it stands upright
+TURN = {"14oz": {"palm": 180}, "16oz": {"palm": -90, "cuff": 90, "inside-thumb": 90}}
+CARD_TURN = {"14oz": {"palm": 180, "thumb": 0}, "16oz": {"palm": 0, "thumb": 90}}
+COLOURS = {"14oz": ("chone-body", "chone-thumb-and-cuff", "palm"), "16oz": ("chone", "palm")}
+
+
+def canvas(rings, pad):
+    """A figure at 0.05 in per mm (long side at most 14 in) around the rings."""
+    xs, ys = [x for r in rings for x, _ in r], [y for r in rings for _, y in r]
+    w, h = max(xs) - min(xs) + 2 * pad, max(ys) - min(ys) + 2 * pad
+    k = min(0.05, 14 / max(w, h))
+    fig = plt.figure(figsize=(w * k, h * k))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set(xlim=(min(xs) - pad, max(xs) + pad), ylim=(min(ys) - pad, max(ys) + pad))
+    ax.set_aspect("equal")
+    ax.axis("off")
+    return fig, ax
+
+
+def closed(p):
+    return zip(*(p + p[:1]))
+
+
+def item(src, out, turn):
+    (e,) = ezdxf.readfile(src).modelspace()
+    p = rot(mm(e), math.radians(turn))
+    colour = PIECE_COLOURS[e.dxf.layer]
+    fig, ax = canvas([p], 14)
+    ax.fill(*closed(p), color=colour, alpha=0.15, lw=0)
+    ax.plot(*closed(p), color=colour, lw=2)
+    x0, y0, x1, y1 = Polygon(p).bounds
+    ax.text((x0 + x1) / 2, y0 - 7, f"{x1 - x0:.1f} × {y1 - y0:.1f} mm", ha="center", va="center", fontsize=11, color="#333")
+    fig.savefig(out, dpi=120, facecolor="white")
+
+
+def glove(size):
+    return glove14({k: v for f in CUR for k, v in layers(f).items()}, STRIP) if size == "14oz" else glove16()
+
+
+def compare(out):
+    """Both sizes over each other, same scale: the joined glove, the palm and the Thumb."""
+    a, b = glove("14oz"), glove("16oz")
+    back = ("chone", "chone thumb", "cuff")
+    fig, axs = plt.subplots(1, 3, figsize=(24, 15), gridspec_kw={"width_ratios": [38, 21, 14]}, layout="constrained")
+    for ax, names, title in zip(axs, (back + ("palm",), ("palm",), ("thumb",)),
+                                ("Palm over Chone with Cuff", "Palm", "Thumb (palm side)")):
+        for g, colour in ((a, "#1f5fd0"), (b, "#d9480f")):
+            for n in names:
+                xs, ys = ([v / 10 for v in q] for q in closed(g[n]))
+                ax.fill(xs, ys, color=colour, alpha=0.07, lw=0)
+                ax.plot(xs, ys, color=colour, lw=2.2)
+        ax.plot(0, 0, "ko", ms=8, zorder=9)
+        if len(names) == 1:
+            for size, g in (("14 oz", a), ("16 oz", b)):
+                x0, y0, x1, y1 = Polygon(g[names[0]]).bounds
+                title += f"\n{size}: {x1 - x0:.1f} × {y1 - y0:.1f} mm"
+        ax.set_title(title, fontsize=18)
+        ax.set_xlabel("cm")
+        ax.set_aspect("equal")
+        ax.grid(alpha=0.25)
+    for label, x, y in (("Chone", 7, 30), ("Chone thumb", -10, 9.7), ("Palm", 9, 14), ("Cuff", 5, -7)):
+        axs[0].text(x, y, label, ha="center", va="center", fontsize=16, color="#333", weight="bold")
+    key = [plt.Line2D([], [], color=c, lw=3, label=n) for c, n in (("#1f5fd0", "14 oz"), ("#d9480f", "16 oz"))]
+    fig.legend(handles=key, loc="outside lower center", ncols=2, fontsize=20, frameon=False)
+    fig.suptitle("Current cut lines of both sizes, lined up at the dot. Each panel has its own scale, in cm", fontsize=19)
+    fig.savefig(out, dpi=100, facecolor="white")
+
+
+def overlay(size, out):
+    g = glove(size)
+    style = {"chone": ("#333333", "Chone"), "chone thumb": ("#1f7a80", "Chone thumb"),
+             "cuff": ("#2255cc", "Cuff"), "palm": ("#cc3333", "Palm")}
+    fig, ax = canvas([g[n] for n in style], 12)
+    for z, (n, (colour, _)) in enumerate(style.items()):
+        ax.fill(*closed(g[n]), color=colour, alpha=0.15, lw=0, zorder=z)
+        ax.plot(*closed(g[n]), color=colour, lw=2, zorder=z + 5)
+    c = Polygon(g["chone thumb"]).centroid
+    for n, (x, y) in {"chone": (80, 300), "chone thumb": (c.x, c.y), "cuff": (130, -60), "palm": (90, 140)}.items():
+        ax.text(x, y, style[n][1], ha="center", va="center", fontsize=16, weight="bold", color=style[n][0], zorder=20)
+    fig.savefig(out, dpi=120, facecolor="white")
+
+
+def sheet(src, out):
+    doc = ezdxf.readfile(src)
+    b = bbox.extents(doc.modelspace())
+    k = 24 / max(b.size.x, b.size.y)
+    fig = plt.figure(figsize=(b.size.x * k, b.size.y * k))
+    ax = fig.add_axes([0.01, 0.01, 0.98, 0.98])
+    cfg = Configuration(background_policy=BackgroundPolicy.WHITE, color_policy=ColorPolicy.BLACK)
+    Frontend(RenderContext(doc), MatplotlibBackend(ax), config=cfg).draw_layout(doc.modelspace())
+    fig.set_size_inches(b.size.x * k, b.size.y * k)  # the backend resets it
+    ax.set_aspect("equal")
+    ax.axis("off")
+    fig.savefig(out, dpi=120, facecolor="white")
+
+
+def card(src, out, turn):
+    rings = [rot(mm(e), math.radians(turn)) for e in ezdxf.readfile(src).modelspace()]
+    rings.sort(key=lambda r: -Polygon(r).buffer(0).area)
+    fig, ax = canvas(rings[:1], 8)
+    for k, r in enumerate(rings):  # the card first, then its slots and holes
+        ax.fill(*closed(r), color="white" if k else "#f4ead8", lw=0, zorder=k)
+        ax.plot(*closed(r), color="k", lw=1 if k else 2, zorder=k)
+    fig.savefig(out, dpi=120, facecolor="white")
+
+
+def main(*sizes):
+    for size in sizes or ("14oz", "16oz"):
+        src, out = Path("dxf") / size, Path("images") / size
+        for d in ("items", "colours", "cardboard"):
+            (out / d).mkdir(parents=True, exist_ok=True)
+        for f in sorted((src / "left/cutting-machine/items").glob("*.dxf")):
+            item(f, out / "items" / f"{f.stem}.png", TURN[size].get(f.stem, 0))
+        overlay(size, out / "palm-over-chone-with-cuff.png")
+        sheet(src / "left/regular-printer/left-regular-printer.dxf", out / "full-layout.png")
+        for hand in ("left", "right"):
+            for c in COLOURS[size]:
+                png = out / "colours" / f"{hand}-{c}.png"
+                png.unlink(missing_ok=True)  # render_mat doesn't overwrite
+                render_mat.main(src / hand / "cutting-machine" / f"{hand}-cutting-machine-{c}-colour.dxf", png,
+                                f"{size[:2]} oz {hand} hand, {c.replace('-', ' ')} colour")
+        for c in ("palm", "thumb"):
+            card(src / "cardboard_patterns" / f"{c}-cardboard-pattern.dxf", out / "cardboard" / f"{c}.png", CARD_TURN[size][c])
+        plt.close("all")
+    compare(Path("images") / "14oz-vs-16oz.png")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

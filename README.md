@@ -12,11 +12,12 @@ The project has three parts:
 
 | Folder | What's in it |
 | --- | --- |
-| [`dxf/`](dxf/) | Pattern files (DXF, in inches): the current files per glove size and hand (`14oz/` and `16oz/`, each with `left/`, `right/` and copies in `latest/`) and every older version in `archives/` |
+| [`dxf/`](dxf/) | Pattern files (DXF, in inches): the current files per glove size and hand (`14oz/` and `16oz/`, each with `left/`, `right/` and copies in `latest/`) |
 | [`scripts/`](scripts/) | Python scripts that read the DXFs and make renders, prints, scaled DXFs and the 3D data |
 | [`viewer/`](viewer/) | The Chone Fit Lab: one HTML page and its mesh data |
-| [`renders/`](renders/) | PNG images made by the scripts |
-| [`print/`](print/) | True-size A4 PDFs for printing pattern pieces |
+| [`images/`](images/) | Pictures of the current pattern, per glove size: each piece, palm over Chone, full layout, colours and cardboard patterns |
+| `archives/` | Gitignored, so not on GitHub: every older DXF (`archives/dxf/`) and older pictures (`archives/renders/`) and prints (`archives/print/`) |
+| [`print/`](print/) | True-size A4 PDFs of every current piece, per glove size |
 | [`docs/`](docs/) | Longer write-ups |
 
 [`PATTERN-NOTES.md`](PATTERN-NOTES.md) explains what's wrong with the original pattern, and what has been changed and why.
@@ -28,7 +29,7 @@ There are two gloves, each in its own folder: the 14 oz in [`dxf/14oz/`](dxf/14o
 - **`regular-printer/<hand>-regular-printer.dxf`**: the full pattern sheet for printing on a normal printer (A4).
 - **`cutting-machine/`**: ready-to-cut leather for the Silhouette Cameo 4 Plus: one 12"×24" mat per leather colour, outer cut line only (14 oz: `<hand>-cutting-machine-chone-body-colour.dxf`, `...-chone-thumb-and-cuff-colour.dxf` and `...-palm-colour.dxf`; 16 oz: `...-chone-colour.dxf` and `...-palm-colour.dxf`), and `items/` with each piece on its own.
 
-Each size's `latest/` has copies of its printer sheets and mats in one folder. Since 2026-12-19 the 14 oz cutting-machine files are bigger than the printer ones: the palm at 108.3%, the Chone and Cuff at 109.6%, the Thumb at 106.3%, so the thumb seam matches with 2 mm spare. Don't mix the two sets. The 16 oz uses the same sizes for both; since 2026-12-21 everything is at 101.06%, the Thumb a further 106.5%. [`dxf/14oz/README.md`](dxf/14oz/README.md) and [`dxf/16oz/README.md`](dxf/16oz/README.md) say what each file is a copy of and what changed. Older files are in [`dxf/archives/`](dxf/archives/).
+Each size's `latest/` has copies of its printer sheets and mats in one folder. Since 2026-12-19 the 14 oz cutting-machine files are bigger than the printer ones: the palm at 108.3%, the Chone and Cuff at 109.6%, the Thumb at 106.3%, so the thumb seam matches with 2 mm spare. Don't mix the two sets. The 16 oz uses the same sizes for both; since 2026-12-21 everything is at 101.06%, the Thumb a further 106.5%. [`dxf/14oz/README.md`](dxf/14oz/README.md) and [`dxf/16oz/README.md`](dxf/16oz/README.md) say what each file is a copy of and what changed. Older files are in [`archives/dxf/`](archives/dxf/).
 
 ## Quick start
 
@@ -37,14 +38,14 @@ The scripts need Python 3.10+ and [uv](https://docs.astral.sh/uv/). Run them fro
 Render each pattern piece on its own (swap in `dxf/14oz/right/regular-printer/right-regular-printer.dxf` for the current pattern):
 
 ```sh
-uv run --with ezdxf --with matplotlib python scripts/render_pieces.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/
+uv run --with ezdxf --with matplotlib python scripts/render_pieces.py "archives/dxf/Laces Boxing 14OZ (1).dxf" archives/renders/
 ```
 
 Rebuild the 3D viewer's data from the pattern:
 
 ```sh
 uv run --with ezdxf --with shapely --with matplotlib --with scipy \
-  python scripts/export_3d.py "dxf/archives/Laces Boxing 14OZ (1).dxf" viewer/glove-data.js
+  python scripts/export_3d.py "archives/dxf/Laces Boxing 14OZ (1).dxf" viewer/glove-data.js
 ```
 
 Open the 3D viewer. Serve the folder instead of opening the file directly, because the page loads `glove-data.js` and three.js modules:
@@ -61,7 +62,7 @@ cd viewer && python3 -m http.server 8000
 - [`docs/chone-fit-lab.md`](docs/chone-fit-lab.md): how the Chone Fit Lab works
 - [`viewer/TODO.md`](viewer/TODO.md): planned and in-progress viewer features
 - [`PATTERN-NOTES.md`](PATTERN-NOTES.md): pattern analysis, the palm rescale and the Chone tests
-- [`dxf/14oz/README.md`](dxf/14oz/README.md) and [`dxf/16oz/README.md`](dxf/16oz/README.md): the current files; [`dxf/archives/README.md`](dxf/archives/README.md): every older DXF
+- [`dxf/14oz/README.md`](dxf/14oz/README.md) and [`dxf/16oz/README.md`](dxf/16oz/README.md): the current files; `archives/dxf/README.md` (not on GitHub): every older DXF
 
 ## Contributing
 

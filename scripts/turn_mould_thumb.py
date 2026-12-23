@@ -12,8 +12,8 @@ Writes a copy of the DXF (Mould 1 replaced in place, same handle) and a check re
 Refuses to overwrite an existing file.
 
 Usage: uv run --with ezdxf --with shapely --with matplotlib python scripts/turn_mould_thumb.py \
-  "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 thumb chone angle.dxf" \
-  renders/mould1-thumb-chone-angle.png
+  "archives/dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "archives/dxf/Laces Boxing 14OZ - mould1 thumb chone angle.dxf" \
+  archives/renders/mould1-thumb-chone-angle.png
 """
 import math
 import sys

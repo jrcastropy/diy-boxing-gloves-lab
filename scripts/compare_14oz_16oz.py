@@ -7,7 +7,7 @@
 
 Each pair is lined up at its bottom-right corner, bottoms level.
 
-Usage: python scripts/compare_14oz_16oz.py 14OZ.dxf 16OZ.dxf renders/chone-14oz-vs-16oz.png renders/palm-14oz-vs-16oz.png
+Usage: python scripts/compare_14oz_16oz.py 14OZ.dxf 16OZ.dxf archives/renders/chone-14oz-vs-16oz.png archives/renders/palm-14oz-vs-16oz.png
        14OZ.dxf: e.g. dxf/14oz/right/regular-printer/right-regular-printer.dxf
 """
 import sys

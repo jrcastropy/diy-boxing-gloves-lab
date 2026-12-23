@@ -15,7 +15,7 @@ Usage: python scripts/mirror_pieces_16oz.py SRC DST PIECE [PIECE ...]
   sheet: mirror the whole sheet about its centre (makes the left-hand sheet from the right-hand
   one, as the 14 oz mirror_hand.py left-sheet); each label is moved to where its piece now is
   (its middle mirrored) but stays readable.
-  python scripts/mirror_pieces_16oz.py "dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf" "dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf" palm inside-thumb cuff
+  python scripts/mirror_pieces_16oz.py "archives/dxf/Laces Boxing 16OZ - traced from scanned PDF.dxf" "archives/dxf/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf" palm inside-thumb cuff
 Refuses to overwrite.
 """
 import sys

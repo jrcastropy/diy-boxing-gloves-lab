@@ -4,7 +4,7 @@ Each DXF's Mould 1 is drawn in place (same sheet position; flipped so the thumb 
 The thumb's neck-to-tip length is measured on the first DXF's thumb centre line, so all lengths are comparable.
 Left panel: the whole mould. Right panel: close-up of the thumb, with the tip of each marked and the gaps labelled.
 
-  uv run --with ezdxf --with shapely --with matplotlib python scripts/compare_mould1_outlines.py renders/out.png \
+  uv run --with ezdxf --with shapely --with matplotlib python scripts/compare_mould1_outlines.py archives/renders/out.png \
     "dxf/A.dxf" "Label A" "dxf/B.dxf" "Label B" ...
 Refuses to overwrite an existing file.
 """

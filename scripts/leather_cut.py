@@ -20,7 +20,7 @@ both edges keep their length. The Cuff is rewritten as a closed polyline.
 
 Step 4 (trim-cuff): the Cuff's bottom is cut straight across so it lines up with
 the Front Palm's bottom edge in the finished glove. The placement comes from the
-reference pattern (normally dxf/archives/latest.dxf), the same rule as overlay_palm.py:
+reference pattern (normally archives/dxf/latest.dxf), the same rule as overlay_palm.py:
 the Cuff's top outer line on the Chone's bottom inner line, and the palm's lower
 thumb-notch corner on the left end of that join.
 
@@ -46,18 +46,18 @@ opens on the mat, top-left at the page's top-left. A design with its bottom at
 y = 0 opens entirely above the mat.
 
 Usage:
-  python scripts/leather_cut.py clean dxf/archives/latest.dxf "dxf/<new name>.dxf"
+  python scripts/leather_cut.py clean archives/dxf/latest.dxf "dxf/<new name>.dxf"
   python scripts/leather_cut.py split-chone "dxf/<step 1>.dxf" "dxf/<new name>.dxf"
   python scripts/leather_cut.py join-edges "dxf/<step 2>.dxf" "dxf/<new name>.dxf"
-  python scripts/leather_cut.py trim-cuff "dxf/<step 3>.dxf" "dxf/<new name>.dxf" dxf/archives/latest.dxf
-  python scripts/leather_cut.py layout "dxf/archives/Laces Boxing 14OZ - leather cut - step4 cuff bottom trimmed to palm.dxf" 14 15
-    (writes "dxf/archives/Laces Boxing 14OZ - leather cut - 14x15 mat <n> of <m> - studio top 10mm edge 10mm gap.dxf"
-    and renders/leather-cut-mat14x15-mat<n>-10mm-edge-10mm-gap.png)
+  python scripts/leather_cut.py trim-cuff "dxf/<step 3>.dxf" "dxf/<new name>.dxf" archives/dxf/latest.dxf
+  python scripts/leather_cut.py layout "archives/dxf/Laces Boxing 14OZ - leather cut - step4 cuff bottom trimmed to palm.dxf" 14 15
+    (writes "archives/dxf/Laces Boxing 14OZ - leather cut - 14x15 mat <n> of <m> - studio top 10mm edge 10mm gap.dxf"
+    and archives/renders/leather-cut-mat14x15-mat<n>-10mm-edge-10mm-gap.png)
   python scripts/leather_cut.py layout "dxf/<step 4>.dxf" 12 24 chone-body,chone-cuff,chone-thumb,thumb-panel "chone colour"
     (only those pieces, all on one mat: "dxf/... leather cut - chone colour 12x24 - studio top 10mm edge 10mm gap.dxf"
-    and renders/leather-cut-chone-colour-12x24-10mm-edge-10mm-gap.png)
+    and archives/renders/leather-cut-chone-colour-12x24-10mm-edge-10mm-gap.png)
   python scripts/leather_cut.py studio-top "dxf/<mat file>.dxf" "dxf/<new name>.dxf" [margin mm, default 0]
-  python scripts/leather_cut.py render "dxf/<leather cut>.dxf" renders/<folder>
+  python scripts/leather_cut.py render "dxf/<leather cut>.dxf" archives/renders/<folder>
     (one PNG per layer, i.e. per piece)
 All refuse to overwrite.
 """
@@ -371,7 +371,7 @@ def layout(src, mat_w, mat_h, only=None, label=None):
     name_prefix, png_prefix = ("Laces Boxing 16OZ", "16oz-") if oz16 else ("Laces Boxing 14OZ", "")
     outs = [(Path(src).parent / (f"{name_prefix} - leather cut - "
              + (f"{label} {tag}" if label else f"{tag} mat {i + 1} of {n}") + f" - studio top {EDGE_MARGIN / MM:g}mm edge {LAYOUT_GAP / MM:g}mm gap.dxf"),
-             Path("renders") / (png_prefix + (f"leather-cut-{label.replace(' ', '-')}-{tag}-{EDGE_MARGIN / MM:g}mm-edge-{LAYOUT_GAP / MM:g}mm-gap.png" if label
+             Path("archives/renders") / (png_prefix + (f"leather-cut-{label.replace(' ', '-')}-{tag}-{EDGE_MARGIN / MM:g}mm-edge-{LAYOUT_GAP / MM:g}mm-gap.png" if label
                                 else f"leather-cut-mat{tag}-mat{i + 1}-{EDGE_MARGIN / MM:g}mm-edge-{LAYOUT_GAP / MM:g}mm-gap.png"))) for i in range(n)]
     for d, png in outs:
         for f in (d, png):

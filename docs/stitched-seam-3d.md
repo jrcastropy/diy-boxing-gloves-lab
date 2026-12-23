@@ -91,7 +91,7 @@ The files in `dxf/<size>/<hand>/cutting-machine/items/` are leather only, one pi
 - **14 oz:** `palm`, `thumb`, `thumb-strap`, `chone-body`, `chone-thumb`, `chone-cuff`
 - **16 oz:** `palm`, `inside-thumb`, `outside-thumb`, `chone`, `cuff`, `thumb-panel`
 
-Test files in `dxf/archives/` need a separate "choose a DXF" button. Those hold several pieces, one layer each, so the page also has to ask which piece.
+Test files in `archives/dxf/` need a separate "choose a DXF" button. Those hold several pieces, one layer each, so the page also has to ask which piece.
 
 ### What can be reused, and what's missing
 
@@ -107,7 +107,7 @@ Test files in `dxf/archives/` need a separate "choose a DXF" button. Those hold 
 
 ### Build order
 
-1. **Two pieces, one seam.** Check: the palm and the upscaled Thumb must give 172.6 and 174.6 mm, and the old Thumb (`... - thumb seam +2mm - ...` in `dxf/archives/`) must show a 14.6 mm gap.
+1. **Two pieces, one seam.** Check: the palm and the upscaled Thumb must give 172.6 and 174.6 mm, and the old Thumb (`... - thumb seam +2mm - ...` in `archives/dxf/`) must show a 14.6 mm gap.
 2. **Gathered seams,** where one edge is much longer on purpose, so that isn't an error.
 3. **Three or more pieces, in any order.** Seams that close a loop are the hard part.
 

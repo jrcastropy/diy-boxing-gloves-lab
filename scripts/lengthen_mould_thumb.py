@@ -11,20 +11,20 @@ corner and the rest of Mould 1 stay put.
 
 Preview (no DXF written): several amounts side by side in one image.
   uv run --with ezdxf --with shapely --with matplotlib python scripts/lengthen_mould_thumb.py preview \
-    "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" renders/mould1-thumb-longer-preview.png 0.25 0.5 0.75
+    "archives/dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" archives/renders/mould1-thumb-longer-preview.png 0.25 0.5 0.75
 Same amounts, each laid inside the Chone, with and without the current Mould 1 behind (2 images each):
   uv run --with ezdxf --with shapely --with matplotlib python scripts/lengthen_mould_thumb.py preview-in-chone \
-    "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" renders 0.25 0.5 0.75
+    "archives/dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" archives/renders 0.25 0.5 0.75
 For an outline that is already smooth curves (the smoothed Mould 1), use write-smooth instead of write: it moves only
 the thumb's own curves, so the rest of the outline (corners, straight bottom edge) stays exactly as it is:
   uv run --with ezdxf --with shapely --with matplotlib --with scipy python scripts/lengthen_mould_thumb.py write-smooth \
-    "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" \
-    "dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.5in.dxf" renders/mould1-smoothed-thumb-longer-0.5in.png 0.5
+    "archives/dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf" \
+    "archives/dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all thumb +0.5in.dxf" archives/renders/mould1-smoothed-thumb-longer-0.5in.png 0.5
 Add --name NAME (e.g. --name smoothed) to name the previews mould1-NAME-thumb-longer-... and label the current Mould 1 as NAME.
 Write a DXF (Mould 1 replaced in place, same handle) and a check render; refuses to overwrite:
   uv run --with ezdxf --with shapely --with matplotlib python scripts/lengthen_mould_thumb.py write \
-    "dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf" "dxf/archives/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf" \
-    renders/mould1-minified-chone-thumb-longer-0.5in.png 0.5
+    "archives/dxf/Laces Boxing 14OZ - mould1 minified chone.dxf" "archives/dxf/Laces Boxing 14OZ - mould1 minified chone thumb +0.5in.dxf" \
+    archives/renders/mould1-minified-chone-thumb-longer-0.5in.png 0.5
 """
 import sys
 from pathlib import Path
@@ -138,7 +138,7 @@ def wrist_mid(A):
 
 def preview_in_chone(src, out_dir, amounts):
     """One image per amount, each in two versions: with the current Mould 1 drawn behind, and without.
-    Mould 1 is laid inside the Chone like renders/mould1-minified-chone.png: wrist middles together, raised 0.3"."""
+    Mould 1 is laid inside the Chone like archives/renders/mould1-minified-chone.png: wrist middles together, raised 0.3"."""
     db = ezdxf.readfile(src).entitydb
     C = np.array(poly(db[CHONE_CUT]))
     S = np.array(poly(db[CHONE_STITCH]))

@@ -2,6 +2,7 @@
 
 | Doc | What it covers |
 | --- | --- |
+| [`size-chart.md`](size-chart.md) | **Size chart:** width and height of every current piece, 14 oz and 16 oz, in mm and inches, plus the cardboard patterns and foam moulds |
 | [`chone-fit-lab.md`](chone-fit-lab.md) | How the Chone Fit Lab works: the DXF export, the 3D layer stack, the bending maths, seam reach, placing and sizing pieces, and the controls |
 | [`stitched-seam-3d.md`](stitched-seam-3d.md) | The 3D view of the Front Palm, Thumb and Chone thumb sewn together (unfinished, the shape is still wrong): the rules (edges line up, no stretch, 5 mm in), how it works, its limits, and the plan for a viewer where you pick the leather pieces to sew |
 | [`palm-thumb-scale.md`](palm-thumb-scale.md) | Shrinking the Front Palm and Thumb together to fit the original Chone: why, how, and the before/after at 95%, 96% and 97% |

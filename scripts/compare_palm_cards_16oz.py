@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 from shapely import affinity
 from shapely.geometry import LineString, Polygon
 
-A = "dxf/archives/Laces Boxing 16OZ - palm cardboard template - "
+A = "archives/dxf/Laces Boxing 16OZ - palm cardboard template - "
 OLD = A + "no lettering - 2mm x 60mm slots - studio top 10mm.dxf"
 NEW = A + "grip 23.1mm, strap, curved and centre lines, no notches - both hands, no lettering - studio top 10mm.dxf"
 RED, BLUE = "#d62728", "#1f4fd6"

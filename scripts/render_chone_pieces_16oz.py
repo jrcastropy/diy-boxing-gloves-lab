@@ -8,7 +8,7 @@ outline) along it in blue. Red: the cut edges of the body and thumb that are sew
 With a second file name, also draws the two joined, stitch line on stitch line (blue on
 blue), laid flat, with a close-up of the seam.
 
-Usage: python scripts/render_chone_pieces_16oz.py renders/16oz-chone-body-and-thumb-apart.png [renders/16oz-chone-body-and-thumb-joined.png]
+Usage: python scripts/render_chone_pieces_16oz.py archives/renders/16oz-chone-body-and-thumb-apart.png [archives/renders/16oz-chone-body-and-thumb-joined.png]
 Needs ezdxf, shapely, matplotlib.
 """
 import math

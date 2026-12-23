@@ -32,7 +32,7 @@ Most pieces have two outlines: an outer cut line and an inner line about 0.2" (5
 
 **Scale bar warning.** The scale bar drawn in the file doesn't agree with the file's units. Its "inch" ticks are 1.137 units apart and its "cm" ticks are 0.532 units apart. The two halves also disagree with each other. All measurements here use the file's units (inches). Ratios between pieces are correct either way. Print a test at 100% and check it against a ruler to confirm the real size.
 
-![Full layout](renders/full-layout.png)
+![Full layout](archives/renders/full-layout.png)
 
 ## How the glove goes together
 
@@ -73,7 +73,7 @@ When the cuff is joined to the Chone (cuff's top outer line on the Chone's botto
 
 The wrist opening is the palm's bottom edge plus the cuff's bottom edge: 11.11" on the inner lines. That includes the 0.96" gap at the lace slot.
 
-![Chone with cuff](renders/chone-with-cuff.png)
+![Chone with cuff](archives/renders/chone-with-cuff.png)
 
 ## Finding the palm mis-scale
 
@@ -115,9 +115,9 @@ The palm and everything inside it (inner line, lace slot, holes, dashed lines, l
 
 When the whole palm is scaled, its 0.2" inner offset also shrinks, to about 0.19". In practice that makes no difference.
 
-![Palm at 96% over the back](renders/palm-over-chone-with-cuff.png)
+![Palm at 96% over the back](archives/renders/palm-over-chone-with-cuff.png)
 
-![Thumb seam comparison](renders/thumb-seam-compare.png)
+![Thumb seam comparison](archives/renders/thumb-seam-compare.png)
 
 ## The Chone is too small: test at 105%
 
@@ -137,7 +137,7 @@ At 100%, the Chone barely covers the foam laid flat. There's only 0.21" (5 mm) s
 
 The tightest spot is in the curve between the thumb and the fingers, where the Chone and the mould have different shapes. At 105% it's still tight there.
 
-![Mould 1 inside the Chone at 100–120%](renders/chone-vs-mould1.png)
+![Mould 1 inside the Chone at 100–120%](archives/renders/chone-vs-mould1.png)
 
 **The 105% file.** In `Laces Boxing 14OZ - chone 105%.dxf`:
 
@@ -158,12 +158,12 @@ The file was made from `Laces Boxing 14OZ - palm 96% cuff matched.dxf`.
 
 Making the cuff bigger also makes the back of the wrist opening wider, and the cuff now reaches further past the palm's bottom.
 
-![Palm over the 105% Chone with cuff](renders/palm-over-chone-with-cuff-105.png)
+![Palm over the 105% Chone with cuff](archives/renders/palm-over-chone-with-cuff-105.png)
 
 **Prints for the 105% test:**
 
-- `print/chone-105-A4-tiled.pdf`: the Chone on 4 A4 pages. Page 1 is landscape (fingertips), page 2 landscape (knuckles), page 3 portrait (thumb, left) and page 4 landscape (lower part, right). Every join overlaps by at least 0.82".
-- `print/chone-cuff-105-A4.pdf`: the cuff on 1 A4 page.
+- `archives/print/chone-105-A4-tiled.pdf`: the Chone on 4 A4 pages. Page 1 is landscape (fingertips), page 2 landscape (knuckles), page 3 portrait (thumb, left) and page 4 landscape (lower part, right). Every join overlaps by at least 0.82".
+- `archives/print/chone-cuff-105-A4.pdf`: the cuff on 1 A4 page.
 
 Print both at 100% / "Actual size" and check the rulers on each page.
 
@@ -171,7 +171,7 @@ The same steps were also run at 110%, 115% and 120%. Their DXFs and overlay imag
 
 ## How the moulds relate to the leather (for designing your own)
 
-From the original file, made by `chone_mould_relation.py` (`renders/chone-mould-relation.png`). Mould 1 is flipped and turned 7.5° to the position where the gap to the Chone stitch line is most even.
+From the original file, made by `chone_mould_relation.py` (`archives/renders/chone-mould-relation.png`). Mould 1 is flipped and turned 7.5° to the position where the gap to the Chone stitch line is most even.
 
 | Region of the Chone | Gap from stitch line to Mould 1, average |
 | --- | --- |
@@ -185,7 +185,7 @@ Overall, Mould 1 is about 0.83–0.86 × the Chone stitch line. Mould 2 is about
 
 ## A mould designed from the Chone (2026-11-15)
 
-Instead of making the Chone bigger to fit the drawn mould, this goes the other way: one new foam mould, made entirely from the original (100%) Chone. File: `dxf/archives/Mould from Chone - 1in foam.dxf`, made by `scripts/mould_from_chone.py`.
+Instead of making the Chone bigger to fit the drawn mould, this goes the other way: one new foam mould, made entirely from the original (100%) Chone. File: `archives/dxf/Mould from Chone - 1in foam.dxf`, made by `scripts/mould_from_chone.py`.
 
 **The rule.** The Chone covers the mould's top face and wraps down its side wall, so its stitch line lands on the palm face, where it meets the palm. Laid flat, that means the stitch line sits one foam thickness outside the mould all round. So the mould is the Chone's stitch line pulled in by **1.1"**: 1" of foam plus 0.1" ease for the leather turning over the top edge. The wrist edge isn't pulled in, because it's sewn to the cuff. Corners are rounded at 0.25".
 
@@ -212,47 +212,47 @@ All of these are in this project folder.
 
 | File | What it is |
 | --- | --- |
-| `dxf/archives/Laces Boxing 14OZ (1).dxf` | Original pattern (unchanged) |
-| `dxf/archives/Laces Boxing 14OZ - palm 96%.dxf` | Pattern with the Front Palm at 96% |
-| `renders/*.png` | One image per piece, plus overlays and comparisons |
+| `archives/dxf/Laces Boxing 14OZ (1).dxf` | Original pattern (unchanged) |
+| `archives/dxf/Laces Boxing 14OZ - palm 96%.dxf` | Pattern with the Front Palm at 96% |
+| `archives/renders/*.png` | One image per piece, plus overlays and comparisons |
 | `scripts/render_pieces.py` | Draws each piece on its own |
-| `scripts/join_chone_cuff.py` | Joins the Chone Cuff to the Chone (`renders/chone-with-cuff.png`) |
+| `scripts/join_chone_cuff.py` | Joins the Chone Cuff to the Chone (`archives/renders/chone-with-cuff.png`) |
 | `scripts/overlay_palm.py` | Lays the palm over the joined back, optionally scaled |
 | `scripts/compare_thumb_seam.py` | Straightens the two Thumb-seam edges and draws them side by side |
 | `scripts/scale_palm.py` | Saves a copy of the DXF with the palm scaled |
-| `print/thumb-and-palm-A4.pdf` | True-size A4 print: page 1 is the Front Palm at 96%, page 2 is the Thumb. Each page has its own check rulers: 10" up the right margin and 25 cm up the left; page 2 also has 6" and 15 cm across. These rulers are generated from real units, not copied from the DXF's scale bar. Print at 100%. |
-| `dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf` | **Latest pattern:** palm at 96%, plus the Chone Cuff scaled by 100.58% so its top outer edge is exactly as long as the Chone's bottom outer edge (6.134"). Made by `scale_cuff.py`. |
-| `print/chone-cuff-A4.pdf` | True-size A4 print of the matched Chone Cuff (6.13" × 4.89"), with the same rulers. Print at 100%. |
+| `archives/print/thumb-and-palm-A4.pdf` | True-size A4 print: page 1 is the Front Palm at 96%, page 2 is the Thumb. Each page has its own check rulers: 10" up the right margin and 25 cm up the left; page 2 also has 6" and 15 cm across. These rulers are generated from real units, not copied from the DXF's scale bar. Print at 100%. |
+| `archives/dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf` | **Latest pattern:** palm at 96%, plus the Chone Cuff scaled by 100.58% so its top outer edge is exactly as long as the Chone's bottom outer edge (6.134"). Made by `scale_cuff.py`. |
+| `archives/print/chone-cuff-A4.pdf` | True-size A4 print of the matched Chone Cuff (6.13" × 4.89"), with the same rulers. Print at 100%. |
 | `scripts/print_pdf.py` | Makes these PDFs from a DXF; extra arguments pick the pieces, e.g. `"Chone Cuff"` |
-| `print/chone-A4-tiled.pdf` | True-size Chone only, on **3** A4 pages: page 1 landscape across the top, pages 2 and 3 portrait below (left and right). Every join overlaps by at least 0.75". Line up the circle-cross marks and tape. Each page has its own rulers and a small map of where it goes. Made from the latest DXF by `print_free.py`. |
+| `archives/print/chone-A4-tiled.pdf` | True-size Chone only, on **3** A4 pages: page 1 landscape across the top, pages 2 and 3 portrait below (left and right). Every join overlaps by at least 0.75". Line up the circle-cross marks and tape. Each page has its own rulers and a small map of where it goes. Made from the latest DXF by `print_free.py`. |
 | `scripts/print_free.py` | Finds the fewest A4 pages for a large piece (pages can be portrait or landscape, placed freely, not in a grid) and prints it |
-| `dxf/archives/Laces Boxing 14OZ - chone 105%.dxf` | **Current test pattern:** palm 96%, Chone 105%, Chone Cuff 105% (still matched to the Chone). Made by `scale_chone.py`. |
-| `dxf/archives/Laces Boxing 14OZ - chone 110%.dxf`, `115%`, `120%` | The same, at the other test scales |
-| `renders/palm-over-chone-with-cuff-105.png` (and `-110`, `-115`, `-120`) | Palm laid over the scaled Chone and cuff |
-| `renders/chone-vs-mould1.png` | Foam Mould 1 laid inside the Chone at 100/110/115/120%, coloured by how much room is left to wrap the foam |
-| `print/chone-105-A4-tiled.pdf` | True-size 105% Chone on 4 A4 pages |
-| `print/chone-cuff-105-A4.pdf` | True-size 105% Chone Cuff on 1 A4 page |
+| `archives/dxf/Laces Boxing 14OZ - chone 105%.dxf` | **Current test pattern:** palm 96%, Chone 105%, Chone Cuff 105% (still matched to the Chone). Made by `scale_chone.py`. |
+| `archives/dxf/Laces Boxing 14OZ - chone 110%.dxf`, `115%`, `120%` | The same, at the other test scales |
+| `archives/renders/palm-over-chone-with-cuff-105.png` (and `-110`, `-115`, `-120`) | Palm laid over the scaled Chone and cuff |
+| `archives/renders/chone-vs-mould1.png` | Foam Mould 1 laid inside the Chone at 100/110/115/120%, coloured by how much room is left to wrap the foam |
+| `archives/print/chone-105-A4-tiled.pdf` | True-size 105% Chone on 4 A4 pages |
+| `archives/print/chone-cuff-105-A4.pdf` | True-size 105% Chone Cuff on 1 A4 page |
 | `scripts/scale_chone.py` | Saves a copy of the DXF with the Chone and the Chone Cuff scaled by the same amount |
-| `scripts/chone_vs_mould.py` | Makes `renders/chone-vs-mould1.png` |
-| `scripts/chone_mould_relation.py` | Measures the gap between each mould and the leather piece that covers it (`renders/chone-mould-relation.png`) |
+| `scripts/chone_vs_mould.py` | Makes `archives/renders/chone-vs-mould1.png` |
+| `scripts/chone_mould_relation.py` | Measures the gap between each mould and the leather piece that covers it (`archives/renders/chone-mould-relation.png`) |
 | `scripts/export_3d.py` | Exports the Chone, Mould 1 and Mould 2 as flat meshes in one shared frame (`viewer/glove-data.js`) |
 | `viewer/chone-fit-lab.html` | 3D bend viewer: draw bend lines, curl the Chone and foam together, check how far the stitch line reaches down the foam edge |
-| `dxf/archives/Mould from Chone - 1in foam.dxf` | One foam mould made from the Chone's stitch line (1" foam), see "A mould designed from the Chone" |
+| `archives/dxf/Mould from Chone - 1in foam.dxf` | One foam mould made from the Chone's stitch line (1" foam), see "A mould designed from the Chone" |
 | `scripts/mould_from_chone.py` | Makes that mould DXF, plus a viewer config with it under the Chone |
 | `scripts/print_tiled.py` | Makes tiled prints of pieces too big for one A4 page and packs smaller pieces into the free space (needs `shapely`) |
 
 The scripts need Python with `ezdxf` and `matplotlib` installed (`pip install ezdxf matplotlib`). Keep the scripts together, because some of them import from the others.
 
 ```sh
-python scripts/render_pieces.py "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" renders
-python scripts/join_chone_cuff.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/chone-with-cuff.png
-python scripts/overlay_palm.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/palm-over-chone-with-cuff.png 0.96
-python scripts/compare_thumb_seam.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/thumb-seam-compare.png 0.96
-python scripts/scale_palm.py "dxf/archives/Laces Boxing 14OZ (1).dxf" "dxf/archives/Laces Boxing 14OZ - palm 96%.dxf" 0.96
-python scripts/scale_chone.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - chone 105%.dxf" 1.05
-python scripts/overlay_palm.py "dxf/archives/Laces Boxing 14OZ - chone 105%.dxf" renders/palm-over-chone-with-cuff-105.png 1.0
-python scripts/print_free.py "dxf/archives/Laces Boxing 14OZ - chone 105%.dxf" print/chone-105-A4-tiled.pdf "Chone"
-python scripts/print_pdf.py "dxf/archives/Laces Boxing 14OZ - chone 105%.dxf" print/chone-cuff-105-A4.pdf "Chone Cuff"
+python scripts/render_pieces.py "archives/dxf/Laces Boxing 14OZ - palm 96%.dxf" archives/renders
+python scripts/join_chone_cuff.py "archives/dxf/Laces Boxing 14OZ (1).dxf" archives/renders/chone-with-cuff.png
+python scripts/overlay_palm.py "archives/dxf/Laces Boxing 14OZ (1).dxf" archives/renders/palm-over-chone-with-cuff.png 0.96
+python scripts/compare_thumb_seam.py "archives/dxf/Laces Boxing 14OZ (1).dxf" archives/renders/thumb-seam-compare.png 0.96
+python scripts/scale_palm.py "archives/dxf/Laces Boxing 14OZ (1).dxf" "archives/dxf/Laces Boxing 14OZ - palm 96%.dxf" 0.96
+python scripts/scale_chone.py "archives/dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "archives/dxf/Laces Boxing 14OZ - chone 105%.dxf" 1.05
+python scripts/overlay_palm.py "archives/dxf/Laces Boxing 14OZ - chone 105%.dxf" archives/renders/palm-over-chone-with-cuff-105.png 1.0
+python scripts/print_free.py "archives/dxf/Laces Boxing 14OZ - chone 105%.dxf" archives/print/chone-105-A4-tiled.pdf "Chone"
+python scripts/print_pdf.py "archives/dxf/Laces Boxing 14OZ - chone 105%.dxf" archives/print/chone-cuff-105-A4.pdf "Chone Cuff"
 ```
 
 ## Palm and Thumb at 95 / 96 / 97% (test)

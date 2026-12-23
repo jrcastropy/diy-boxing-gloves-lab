@@ -18,8 +18,8 @@ The design is written as Silhouette Studio wants it: top-left of the mat at
 (0, 0), y running negative, so with Import "As is" it opens on the mat.
 
 Usage:
-  python scripts/pack_mat.py "dxf/<mat>.dxf" "dxf/<new>.dxf" renders/<new>.png <mat w in> <mat h in> [edge mm=2] [gap mm=3]
-  python scripts/pack_mat.py draw "dxf/<mat>.dxf" renders/<new>.png <mat w in> <mat h in> [edge mm=2] [gap mm=3]
+  python scripts/pack_mat.py "dxf/<mat>.dxf" "dxf/<new>.dxf" archives/renders/<new>.png <mat w in> <mat h in> [edge mm=2] [gap mm=3]
+  python scripts/pack_mat.py draw "dxf/<mat>.dxf" archives/renders/<new>.png <mat w in> <mat h in> [edge mm=2] [gap mm=3]
     (draws an existing mat file, e.g. one mirrored with mirror_hand.py mat)
 Refuses to overwrite.
 """

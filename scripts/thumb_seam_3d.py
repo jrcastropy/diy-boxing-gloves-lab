@@ -11,7 +11,7 @@ and the seam started at A, centred, or ended at B.
 Only the seam edges are exact. The rest of the Thumb is placed by its distance
 from its edge, so it bends with the seam; that part is an approximation.
 
-Usage: python scripts/thumb_seam_3d.py dxf/archives/latest.dxf viewer/thumb-seam-3d.html
+Usage: python scripts/thumb_seam_3d.py archives/dxf/latest.dxf viewer/thumb-seam-3d.html
 """
 import json
 import math

@@ -3,7 +3,7 @@
 PIECE is a name from render_pieces.PIECES (e.g. chone, mould-1). Mould 1 is shown flipped (thumb on the left, like
 the Chone), the same way as the other Mould 1 renders; flipping doesn't change the box. Refuses to overwrite.
 
-  uv run --with ezdxf --with shapely --with matplotlib python scripts/measure_piece_size.py "dxf/A.dxf" chone renders/out.png
+  uv run --with ezdxf --with shapely --with matplotlib python scripts/measure_piece_size.py "dxf/A.dxf" chone archives/renders/out.png
 """
 import sys
 from pathlib import Path

@@ -8,14 +8,14 @@ Published copy: https://claude.ai/artifact/Sob4uzRvaSiBrHewQNi3YW
 
 ## Why it's 3D
 
-Comparing the Chone and the moulds flat (see `PATTERN-NOTES.md` and `renders/chone-mould-relation.png`) gives a gap of about 0.9" on average and 1.44" at the fingertips. But the glove isn't flat. The fingers curl and the thumb folds in, and when a stack of layers bends, the outer layer goes around a bigger curve than the inner one.
+Comparing the Chone and the moulds flat (see `PATTERN-NOTES.md` and `archives/renders/chone-mould-relation.png`) gives a gap of about 0.9" on average and 1.44" at the fingertips. But the glove isn't flat. The fingers curl and the thumb folds in, and when a stack of layers bends, the outer layer goes around a bigger curve than the inner one.
 
 The Chone is the outermost layer, so it uses up more of its length going around each bend than the foam does. That leaves less leather to wrap down the foam edge. The flat comparison can't show this. The 3D model can.
 
 ## Pipeline
 
 ```
-dxf/archives/Laces Boxing 14OZ (1).dxf
+archives/dxf/Laces Boxing 14OZ (1).dxf
         │  scripts/export_3d.py  (Python: ezdxf, shapely, scipy)
         ▼
 viewer/glove-data.js      flat triangle meshes, in inches
@@ -28,7 +28,7 @@ To rebuild the data after changing the DXF:
 
 ```sh
 uv run --with ezdxf --with shapely --with matplotlib --with scipy \
-  python scripts/export_3d.py "dxf/archives/Laces Boxing 14OZ (1).dxf" viewer/glove-data.js
+  python scripts/export_3d.py "archives/dxf/Laces Boxing 14OZ (1).dxf" viewer/glove-data.js
 ```
 
 To view it locally, serve the folder rather than opening the file directly, because the page loads `glove-data.js` and three.js modules:
@@ -320,5 +320,5 @@ There are no starting lines: the pieces start flat. A new line also starts flat 
 | `scripts/export_3d.py` | DXF to `viewer/glove-data.js`: fits the moulds and builds the meshes |
 | `viewer/glove-data.js` | Generated mesh data (about 370 KB) |
 | `viewer/chone-fit-lab.html` | The viewer: one HTML page with all the code inside it, including the DXF reader for added items |
-| `scripts/chone_mould_relation.py` | The flat 2D comparison this builds on (`renders/chone-mould-relation.png`) |
+| `scripts/chone_mould_relation.py` | The flat 2D comparison this builds on (`archives/renders/chone-mould-relation.png`) |
 | `scripts/render_pieces.py`, `scripts/join_chone_cuff.py` | Shared helpers `poly()` and `horizontal_edge()` used by the exporter |

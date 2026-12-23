@@ -1,6 +1,6 @@
 # DXF patterns: 16 oz
 
-Pattern files for the 16 oz lace-up boxing glove, traced from a scanned PDF (see [`../../docs/16oz-pdf-trace.md`](../../docs/16oz-pdf-trace.md)), in plain-text DXF with units in inches. The same layout as the 14 oz in [`../14oz/`](../14oz/README.md): one folder per hand, then one per machine. The archive files they're copies of are in [`../archives/`](../archives/README.md).
+Pattern files for the 16 oz lace-up boxing glove, traced from a scanned PDF (see [`../../docs/16oz-pdf-trace.md`](../../docs/16oz-pdf-trace.md)), in plain-text DXF with units in inches. The same layout as the 14 oz in [`../14oz/`](../14oz/README.md): one folder per hand, then one per machine. The archive files they're copies of are in [`../../archives/dxf/`](../../archives/dxf/README.md).
 
 ```
 dxf/16oz/
@@ -44,7 +44,7 @@ Each hand is laid out like the 14 oz. The Palm's thumb notch is on the opposite 
 
 The full sheet for one hand: every piece (Palm, Cuff, Chone, Outside Thumb, Inside Thumb, Thumb Panel, Chone Lining, Palm Lining, Thumb Lining) with inner lines, holes and lettering.
 
-| File | Copy of (in `../archives/`) |
+| File | Copy of (in `../../archives/dxf/`) |
 | --- | --- |
 | `right/regular-printer/right-regular-printer.dxf` | `Laces Boxing 16OZ - all 101.06% - inside thumb 106.5%, no notches - right hand.dxf` |
 | `left/regular-printer/left-regular-printer.dxf` | `Laces Boxing 16OZ - all 101.06% - inside thumb 106.5%, no notches - left hand.dxf` |
@@ -62,13 +62,13 @@ The full sheet for one hand: every piece (Palm, Cuff, Chone, Outside Thumb, Insi
 
   The details are in `../../docs/16oz-pdf-trace.md`.
 - **What was deleted:** the notches: four on the Palm, one on the Chone.
-- **Images:** `../../renders/16oz-sheet-right-hand.png`, `../../renders/16oz-sheet-left-hand.png` (`../../scripts/render_sheet.py`).
+- **Images:** `../../archives/renders/16oz-sheet-right-hand.png`, `../../archives/renders/16oz-sheet-left-hand.png` (`../../scripts/render_sheet.py`).
 
 ## Cutting machine: `<hand>/cutting-machine/`
 
 Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per leather colour. Leather pieces only, **outer cut line only (no holes)**, at least 10 mm from the mat's edges and from the next piece. Moved for Silhouette Studio (top-left 10 mm in from the mat's top-left, y negative), so the design opens on the mat. How to open them: [`../../docs/silhouette-studio.md`](../../docs/silhouette-studio.md).
 
-| File | Pieces | Copy of (in `../archives/`) |
+| File | Pieces | Copy of (in `../../archives/dxf/`) |
 | --- | --- | --- |
 | `<hand>-cutting-machine-chone-colour.dxf` | Chone (upright), Outside Thumb, Cuff (no Thumb Panel) | `Laces Boxing 16OZ - leather cut - all 101.06% - no notches, no thumb panel - <hand> hand - chone colour 12x24 - studio top 10mm edge 10mm gap.dxf` |
 | `<hand>-cutting-machine-palm-colour.dxf` | Palm (turned 90°), Inside Thumb (turned 270°), thumb strap | `Laces Boxing 16OZ - leather cut - all 101.06% - inside thumb 106.5%, no notches, 1x6cm thumb strap - <hand> hand - palm colour 12x24 - studio top 10mm edge 10mm gap.dxf` |
@@ -85,9 +85,9 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
   - **Cuff bottom cut 0.441" (11.2 mm)**, so it lines up with the Palm's bottom edge.
 - **What was deleted:** the Thumb Panel (2026-12-21, not needed; it is still on the printer sheets), the five notches, the linings, every inner line, the holes (18 on the Palm, 2 on the Inside Thumb) and the lettering.
 - **Images:**
-  - `../../renders/16oz-leather-cut-all-101.06-<hand>-hand-chone-colour-12x24-10mm-edge-10mm-gap.png`
-  - `../../renders/16oz-leather-cut-all-101.06-<hand>-hand-palm-colour-12x24-10mm-edge-10mm-gap.png`
-  - `../../renders/16oz-leather-cut-palm-over-chone.png`: the cut pieces joined as sewn, with the Cuff ending at the Palm's bottom.
+  - `../../archives/renders/16oz-leather-cut-all-101.06-<hand>-hand-chone-colour-12x24-10mm-edge-10mm-gap.png`
+  - `../../archives/renders/16oz-leather-cut-all-101.06-<hand>-hand-palm-colour-12x24-10mm-edge-10mm-gap.png`
+  - `../../archives/renders/16oz-leather-cut-palm-over-chone.png`: the cut pieces joined as sewn, with the Cuff ending at the Palm's bottom.
 
 ### `items/`: one piece per file
 
@@ -108,7 +108,7 @@ The same marking lines as the 14 oz cards. One card for both hands: use it as it
 
 ### `palm-cardboard-pattern.dxf`
 
-- **Copy of:** `../archives/Laces Boxing 16OZ - palm cardboard template 101.06% - grip 23.1mm, strap, curved and centre lines, no notches - both hands, no lettering - studio top 10mm.dxf`
+- **Copy of:** `../../archives/dxf/Laces Boxing 16OZ - palm cardboard template 101.06% - grip 23.1mm, strap, curved and centre lines, no notches - both hands, no lettering - studio top 10mm.dxf`
 - **Since:** 2026-12-21; it replaces a copy of `Laces Boxing 16OZ - palm cardboard template - no lettering - 2mm x 60mm slots - studio top 10mm.dxf`.
 - **What it is:** the Palm's outer cut line and, on layer `template-marks`, the 18 lace holes and these slots.
 - **What's new:** a thumb strap line (10 mm, 3 cm up the left edge from the top grip line) and a 2 cm centre line at the top.
@@ -117,15 +117,15 @@ The same marking lines as the 14 oz cards. One card for both hands: use it as it
   - The two rows of each grip line and of the U are 5 mm of card apart, 7 mm middle to middle (were about 4 mm). The grip rows are drawn straight.
   - The outline (apart from the notches), the lace holes and the curved line from the thumb crotch to the right side are the same.
 - **What was deleted:** the four notches on the sides.
-- **Images:** `../../renders/16oz-palm-cardboard-template-101.06.png`, and `../../renders/16oz-palm-card-before-vs-after.png` (against the card it replaced)
+- **Images:** `../../archives/renders/16oz-palm-cardboard-template-101.06.png`, and `../../archives/renders/16oz-palm-card-before-vs-after.png` (against the card it replaced)
 
 ### `thumb-cardboard-pattern.dxf`
 
-- **Copy of:** `../archives/Laces Boxing 16OZ - thumb cardboard template 101.06% - gather, centre and strap lines - both hands, no lettering - studio top 10mm.dxf`
+- **Copy of:** `../../archives/dxf/Laces Boxing 16OZ - thumb cardboard template 101.06% - gather, centre and strap lines - both hands, no lettering - studio top 10mm.dxf`
 - **Since:** 2026-12-21; the first 16 oz Thumb card.
 - **What it is:** the outline of the left hand's `items/inside-thumb.dxf`, the Thumb's 2 holes scaled with it, and three 10 mm slots: where the gather stitch starts, 8 cm along the outer edge from the long tip; the centre of the thumb; and where the thumb strap goes, 1 cm further along.
 - **The centre mark** is 67.4% of the way along the outer edge, as on the 14 oz card. There it is beside a third hole, which the 16 oz Thumb doesn't have. It hasn't been checked on a sewn glove.
-- **Image:** `../../renders/16oz-thumb-cardboard-template-101.06.png`
+- **Image:** `../../archives/renders/16oz-thumb-cardboard-template-101.06.png`
 
 ## `latest/`
 

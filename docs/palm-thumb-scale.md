@@ -37,7 +37,7 @@ This doc covers the change to the 14 oz lace-up glove pattern that shrinks the F
 
 ## Background: the pieces and how they join
 
-The pattern is `dxf/archives/Laces Boxing 14OZ (1).dxf`, in inches. The pieces this change touches:
+The pattern is `archives/dxf/Laces Boxing 14OZ (1).dxf`, in inches. The pieces this change touches:
 
 | Piece | Role |
 | --- | --- |
@@ -52,8 +52,8 @@ Every piece has an outer (cut) line and an inner line about 0.2" in. Seams are l
 
 Two earlier fixes set up the files this change starts from. They're in [`../PATTERN-NOTES.md`](../PATTERN-NOTES.md); in short:
 
-1. **Front Palm rescale.** In the original drawing the palm notch was 6 mm longer than the Thumb edge sewn to it. This showed up when sewing: the Thumb didn't reach the end of the palm's curve. The palm alone was shrunk so the two edges matched, and saved as `dxf/archives/Laces Boxing 14OZ - palm 96%.dxf`. The Thumb was not changed. After this fix the Thumb was 0.6 mm longer than the notch, which is close enough to sew.
-2. **Cuff matched to the Chone.** The Chone Cuff was enlarged slightly (100.58%) so its top outer edge is exactly as long as the Chone's bottom outer edge (6.134"). Saved as `dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf`. The Palm, Thumb and Chone are identical to file 1.
+1. **Front Palm rescale.** In the original drawing the palm notch was 6 mm longer than the Thumb edge sewn to it. This showed up when sewing: the Thumb didn't reach the end of the palm's curve. The palm alone was shrunk so the two edges matched, and saved as `archives/dxf/Laces Boxing 14OZ - palm 96%.dxf`. The Thumb was not changed. After this fix the Thumb was 0.6 mm longer than the notch, which is close enough to sew.
+2. **Cuff matched to the Chone.** The Chone Cuff was enlarged slightly (100.58%) so its top outer edge is exactly as long as the Chone's bottom outer edge (6.134"). Saved as `archives/dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf`. The Palm, Thumb and Chone are identical to file 1.
 
 After those, one problem was still open: the palm was still wider than the back on the lace side. It stuck out past the Cuff's edge by 0.15" at the join, rising to 0.24" at the wrist.
 
@@ -91,7 +91,7 @@ There are two files with "palm 96%" in the name. We checked them entity by entit
 | Chone | identical |
 | Chone Cuff | slightly bigger in "cuff matched" (100.58%) |
 
-The earlier true-size print, `print/thumb-and-palm-A4.pdf`, and the piece PNGs were made from `palm 96%.dxf`. Since the Palm and Thumb are identical in both files, those prints still show exactly our 100%.
+The earlier true-size print, `archives/print/thumb-and-palm-A4.pdf`, and the piece PNGs were made from `palm 96%.dxf`. Since the Palm and Thumb are identical in both files, those prints still show exactly our 100%.
 
 We started from **`palm 96% cuff matched.dxf`**: it's the latest pattern, it has the original Chone, and its Cuff fits that Chone. That source file was only read, never changed.
 
@@ -163,7 +163,7 @@ Front Palm in red, Chone in black, Chone Cuff in blue.
 
 | 97% | 96% | 95% |
 | --- | --- | --- |
-| ![Palm at 97% over the original Chone and Cuff](../renders/palm-over-chone-with-cuff-97.png) | ![Palm at 96% over the original Chone and Cuff](../renders/palm-over-chone-with-cuff-96.png) | ![Palm at 95% over the original Chone and Cuff](../renders/palm-over-chone-with-cuff-95.png) |
+| ![Palm at 97% over the original Chone and Cuff](../archives/renders/palm-over-chone-with-cuff-97.png) | ![Palm at 96% over the original Chone and Cuff](../archives/renders/palm-over-chone-with-cuff-96.png) | ![Palm at 95% over the original Chone and Cuff](../archives/renders/palm-over-chone-with-cuff-95.png) |
 
 The Thumb isn't drawn on the overlays. Its fit is checked by the seam lengths above.
 
@@ -171,17 +171,17 @@ The Thumb isn't drawn on the overlays. Its fit is checked by the seam lengths ab
 
 Each test has a true-size A4 PDF: page 1 is the Front Palm, page 2 the Thumb.
 
-- `print/thumb-and-palm-97-A4.pdf`
-- `print/thumb-and-palm-96-A4.pdf`
-- `print/thumb-and-palm-95-A4.pdf`
+- `archives/print/thumb-and-palm-97-A4.pdf`
+- `archives/print/thumb-and-palm-96-A4.pdf`
+- `archives/print/thumb-and-palm-95-A4.pdf`
 
-They're made by `scripts/print_pdf.py`, the same as the original `print/thumb-and-palm-A4.pdf`. 1 drawing unit = 1 inch on paper. Each page has check rulers built from real units: 10" up the right margin and 25 cm up the left, plus 6" and 15 cm across on the Thumb page. They don't use the scale bar drawn in the DXF, which is wrong.
+They're made by `scripts/print_pdf.py`, the same as the original `archives/print/thumb-and-palm-A4.pdf`. 1 drawing unit = 1 inch on paper. Each page has check rulers built from real units: 10" up the right margin and 25 cm up the left, plus 6" and 15 cm across on the Thumb page. They don't use the scale bar drawn in the DXF, which is wrong.
 
 **Print at 100% / "Actual size", not "Fit to page".** Measure the rulers before cutting.
 
 ## A note on the PNG previews
 
-The piece images in `renders/` (`front-palm.png`, `thumb.png` and the rest) are previews, not true size. `render_pieces.py` makes every image 1200 px wide, whatever the size of the piece, so each image has its own scale: about 172 px per inch for the palm and 180 for the Thumb. Side by side, the Thumb preview looks about 5% too big compared to the palm. **That comes from the images, not the pattern.** Use the PDFs, or the measurements here, to compare sizes.
+The piece images in `archives/renders/` (`front-palm.png`, `thumb.png` and the rest) are previews, not true size. `render_pieces.py` makes every image 1200 px wide, whatever the size of the piece, so each image has its own scale: about 172 px per inch for the palm and 180 for the Thumb. Side by side, the Thumb preview looks about 5% too big compared to the palm. **That comes from the images, not the pattern.** Use the PDFs, or the measurements here, to compare sizes.
 
 ## Files
 
@@ -189,11 +189,11 @@ All new. Nothing existing was changed, apart from the README tables and `PATTERN
 
 | File | What it is |
 | --- | --- |
-| `dxf/archives/Laces Boxing 14OZ - palm+thumb 97%.dxf` | Pattern with Front Palm and Thumb at 97% |
-| `dxf/archives/Laces Boxing 14OZ - palm+thumb 96%.dxf` | The same at 96% |
-| `dxf/archives/Laces Boxing 14OZ - palm+thumb 95%.dxf` | The same at 95% |
-| `print/thumb-and-palm-97-A4.pdf` (and `-96`, `-95`) | True-size A4 print of the Palm and Thumb |
-| `renders/palm-over-chone-with-cuff-97.png` (and `-96`, `-95`) | The Palm over the original Chone and Cuff |
+| `archives/dxf/Laces Boxing 14OZ - palm+thumb 97%.dxf` | Pattern with Front Palm and Thumb at 97% |
+| `archives/dxf/Laces Boxing 14OZ - palm+thumb 96%.dxf` | The same at 96% |
+| `archives/dxf/Laces Boxing 14OZ - palm+thumb 95%.dxf` | The same at 95% |
+| `archives/print/thumb-and-palm-97-A4.pdf` (and `-96`, `-95`) | True-size A4 print of the Palm and Thumb |
+| `archives/renders/palm-over-chone-with-cuff-97.png` (and `-96`, `-95`) | The Palm over the original Chone and Cuff |
 | `scripts/scale_palm_thumb.py` | Scales the Palm and Thumb together; won't overwrite |
 
 ## How to rebuild
@@ -202,9 +202,9 @@ From the repo root. Add `uv run --with ezdxf --with matplotlib` in front if the 
 
 ```sh
 for p in 97 96 95; do
-  python scripts/scale_palm_thumb.py "dxf/archives/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "dxf/archives/Laces Boxing 14OZ - palm+thumb $p%.dxf" 0.$p
-  python scripts/print_pdf.py "dxf/archives/Laces Boxing 14OZ - palm+thumb $p%.dxf" print/thumb-and-palm-$p-A4.pdf
-  python scripts/overlay_palm.py "dxf/archives/Laces Boxing 14OZ - palm+thumb $p%.dxf" renders/palm-over-chone-with-cuff-$p.png
+  python scripts/scale_palm_thumb.py "archives/dxf/Laces Boxing 14OZ - palm 96% cuff matched.dxf" "archives/dxf/Laces Boxing 14OZ - palm+thumb $p%.dxf" 0.$p
+  python scripts/print_pdf.py "archives/dxf/Laces Boxing 14OZ - palm+thumb $p%.dxf" archives/print/thumb-and-palm-$p-A4.pdf
+  python scripts/overlay_palm.py "archives/dxf/Laces Boxing 14OZ - palm+thumb $p%.dxf" archives/renders/palm-over-chone-with-cuff-$p.png
 done
 ```
 

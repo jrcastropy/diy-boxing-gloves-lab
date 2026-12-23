@@ -7,7 +7,7 @@
 Both curves are measured along their path and drawn as straight bars starting
 at the same point, with a ruler and a zoomed view of the right-hand ends.
 
-Usage: python scripts/compare_thumb_seam.py "dxf/archives/Laces Boxing 14OZ (1).dxf" renders/thumb-seam-compare.png [palm_scale]
+Usage: python scripts/compare_thumb_seam.py "archives/dxf/Laces Boxing 14OZ (1).dxf" archives/renders/thumb-seam-compare.png [palm_scale]
 """
 import math
 import sys

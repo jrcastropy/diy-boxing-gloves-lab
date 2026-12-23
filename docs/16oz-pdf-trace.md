@@ -8,19 +8,19 @@ This is a **different glove** from the 14 oz pattern the rest of the repo is abo
 
 | | |
 | --- | --- |
-| Source | [`../print/695215123-boxing-glove-patterns.pdf`](../print/695215123-boxing-glove-patterns.pdf): the only copy the user has of this pattern |
-| Result | [`../dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf`](../dxf/archives/) |
+| Source | [`../print/source/16oz-boxing-glove-patterns.pdf`](../print/source/16oz-boxing-glove-patterns.pdf): the only copy the user has of this pattern |
+| Result | [`../archives/dxf/Laces Boxing 16OZ - traced from scanned PDF.dxf`](../archives/dxf/) |
 | Size | The same as the PDF printed at 100% ("actual size"). Units: inches. |
 | Made by | [`../scripts/pdf_scan_to_dxf.py`](../scripts/pdf_scan_to_dxf.py) |
-| Images | `renders/16oz-traced.png` (the DXF on its own), `renders/16oz-traced-over-scan.png` (traced lines over the stitched scan: red = solid, blue = dotted, green = holes) |
-| Status | The raw trace, in `dxf/archives/`. Committed and pushed to `main` on 2026-12-05 (commit `5fff93a`). The current 16 oz files, made from it by the steps below, are in [`../dxf/16oz/`](../dxf/16oz/README.md) since 2026-12-13. |
+| Images | `archives/renders/16oz-traced.png` (the DXF on its own), `archives/renders/16oz-traced-over-scan.png` (traced lines over the stitched scan: red = solid, blue = dotted, green = holes) |
+| Status | The raw trace, in `archives/dxf/`. Committed and pushed to `main` on 2026-12-05 (commit `5fff93a`). The current 16 oz files, made from it by the steps below, are in [`../dxf/16oz/`](../dxf/16oz/README.md) since 2026-12-13. |
 
 Rebuild it (refuses to overwrite, so move the old file away first):
 
 ```sh
 uv run --with pymupdf --with pillow --with numpy --with scipy --with scikit-image --with shapely --with ezdxf \
-  python scripts/pdf_scan_to_dxf.py print/695215123-boxing-glove-patterns.pdf \
-  "dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf" renders/16oz-traced-over-scan.png
+  python scripts/pdf_scan_to_dxf.py print/source/16oz-boxing-glove-patterns.pdf \
+  "archives/dxf/Laces Boxing 16OZ - traced from scanned PDF.dxf" archives/renders/16oz-traced-over-scan.png
 ```
 
 ## The source PDF
@@ -74,7 +74,7 @@ At the bar's size, a 16 oz glove would be smaller than the 14 oz one, which can'
 
 ### Where it was saved
 
-As [`../CLAUDE.md`](../CLAUDE.md) says for any new DXF: in `dxf/archives/` under a descriptive name, with a row in `dxf/archives/README.md`. Then the user was asked, word for word, "Do you want to make this the latest regular-printer file now? If yes, I will start creating copies." **No answer yet.**
+As [`../CLAUDE.md`](../CLAUDE.md) says for any new DXF: in `archives/dxf/` under a descriptive name, with a row in `archives/dxf/README.md`. Then the user was asked, word for word, "Do you want to make this the latest regular-printer file now? If yes, I will start creating copies." **No answer yet.**
 
 ## How the tracing works
 
@@ -132,7 +132,7 @@ How good it is: on the parts of the Chone where the cut line *is* in the scan, t
 | DXF lines inside the scan, distance to ink | Median 0 px. At most 7 px: these are the gaps between dashes. |
 | Cut lines | All 9 closed (8 pieces whose cut lines are complete in the scan, plus the Chone with its rebuilt edge) |
 | Holes | 20 of 3.95 mm: 18 on the palm (2 rows of 9), 2 on the inside thumb |
-| DXF on its own | Rendered (`renders/16oz-traced.png`) and looked over piece by piece |
+| DXF on its own | Rendered (`archives/renders/16oz-traced.png`) and looked over piece by piece |
 
 The scratch check scripts (coverage, join offsets, overlays) were in the session's temporary folder and weren't kept. The numbers above are what they gave.
 
@@ -163,17 +163,17 @@ The scratch check scripts (coverage, join offsets, overlays) were in the session
 
 ## Palm and Inside Thumb mirrored (2026-12-13)
 
-Laying the Palm over the Chone and Cuff (like `renders/palm-over-chone-with-cuff.png` for 14 oz) showed the Palm's thumb notch on the right while the Chone's thumb is on the left; the user confirmed the Palm and the Inside Thumb were in reverse. So both were mirrored left-to-right, each about the middle of its own bounding box (it stays in the same place on the sheet), labels kept readable, into a new file. Every piece is now drawn for one direction.
+Laying the Palm over the Chone and Cuff (like `archives/renders/palm-over-chone-with-cuff.png` for 14 oz) showed the Palm's thumb notch on the right while the Chone's thumb is on the left; the user confirmed the Palm and the Inside Thumb were in reverse. So both were mirrored left-to-right, each about the middle of its own bounding box (it stays in the same place on the sheet), labels kept readable, into a new file. Every piece is now drawn for one direction.
 
 | | |
 | --- | --- |
-| Result | `../dxf/archives/Laces Boxing 16OZ - palm and inside thumb mirrored.dxf` (the traced file is unchanged) |
+| Result | `../archives/dxf/Laces Boxing 16OZ - palm and inside thumb mirrored.dxf` (the traced file is unchanged) |
 | Made by | [`../scripts/mirror_pieces_16oz.py`](../scripts/mirror_pieces_16oz.py) |
-| Images | `renders/16oz-mirrored.png` (the sheet), `renders/16oz-palm-over-chone-with-cuff.png` (by `scripts/overlay_palm_16oz.py`) |
+| Images | `archives/renders/16oz-mirrored.png` (the sheet), `archives/renders/16oz-palm-over-chone-with-cuff.png` (by `scripts/overlay_palm_16oz.py`) |
 
 On the overlay: the Palm's bottom ends 0.25" above the Cuff's bottom; the Palm sticks out 0.34" past the Chone's right edge (that edge is the rebuilt one, so treat it loosely); the Cuff's top outer line (6.31") is 0.55" longer than the Chone's bottom inner line (5.76").
 
-**The Cuff was reversed too** (spotted by the user the same day). It is mirrored the same way in `../dxf/archives/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf`, which replaces the file above for all 16 oz work. All three images were redone from it. The overlay numbers above are unchanged, since the Cuff is mirrored about its own middle and the join centres it.
+**The Cuff was reversed too** (spotted by the user the same day). It is mirrored the same way in `../archives/dxf/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf`, which replaces the file above for all 16 oz work. All three images were redone from it. The overlay numbers above are unchanged, since the Cuff is mirrored about its own middle and the join centres it.
 
 That file was then superseded the same day by `Laces Boxing 16OZ - cuff follows chone.dxf` (see "Cuff follows the Chone" below), itself superseded by the 108.5% file below.
 
@@ -181,9 +181,9 @@ The Chone is much narrower than the 14 oz one (8.97" vs 12.20" wide): the 14 oz 
 
 ## Cuff follows the Chone (2026-12-13)
 
-On the overlay the Cuff's top (6.309") was wider than the Chone's bottom, and its right side slanted in while the Chone's right edge runs straight down. The user wanted the Cuff to follow the Chone's line on the right, as on the 14 oz (`renders/palm-over-chone-with-cuff-105.png`). Options tried as previews and turned down: scaling the whole Cuff to 97%; both Cuff sides following the Chone's sides; the left side following the Chone's lower-left edge or the line from its thumb bulge.
+On the overlay the Cuff's top (6.309") was wider than the Chone's bottom, and its right side slanted in while the Chone's right edge runs straight down. The user wanted the Cuff to follow the Chone's line on the right, as on the 14 oz (`archives/renders/palm-over-chone-with-cuff-105.png`). Options tried as previews and turned down: scaling the whole Cuff to 97%; both Cuff sides following the Chone's sides; the left side following the Chone's lower-left edge or the line from its thumb bulge.
 
-Result: `../dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf`, made by [`../scripts/reshape_cuff_16oz.py`](../scripts/reshape_cuff_16oz.py). Later scaled up (next section).
+Result: `../archives/dxf/Laces Boxing 16OZ - cuff follows chone.dxf`, made by [`../scripts/reshape_cuff_16oz.py`](../scripts/reshape_cuff_16oz.py). Later scaled up (next section).
 
 | | Before | After |
 | --- | --- | --- |
@@ -194,13 +194,13 @@ Result: `../dxf/archives/Laces Boxing 16OZ - cuff follows chone.dxf`, made by [`
 | Cuff left side | 0.059" inward per inch down | the same |
 | Cuff bottom / height / allowance | 5.824" / 4.355" / about 0.19" | 5.862" / 4.355" / 0.188" |
 
-The Outside Thumb's straight edge (4.899") matches the Chone's lower-left straight edge (4.900"), so that is where it is sewn: `renders/16oz-palm-over-chone-with-cuff-and-thumb.png` shows it there, tip on the Chone's bottom-left corner. It fits without mirroring. In the DXF it stays where it is on the sheet.
+The Outside Thumb's straight edge (4.899") matches the Chone's lower-left straight edge (4.900"), so that is where it is sewn: `archives/renders/16oz-palm-over-chone-with-cuff-and-thumb.png` shows it there, tip on the Chone's bottom-left corner. It fits without mirroring. In the DXF it stays where it is on the sheet.
 
 ## Chone, Outside Thumb and Cuff at 108.5% (2026-12-13)
 
 Laid over the Palm, the Chone looked too small for the two to work when sewn. Compared with the 14 oz Chone (one piece with its thumb), the 16 oz Chone with its Outside Thumb sewn on was 136.3 sq in against 128.8 (106%), and Chone ÷ Palm area was 2.17 against 2.13. The user then asked to scale the Chone, its thumb and the Cuff up until the Chone's bottom-right outer corner and the Cuff's top-right outer corner touch the Palm's right outer edge on the overlay (Palm pinned at the join's left end).
 
-That is **108.5%** (108.47% for the Chone corner, 108.51% for the Cuff corner; 0.003" apart). Result: `../dxf/archives/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf`, made by [`../scripts/scale_chone_16oz.py`](../scripts/scale_chone_16oz.py). The user found it too big; replaced by the widened file in the next section.
+That is **108.5%** (108.47% for the Chone corner, 108.51% for the Cuff corner; 0.003" apart). Result: `../archives/dxf/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf`, made by [`../scripts/scale_chone_16oz.py`](../scripts/scale_chone_16oz.py). The user found it too big; replaced by the widened file in the next section.
 
 | | Before | At 108.5% |
 | --- | --- | --- |
@@ -212,7 +212,7 @@ That is **108.5%** (108.47% for the Chone corner, 108.51% for the Cuff corner; 0
 
 The Palm, Inside Thumb, linings and Thumb Panel are not scaled. The Outside Thumb's straight edge still matches the Chone's lower-left edge (both scaled). The pieces stay clear of each other on the sheet (closest: the Cuff, 0.03" from the Chone lining), but the Chone now reaches past the traced sheet's right and top edges.
 
-Images: `renders/16oz-palm-over-chone-with-cuff.png`, `renders/16oz-palm-over-chone-with-cuff-and-thumb.png`, `renders/chone-14oz-vs-16oz.png`, `renders/palm-14oz-vs-16oz.png` (by `scripts/compare_14oz_16oz.py`), `renders/16oz-sheet.png`.
+Images: `archives/renders/16oz-palm-over-chone-with-cuff.png`, `archives/renders/16oz-palm-over-chone-with-cuff-and-thumb.png`, `archives/renders/chone-14oz-vs-16oz.png`, `archives/renders/palm-14oz-vs-16oz.png` (by `scripts/compare_14oz_16oz.py`), `archives/renders/16oz-sheet.png`.
 
 ## Chone and Cuff widened on the right instead (2026-12-13): the latest 16 oz file
 
@@ -222,7 +222,7 @@ The 108.5% version was too big. Instead, starting again from `Laces Boxing 16OZ 
 - Chone: left of x = 11.0" stays put, right of 13.4" moves the full amount, and across the middle of the rounded top the move eases in smoothly, so there is no step (a first try with two straight cuts beside the notch left a flat shoulder). The centre notch moves about half.
 - Cuff: everything right of its middle moves the full amount.
 
-Result: `../dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf`, made by [`../scripts/widen_right_16oz.py`](../scripts/widen_right_16oz.py). **This is the latest 16 oz file.**
+Result: `../archives/dxf/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf`, made by [`../scripts/widen_right_16oz.py`](../scripts/widen_right_16oz.py). **This is the latest 16 oz file.**
 
 | | Not widened | Widened 0.72" |
 | --- | --- | --- |
@@ -232,19 +232,19 @@ Result: `../dxf/archives/Laces Boxing 16OZ - chone and cuff widened 0.72in on th
 | Chone + Outside Thumb vs the 14 oz Chone | 106% | 115% |
 | Chone (with thumb) / Palm, area | 2.17 | 2.35 (14 oz: 2.13) |
 
-Images: `renders/16oz-widened-vs-not.png` (by `scripts/compare_16oz_versions.py`), `renders/16oz-palm-over-chone-with-cuff-and-thumb.png`, `renders/16oz-palm-over-chone-with-cuff.png`, `renders/chone-14oz-vs-16oz.png`, `renders/palm-14oz-vs-16oz.png`, `renders/16oz-sheet.png`.
+Images: `archives/renders/16oz-widened-vs-not.png` (by `scripts/compare_16oz_versions.py`), `archives/renders/16oz-palm-over-chone-with-cuff-and-thumb.png`, `archives/renders/16oz-palm-over-chone-with-cuff.png`, `archives/renders/chone-14oz-vs-16oz.png`, `archives/renders/palm-14oz-vs-16oz.png`, `archives/renders/16oz-sheet.png`.
 
 ## Leather cut and palm cardboard template (2026-12-13)
 
 The 14 oz cutting-file changes, made on the widened file:
 
-- **Leather cut**: `../dxf/archives/Laces Boxing 16OZ - leather cut - outer line only, 5mm join strips, cuff trimmed to palm.dxf` ([`../scripts/leather_cut_16oz.py`](../scripts/leather_cut_16oz.py)). Outer cut lines only.
+- **Leather cut**: `../archives/dxf/Laces Boxing 16OZ - leather cut - outer line only, 5mm join strips, cuff trimmed to palm.dxf` ([`../scripts/leather_cut_16oz.py`](../scripts/leather_cut_16oz.py)). Outer cut lines only.
   - 5 mm strips at both joins: below the Chone's bottom and above the Cuff's top, and along the Chone's lower-left edge and the Outside Thumb's straight edge (the thumb seam). Each strip has straight sides at its own piece's corners; a first try let the Chone's bottom strip run past the Cuff's left side.
   - The Cuff is joined **outer line to outer line** (the user's rule): its top outer line butts the Chone's bottom outer line and the strips make the seam. The pattern's own rule (Cuff on the Chone's inner line) puts it 4.8 mm higher.
   - The Cuff's bottom is cut 11.2 mm so it ends level with the Palm's bottom (6.3 mm with the pattern's rule).
-  - Images: `renders/16oz-leather-cut.png`, `renders/16oz-leather-cut-palm-over-chone.png` (`overlay_palm_16oz.py --cut` draws the Cuff as cut, so nothing shows below the Palm).
-- **Palm cardboard template**: `../dxf/archives/Laces Boxing 16OZ - palm cardboard template - no lettering - 2mm x 60mm slots - studio top 10mm.dxf` ([`../scripts/palm_template_16oz.py`](../scripts/palm_template_16oz.py)), the 14 oz card's rules. The 16 oz palm draws its marks as solid double lines (the 14 oz as dashes), and has one more line, a curve from the thumb crotch to the right side, which gets slots too. The palm's holes were mirrored with the piece, so their stored centres are in a flipped coordinate system: the script takes each hole's centre from its drawn points. Image: `renders/16oz-palm-cardboard-template-2mm-60mm.png`.
-- **Mats** (12" x 24", 10 mm from the edges and between pieces, moved for Studio, by `scripts/leather_cut.py layout`): `../dxf/archives/Laces Boxing 16OZ - leather cut - right hand - chone colour 12x24 - studio top 10mm edge 10mm gap.dxf` (Chone, Outside Thumb, Cuff, Thumb Panel) and `../dxf/archives/Laces Boxing 16OZ - leather cut - left hand - palm colour 12x24 - studio top 10mm edge 10mm gap.dxf` (Palm, Inside Thumb). Images: `renders/16oz-leather-cut-right-hand-chone-colour-12x24-10mm-edge-10mm-gap.png`, `renders/16oz-leather-cut-left-hand-palm-colour-12x24-10mm-edge-10mm-gap.png`. They were then given hands; see the next section.
+  - Images: `archives/renders/16oz-leather-cut.png`, `archives/renders/16oz-leather-cut-palm-over-chone.png` (`overlay_palm_16oz.py --cut` draws the Cuff as cut, so nothing shows below the Palm).
+- **Palm cardboard template**: `../archives/dxf/Laces Boxing 16OZ - palm cardboard template - no lettering - 2mm x 60mm slots - studio top 10mm.dxf` ([`../scripts/palm_template_16oz.py`](../scripts/palm_template_16oz.py)), the 14 oz card's rules. The 16 oz palm draws its marks as solid double lines (the 14 oz as dashes), and has one more line, a curve from the thumb crotch to the right side, which gets slots too. The palm's holes were mirrored with the piece, so their stored centres are in a flipped coordinate system: the script takes each hole's centre from its drawn points. Image: `archives/renders/16oz-palm-cardboard-template-2mm-60mm.png`.
+- **Mats** (12" x 24", 10 mm from the edges and between pieces, moved for Studio, by `scripts/leather_cut.py layout`): `../archives/dxf/Laces Boxing 16OZ - leather cut - right hand - chone colour 12x24 - studio top 10mm edge 10mm gap.dxf` (Chone, Outside Thumb, Cuff, Thumb Panel) and `../archives/dxf/Laces Boxing 16OZ - leather cut - left hand - palm colour 12x24 - studio top 10mm edge 10mm gap.dxf` (Palm, Inside Thumb). Images: `archives/renders/16oz-leather-cut-right-hand-chone-colour-12x24-10mm-edge-10mm-gap.png`, `archives/renders/16oz-leather-cut-left-hand-palm-colour-12x24-10mm-edge-10mm-gap.png`. They were then given hands; see the next section.
 
 ## Left and right hands, `dxf/16oz/` (2026-12-13)
 
@@ -260,7 +260,7 @@ The user asked for the 16 oz to be laid out like the 14 oz: `dxf/` now has `14oz
 
 ## Thumb seam, outer to outer (2026-12-13)
 
-Like the 14 oz check (`renders/thumb-seam-compare.png`), but outer line to outer line as the user asked, measured along the curve. The Inside Thumb's hooked edge has the notch's shape, so it is the edge compared.
+Like the 14 oz check (`archives/renders/thumb-seam-compare.png`), but outer line to outer line as the user asked, measured along the curve. The Inside Thumb's hooked edge has the notch's shape, so it is the edge compared.
 
 | | Length |
 | --- | --- |
@@ -271,7 +271,7 @@ Like the 14 oz check (`renders/thumb-seam-compare.png`), but outer line to outer
 
 **Superseded 2026-12-21:** this compares cut edges. At the stitch line, 5 mm in, the Inside Thumb was 9.3 mm short, so it is now 106.5% (see [`../dxf/16oz/README.md`](../dxf/16oz/README.md)).
 
-Image: `renders/16oz-thumb-seam-compare.png`, made by `scripts/compare_thumb_seam_16oz.py`.
+Image: `archives/renders/16oz-thumb-seam-compare.png`, made by `scripts/compare_thumb_seam_16oz.py`.
 
 ## Open questions
 
@@ -282,12 +282,12 @@ Image: `renders/16oz-thumb-seam-compare.png`, made by `scripts/compare_thumb_sea
 
 | File | Change |
 | --- | --- |
-| `print/695215123-boxing-glove-patterns.pdf` | Added by the user (the source) |
-| `dxf/archives/Laces Boxing 16OZ - traced from scanned PDF.dxf` | New: the traced pattern |
-| `dxf/archives/README.md` | New row for it in "All files" |
+| `print/source/16oz-boxing-glove-patterns.pdf` | Added by the user (the source) |
+| `archives/dxf/Laces Boxing 16OZ - traced from scanned PDF.dxf` | New: the traced pattern |
+| `archives/dxf/README.md` | New row for it in "All files" |
 | `scripts/pdf_scan_to_dxf.py` | New: the tracing script |
 | `scripts/README.md` | New section "Importing a scanned pattern", and its command under "Commands" |
-| `renders/16oz-traced.png`, `renders/16oz-traced-over-scan.png` | New images |
+| `archives/renders/16oz-traced.png`, `archives/renders/16oz-traced-over-scan.png` | New images |
 | `docs/16oz-pdf-trace.md` | This doc |
 | `docs/README.md`, `print/README.md` | A row each pointing here |
 

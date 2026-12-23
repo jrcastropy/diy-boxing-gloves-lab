@@ -6,7 +6,7 @@ from pathlib import Path
 from render_pieces import poly
 from join_chone_cuff import horizontal_edge
 ROOT = Path(__file__).resolve().parent.parent
-doc = ezdxf.readfile(ROOT / "dxf" / "archives" / "Laces Boxing 14OZ - palm 96% cuff matched.dxf"); db = doc.entitydb
+doc = ezdxf.readfile(ROOT / "archives" / "dxf" / "Laces Boxing 14OZ - palm 96% cuff matched.dxf"); db = doc.entitydb
 ch = Polygon(poly(db["96"])); cho = Polygon(poly(db["95"]))
 bx0, bx1, by = horizontal_edge(db["96"], "bottom")
 seam = ch.exterior.difference(LineString([(bx0-1e-3,by),(bx1+1e-3,by)]).buffer(1e-3))
@@ -40,4 +40,4 @@ for ax, s in zip(axs, (1.0, 1.10, 1.15, 1.20)):
     ax.text(co.bounds[0], co.bounds[1]-0.6, f"Chone outer {W:.2f}\" x {H:.2f}\"", fontsize=10)
     print(s, round(g,2), round(float(np.median(d)),2), round(W,2), round(H,2))
 fig.suptitle("Foam Mould 1 (orange, flipped to match) laid inside the Chone stitch line. Dots = room left on the seam to wrap over the 2\" foam edge: red 0\", yellow 1\", green 2\"+", fontsize=12)
-fig.tight_layout(rect=(0, 0, 1, 0.93)); fig.savefig(ROOT / "renders" / "chone-vs-mould1.png", dpi=90, facecolor="white")
+fig.tight_layout(rect=(0, 0, 1, 0.93)); fig.savefig(ROOT / "archives" / "renders" / "chone-vs-mould1.png", dpi=90, facecolor="white")

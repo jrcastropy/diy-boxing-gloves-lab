@@ -6,15 +6,15 @@ The Mould 1 outline was refitted as one smooth ("fair") curve plus one straight 
 
 | | Before | After |
 | --- | --- | --- |
-| File | `dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - edited.dxf` | `dxf/archives/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf` |
+| File | `archives/dxf/Laces Boxing 14OZ - mould1 minified chone - edited - edited.dxf` | `archives/dxf/Laces Boxing 14OZ - mould1 minified chone - edited - smoothed all.dxf` |
 | Outline (piece `320`) | 486 tiny curves | 172 smooth curves + 1 straight edge |
 | Joins that bend | 18 kinks over 2°, the worst 14.6° | only the 2 bottom corners |
 | Area | 81.603 sq in | 81.659 sq in (+0.07%) |
 | Largest move | | 0.053", on the thumb's top edge near the crotch |
 
-Only piece `320` changed. Every other piece, label and notch in the file is unchanged. Before/after picture: `renders/mould1-edited-smoothed-all.png` (old line red, new line green, drawn mirrored as the viewer shows it). Committed in `b3ee990`.
+Only piece `320` changed. Every other piece, label and notch in the file is unchanged. Before/after picture: `archives/renders/mould1-edited-smoothed-all.png` (old line red, new line green, drawn mirrored as the viewer shows it). Committed in `b3ee990`.
 
-An earlier pass smoothed only the finger edge: `... - edited - smoothed.dxf`, picture `renders/mould1-edited-smoothed.png`. The method was the same, applied to one 5.94" stretch.
+An earlier pass smoothed only the finger edge: `... - edited - smoothed.dxf`, picture `archives/renders/mould1-edited-smoothed.png`. The method was the same, applied to one 5.94" stretch.
 
 ## Why the outline was bumpy
 
@@ -32,7 +32,7 @@ The outline was read as its exact Bézier chain (`entity_chain` in `scripts/dxf_
 
 - the angle between the curve arriving at it and the curve leaving it;
 - whether each piece is a straight line;
-- whether its start point is still the one in the original DXF, `dxf/archives/Laces Boxing 14OZ - mould1 minified chone.dxf`.
+- whether its start point is still the one in the original DXF, `archives/dxf/Laces Boxing 14OZ - mould1 minified chone.dxf`.
 
 That gave three kinds of places:
 
