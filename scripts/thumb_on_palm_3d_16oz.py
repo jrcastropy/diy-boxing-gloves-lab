@@ -1,7 +1,7 @@
 """The clean 3D view of only the Palm and Thumb, cut edges flush, for the 16 oz.
 
 Made from the saved 14 oz page viewer/thumb-stitched-3d-palm-and-thumb.html, with the 16 oz
-pieces and a switch between the Thumb now (106.5%) and the one before 2026-12-21. A Thumb that is too short
+pieces and a switch between the current Thumb and the shorter one before it. A Thumb that is too short
 is not stretched: it starts at the wrist corner and the stitch line it can't reach is red.
 
 Usage: python scripts/thumb_on_palm_3d_16oz.py viewer/thumb-stitched-3d-16oz-palm-and-thumb.html

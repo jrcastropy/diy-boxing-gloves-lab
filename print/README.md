@@ -12,7 +12,7 @@ All are for the left hand; flip the paper over for the right. The leather pieces
 | `chone-thumb.pdf` | `outside-thumb.pdf` | 1 |
 | `chone-cuff.pdf` | `cuff.pdf` | 1 |
 | `thumb-strap.pdf` | `thumb-strap.pdf` | 1 |
-| `mould-1.pdf` (3 pages), `mould-2.pdf` (2), `cuff-mould.pdf` (1): the foam moulds at 108.3% | none in the 16 oz pattern | |
+| `mould-1.pdf` (3 pages), `mould-2.pdf` (2), `cuff-mould.pdf` (1): the foam moulds | none in the 16 oz pattern | |
 
 The palm and thumb are printed from the cardboard patterns, which have the same outline as the leather pieces.
 
@@ -24,7 +24,7 @@ To redraw them after the current DXFs change (all but the moulds), from the repo
 uv run --with ezdxf --with shapely --with matplotlib python scripts/make_prints.py
 ```
 
-The moulds come from `scripts/print_free.py` and `archives/dxf/Laces Boxing 14OZ - foam moulds 108.3% - left hand.dxf`.
+The moulds come from `scripts/print_free.py` and the 14 oz foam moulds DXF in `archives/dxf/`.
 
 | Source file | What it is |
 | --- | --- |

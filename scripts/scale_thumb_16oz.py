@@ -1,7 +1,7 @@
 """Make the 16 oz Inside Thumb bigger so it reaches both corners of the Palm's notch when sewn
 5 mm from the edge (the 14 oz rule: 2 mm longer than the notch at the stitch line).
 
-The size comes from thumb_seam_page_16oz.py's fitted(): 106.53%. The whole Inside Thumb is
+The size comes from thumb_seam_page_16oz.py's fitted(). The whole Inside Thumb is
 scaled evenly; no other piece changes shape.
 
 sheet: a full right-hand sheet. Outline, inner line, holes and lettering are scaled about the

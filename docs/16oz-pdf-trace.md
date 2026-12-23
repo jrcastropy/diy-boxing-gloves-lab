@@ -54,7 +54,7 @@ The scale bar on page 1 has an inch half and a cm half, and they disagree with e
 | Inch ticks | 168.84 px apart (very even: 168.75–168.87) | 1.107" at the PDF's size |
 | cm ticks | 78.93 px apart | 0.4675 of an "inch" tick = 1.19 cm; 19% off the inch half |
 
-The 14 oz pattern from the same designer has the same faulty bar (see "Scale bar warning" in [`../PATTERN-NOTES.md`](../PATTERN-NOTES.md)): its cm/inch tick ratio is 0.532/1.137 = 0.468, the same as here. So the bar was ignored, and the pieces were compared with the 14 oz pattern, which the user has already built real gloves from:
+The 14 oz pattern from the same designer has the same faulty bar (the original drawing's inch and cm ticks disagree): its cm/inch tick ratio is 0.532/1.137 = 0.468, the same as here. So the bar was ignored, and the pieces were compared with the 14 oz pattern, which the user has already built real gloves from:
 
 | | This PDF at the PDF's size | At the inch bar's size | 14 oz pattern |
 | --- | --- | --- | --- |
@@ -159,7 +159,7 @@ The scratch check scripts (coverage, join offsets, overlays) were in the session
 - **Labels** are plain MTEXT in the default font, smaller and lighter than the bold lettering on the PDF.
 - **Notches** are only 3–5 px wide in the scan (under 1 mm), so in the DXF they're traced as narrow U shapes, not clean slits.
 - **One hand:** the pattern is drawn for one hand only; which one hasn't been worked out. The 14 oz sheets have separate left and right versions (`scripts/mirror_hand.py`).
-- **No cutting files** have been made from it (no mats, no `items/`, no 105% Thumb). The 14 oz rule that the Thumb is 105% on the cutting machine was found on the 14 oz glove. Don't assume it carries over to this pattern's thumb pieces without asking.
+- **No cutting files** have been made from it (no mats, no `items/`).
 
 ## Palm and Inside Thumb mirrored (2026-12-13)
 
@@ -175,7 +175,7 @@ On the overlay: the Palm's bottom ends 0.25" above the Cuff's bottom; the Palm s
 
 **The Cuff was reversed too** (spotted by the user the same day). It is mirrored the same way in `../archives/dxf/Laces Boxing 16OZ - palm, inside thumb and cuff mirrored.dxf`, which replaces the file above for all 16 oz work. All three images were redone from it. The overlay numbers above are unchanged, since the Cuff is mirrored about its own middle and the join centres it.
 
-That file was then superseded the same day by `Laces Boxing 16OZ - cuff follows chone.dxf` (see "Cuff follows the Chone" below), itself superseded by the 108.5% file below.
+That file was then superseded the same day by `Laces Boxing 16OZ - cuff follows chone.dxf` (see "Cuff follows the Chone" below), itself superseded by the widened file below.
 
 The Chone is much narrower than the 14 oz one (8.97" vs 12.20" wide): the 14 oz Chone includes the back of the thumb, while the 16 oz thumb is its own pieces. The user noted (2026-12-13) that the Chone is smaller, and lining the Palm up differently doesn't change that.
 
@@ -196,27 +196,9 @@ Result: `../archives/dxf/Laces Boxing 16OZ - cuff follows chone.dxf`, made by [`
 
 The Outside Thumb's straight edge (4.899") matches the Chone's lower-left straight edge (4.900"), so that is where it is sewn: `archives/renders/16oz-palm-over-chone-with-cuff-and-thumb.png` shows it there, tip on the Chone's bottom-left corner. It fits without mirroring. In the DXF it stays where it is on the sheet.
 
-## Chone, Outside Thumb and Cuff at 108.5% (2026-12-13)
+## Chone and Cuff widened on the right (2026-12-13): the latest 16 oz file
 
-Laid over the Palm, the Chone looked too small for the two to work when sewn. Compared with the 14 oz Chone (one piece with its thumb), the 16 oz Chone with its Outside Thumb sewn on was 136.3 sq in against 128.8 (106%), and Chone ÷ Palm area was 2.17 against 2.13. The user then asked to scale the Chone, its thumb and the Cuff up until the Chone's bottom-right outer corner and the Cuff's top-right outer corner touch the Palm's right outer edge on the overlay (Palm pinned at the join's left end).
-
-That is **108.5%** (108.47% for the Chone corner, 108.51% for the Cuff corner; 0.003" apart). Result: `../archives/dxf/Laces Boxing 16OZ - chone, outside thumb and cuff 108.5%.dxf`, made by [`../scripts/scale_chone_16oz.py`](../scripts/scale_chone_16oz.py). The user found it too big; replaced by the widened file in the next section.
-
-| | Before | At 108.5% |
-| --- | --- | --- |
-| Chone | 8.97" x 15.74" | 9.74" x 17.08" |
-| Cuff (top outer edge) | 6.119" x 4.355" | 6.640" x 4.725" |
-| Outside Thumb | 6.75" x 6.07" | 7.32" x 6.59" |
-| Chone + Outside Thumb, area | 136.3 sq in (106% of the 14 oz Chone) | 160.5 sq in (125%) |
-| Chone (with thumb) ÷ Palm, area | 2.17 (14 oz: 2.13) | 2.56 |
-
-The Palm, Inside Thumb, linings and Thumb Panel are not scaled. The Outside Thumb's straight edge still matches the Chone's lower-left edge (both scaled). The pieces stay clear of each other on the sheet (closest: the Cuff, 0.03" from the Chone lining), but the Chone now reaches past the traced sheet's right and top edges.
-
-Images: `archives/renders/16oz-palm-over-chone-with-cuff.png`, `archives/renders/16oz-palm-over-chone-with-cuff-and-thumb.png`, `archives/renders/chone-14oz-vs-16oz.png`, `archives/renders/palm-14oz-vs-16oz.png` (by `scripts/compare_14oz_16oz.py`), `archives/renders/16oz-sheet.png`.
-
-## Chone and Cuff widened on the right instead (2026-12-13): the latest 16 oz file
-
-The 108.5% version was too big. Instead, starting again from `Laces Boxing 16OZ - cuff follows chone.dxf`, the Chone and Cuff are widened on their right side only, so everything on the left (the thumb side, the Outside Thumb), the Palm and all heights stay the same.
+Starting from `Laces Boxing 16OZ - cuff follows chone.dxf`, the Chone and Cuff are widened on their right side only, so everything on the left (the thumb side, the Outside Thumb), the Palm and all heights stay the same.
 
 - 0.52" brings the Chone's bottom-right and the Cuff's top-right outer corners onto the Palm's right outer edge on the overlay (0.5184" / 0.5210"). Previews were made at that, at +1 cm (too much) and at +0.5 cm; the user chose **+0.5 cm: 0.7166" (18.2 mm) in all**.
 - Chone: left of x = 11.0" stays put, right of 13.4" moves the full amount, and across the middle of the rounded top the move eases in smoothly, so there is no step (a first try with two straight cuts beside the notch left a flat shoulder). The centre notch moves about half.
@@ -229,7 +211,6 @@ Result: `../archives/dxf/Laces Boxing 16OZ - chone and cuff widened 0.72in on th
 | Chone | 8.97" x 15.74", 112.8 sq in | 9.69" x 15.74", 124.0 sq in |
 | Cuff | 6.12" x 4.36", 26.1 sq in | 6.84" x 4.36", 29.2 sq in |
 | Join's right corners vs Palm's right edge | 0.52" inside | 0.24" outside |
-| Chone + Outside Thumb vs the 14 oz Chone | 106% | 115% |
 | Chone (with thumb) / Palm, area | 2.17 | 2.35 (14 oz: 2.13) |
 
 Images: `archives/renders/16oz-widened-vs-not.png` (by `scripts/compare_16oz_versions.py`), `archives/renders/16oz-palm-over-chone-with-cuff-and-thumb.png`, `archives/renders/16oz-palm-over-chone-with-cuff.png`, `archives/renders/chone-14oz-vs-16oz.png`, `archives/renders/palm-14oz-vs-16oz.png`, `archives/renders/16oz-sheet.png`.
@@ -267,9 +248,9 @@ Like the 14 oz check (`archives/renders/thumb-seam-compare.png`), but outer line
 | 16 oz Palm notch, outer line, corner to corner | 6.317" (160.4 mm) |
 | 16 oz Inside Thumb hooked edge, outer line, tip to tip | 6.443" (163.7 mm) |
 | **Difference** | **Inside Thumb 0.126" (3.2 mm) longer** |
-| For comparison, 14 oz printer files, same way: Palm notch at 96% vs Thumb at 100% | 6.096" vs 6.282": Thumb 0.186" (4.7 mm) longer |
+| For comparison, 14 oz printer files, same way: Palm notch vs Thumb | 6.096" vs 6.282": Thumb 0.186" (4.7 mm) longer |
 
-**Superseded 2026-12-21:** this compares cut edges. At the stitch line, 5 mm in, the Inside Thumb was 9.3 mm short, so it is now 106.5% (see [`../dxf/16oz/README.md`](../dxf/16oz/README.md)).
+**Superseded 2026-12-21:** this compares cut edges. At the stitch line, 5 mm in, the Inside Thumb was 9.3 mm short, so it was made bigger (see [`../dxf/16oz/README.md`](../dxf/16oz/README.md)).
 
 Image: `archives/renders/16oz-thumb-seam-compare.png`, made by `scripts/compare_thumb_seam_16oz.py`.
 

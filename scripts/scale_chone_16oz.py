@@ -1,9 +1,9 @@
 """Scale the 16 oz Chone, Outside Thumb and Cuff together, so the Chone gets bigger than
 the Palm by the amount the user asked for.
 
-Default 108.5%: on the Palm-over-Chone overlay (overlay_palm_16oz.py, Palm pinned at the
+The default: on the Palm-over-Chone overlay (overlay_palm_16oz.py, Palm pinned at the
 join's left end) this puts the Chone's bottom-right outer corner and the Cuff's top-right
-outer corner on the Palm's right outer edge (108.47% and 108.51%; 0.003" apart).
+outer corner on the Palm's right outer edge.
 
 Each piece is scaled uniformly, everything inside it included (stitch line, notches,
 label), about a fixed point chosen so it stays clear of the other pieces on the sheet:

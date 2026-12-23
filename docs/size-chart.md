@@ -50,7 +50,7 @@ The Thumb and Chone thumb are left out: they're drawn at different angles in the
 
 ## Foam moulds
 
-14 oz only, at 108.3% to go with the cutting-machine leather. The 16 oz pattern has none.
+14 oz only, sized to go with the cutting-machine leather. The 16 oz pattern has none.
 
 | Mould | mm | inches |
 | --- | --- | --- |

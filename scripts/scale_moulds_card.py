@@ -7,8 +7,8 @@ card: scales a palm cardboard template as a whole (outline, slots and holes), tu
   given angle and puts its top-left 10 mm in from the mat's top-left for Silhouette Studio.
 
 Usage:
-  python scripts/scale_moulds_card.py moulds <regular-printer.dxf> <new.dxf> 1.083
-  python scripts/scale_moulds_card.py card <palm-cardboard-pattern.dxf> <new.dxf> 1.083 [turn deg=0]
+  python scripts/scale_moulds_card.py moulds <regular-printer.dxf> <new.dxf> <factor>
+  python scripts/scale_moulds_card.py card <palm-cardboard-pattern.dxf> <new.dxf> <factor> [turn deg=0]
 Refuses to overwrite.
 """
 import math

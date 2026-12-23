@@ -1,8 +1,7 @@
 """Overlay picture: the palm over the Chone, 14 oz before the upscale / current 14 oz / current 16 oz.
 
 "Before the upscale" is the 14 oz cutting-machine files as they were until 2026-12-19, read
-from git (OLD_COMMIT): before the 108.3%, the +1.2% on the Chone and Cuff, the bigger Thumb
-and the Cuff cut level with the palm.
+from git (OLD_COMMIT).
 
 Cut (outer) lines only, true size, left as cut. Every version has the palm's lower
 thumb-notch corner at 0,0, on the end of the Chone and Cuff join.
@@ -45,7 +44,7 @@ OLD = [NOW + c + "-colour.dxf" for c in ("chone", "palm")]
 SHEET16 = "archives/dxf/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf"
 CUT16 = "archives/dxf/Laces Boxing 16OZ - leather cut - outer line only, 5mm join strips, cuff trimmed to palm.dxf"
 MATS16 = ["dxf/16oz/left/cutting-machine/left-cutting-machine-%s-colour.dxf" % c for c in ("chone", "palm")]
-SIZE16 = 1.010648  # the 16 oz files against the widened sheet since 2026-12-21: the Palm is 3 mm longer
+SIZE16 = 1.010648  # brings the archived 16 oz sheet and leather cut to the current size
 STRIP_OLD, STRIP = 5, 5 * 1.083 * 1.012  # mm, the 14 oz join strip before and after the upscale
 
 

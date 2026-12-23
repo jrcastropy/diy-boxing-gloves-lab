@@ -4,7 +4,7 @@ Each piece (one layer) is scaled uniformly about the centre of its own box. The
 pieces may then be too close together or off the mat: lay the result out again
 with pack_mat.py before cutting.
 
-Usage: python scripts/scale_mat.py "<mat>.dxf" "<new>.dxf" <factor, e.g. 1.083> [layer to leave alone ...]
+Usage: python scripts/scale_mat.py "<mat>.dxf" "<new>.dxf" <factor> [layer to leave alone ...]
 Refuses to overwrite.
 """
 import sys

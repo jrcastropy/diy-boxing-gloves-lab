@@ -2,7 +2,7 @@
 
 Leather pieces: dxf/<size>/left/cutting-machine/items/ (the right hand is checked to be the
 same size). Cards: dxf/<size>/cardboard_patterns/. 14 oz foam moulds: the archived
-"foam moulds 108.3%" DXF, skipped with a note if archives/ isn't there. Width x height of the
+DXF (MOULDS below), skipped with a note if archives/ isn't there. Width x height of the
 cut line, with the piece upright as in images/<size>/items/. Overwrites the chart.
 
 Usage, from the repo's root:
@@ -79,7 +79,7 @@ These are the **cutting-machine sizes**, which are also the sizes of the prints 
     for oz in got:
         for c in ("palm", "thumb"):
             out.append(f"| {oz[:2]} oz {c} | {cells(measure(f'dxf/{oz}/cardboard_patterns/{c}-cardboard-pattern.dxf', CARD_TURN[oz][c]))} |")
-    out += ["\n## Foam moulds\n", "14 oz only, at 108.3% to go with the cutting-machine leather. The 16 oz pattern has none.\n"]
+    out += ["\n## Foam moulds\n", "14 oz only, sized to go with the cutting-machine leather. The 16 oz pattern has none.\n"]
     if MOULDS.exists():
         db = ezdxf.readfile(MOULDS).entitydb
         out += ["| Mould | mm | inches |", "| --- | --- | --- |"]

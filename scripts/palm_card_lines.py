@@ -1,6 +1,6 @@
 """Add the user's marking lines to the 14 oz palm cardboard template.
 
-Takes the 108.3% palm card and a left-hand regular-printer sheet (for the exact stitch
+Takes the plain palm card and a left-hand regular-printer sheet (for the exact stitch
 lines), and changes only the cuts on layer "template-marks"; the outline is untouched.
 All slots are as wide as the card's own. Directions below are with the fingertips up.
 
@@ -27,7 +27,7 @@ from shapely.ops import substring, unary_union
 import palm_template as pt
 
 IN = 25.4
-SW = 2.166  # slot width, mm (the card's 2 mm at 108.3%)
+SW = 2.166  # slot width, mm (the card's own)
 R = SW / 2
 SPACE, EDGE = 5, 3  # card between double rows; card left at the edge
 GAP = SPACE + SW

@@ -30,16 +30,12 @@ The pages load three.js 0.128.0 and delaunator 5.0.1 from a CDN, so they need in
 | 14 oz, left hand | Cut edge | Stitch line, 5 mm in |
 | --- | --- | --- |
 | Palm notch | 167.7 mm | 172.6 mm |
-| Thumb before 2026-12-20 | 169.6 mm | 158.0 mm: 14.6 mm short |
-| Thumb now, upscaled to fit | 186.1 mm | 174.6 mm: reaches, 2 mm spare |
+| Thumb | 186.1 mm | 174.6 mm: reaches, 2 mm spare |
 
 | 16 oz | Cut edge | Stitch line, 5 mm in |
 | --- | --- | --- |
 | Palm notch | 161.8 mm | 165.6 mm |
-| Inside Thumb without the 106.5% | 165.4 mm | 156.4 mm: 9.2 mm short |
-| Inside Thumb now, 106.5% | 176.2 mm | 167.9 mm: reaches, 2 mm spare |
-
-All at the 16 oz glove's current size, 101.06% of the traced pattern.
+| Inside Thumb | 176.2 mm | 167.9 mm: reaches, 2 mm spare |
 
 ## How it works
 

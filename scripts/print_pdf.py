@@ -1,6 +1,6 @@
 """Make a true-scale A4 PDF of the Front Palm and the Thumb for printing.
 
-Page 1: Front Palm (from whichever DXF you pass, e.g. the 96% file).
+Page 1: Front Palm (from whichever DXF you pass).
 Page 2: Thumb.
 
 The check rulers are generated here from real units (1 in = 25.4 mm, A4 = 210 x 297 mm).

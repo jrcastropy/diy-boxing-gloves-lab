@@ -8,7 +8,7 @@ Published copy: https://claude.ai/artifact/Sob4uzRvaSiBrHewQNi3YW
 
 ## Why it's 3D
 
-Comparing the Chone and the moulds flat (see `PATTERN-NOTES.md` and `archives/renders/chone-mould-relation.png`) gives a gap of about 0.9" on average and 1.44" at the fingertips. But the glove isn't flat. The fingers curl and the thumb folds in, and when a stack of layers bends, the outer layer goes around a bigger curve than the inner one.
+Comparing the Chone and the moulds flat (see `archives/renders/chone-mould-relation.png`) gives a gap of about 0.9" on average and 1.44" at the fingertips. But the glove isn't flat. The fingers curl and the thumb folds in, and when a stack of layers bends, the outer layer goes around a bigger curve than the inner one.
 
 The Chone is the outermost layer, so it uses up more of its length going around each bend than the foam does. That leaves less leather to wrap down the foam edge. The flat comparison can't show this. The 3D model can.
 
@@ -249,7 +249,7 @@ This is the number the page is built for. It's worked out for every leather item
 
 ### Chone size
 
-The Chone's **Size** (in Items) scales its flat points and stitch line about the origin (the middle of the wrist edge). This is the same pivot `scale_chone.py` uses, so the sizes match the 105–120% DXFs. Changing it re-runs the Chone setup: the edge-wrap distances, the triangle lookup grid, the stitch-point positions and the moving part of every bend line that bends the Chone.
+The Chone's **Size** (in Items) scales its flat points and stitch line about the origin (the middle of the wrist edge). This is the same pivot `scale_chone.py` uses. Changing it re-runs the Chone setup: the edge-wrap distances, the triangle lookup grid, the stitch-point positions and the moving part of every bend line that bends the Chone.
 
 ### Placing the pieces
 

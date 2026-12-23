@@ -16,7 +16,7 @@ Libraries: `ezdxf` and `matplotlib` for all of them. Some also need `shapely`, `
 | `overlay_palm_16oz.py` | The same for the 16 oz DXF (use the mirrored one): picks the pieces by where they sit on the sheet (its outlines are split into several splines), joins the Cuff to the Chone, and puts the Palm's notch corner on the join's left end. Optional scale; `--thumb` also lays the Outside Thumb on the Chone's lower-left edge. |
 | `mirror_pieces_16oz.py` | (also `sheet`: mirrors the whole 16 oz sheet for the other hand, labels kept readable) Mirrors the 16 oz pieces you name (`palm`, `inside-thumb`, `cuff`) left-to-right in place (labels kept readable), so every piece of the traced sheet is drawn for the same direction. Refuses to overwrite. |
 | `reshape_cuff_16oz.py` | Makes the 16 oz Cuff follow the Chone: squares off the Chone's bottom-right corner, then redraws the Cuff with its top as long as the Chone's bottom, its right side carrying on from the Chone's right edge, its own left-side slope and height, and the inner line at its old allowance. Changes the lines in place (same handles). Refuses to overwrite. |
-| `scale_chone_16oz.py` | Scales the 16 oz Chone, Outside Thumb and Cuff together (default 108.5%, so the join's right corners land on the Palm's right edge), each about a point that keeps it clear of the other pieces on the sheet. Refuses to overwrite. |
+| `scale_chone_16oz.py` | Scales the 16 oz Chone, Outside Thumb and Cuff together (by default so the join's right corners land on the Palm's right edge), each about a point that keeps it clear of the other pieces on the sheet. Refuses to overwrite. |
 | `widen_right_16oz.py` | Widens the 16 oz Chone and Cuff on their right side only (the extra width eases in across the middle of the Chone's rounded top), so everything on the left and every height stays the same. Default amount: what brings the join's right corners onto the Palm's right edge on the overlay; or give inches. Refuses to overwrite. |
 | `compare_16oz_versions.py` | Draws several 16 oz versions' Chone, Cuff and Outside Thumb over each other, joined as sewn, with sizes. |
 | `leather_cut_16oz.py` | 16 oz leather cut (lay it out on mats with `leather_cut.py layout`, which names its outputs "Laces Boxing 16OZ" / `archives/renders/16oz-...` for a 16 oz source): outer cut lines only, 5 mm join strips (Chone/Cuff, Chone/Outside Thumb), Cuff bottom cut to the Palm's with the Cuff joined outer to outer. Refuses to overwrite. |
@@ -26,9 +26,9 @@ Libraries: `ezdxf` and `matplotlib` for all of them. Some also need `shapely`, `
 | `palm_template_16oz.py` | 16 oz Palm cardboard marking template (the 14 oz `palm_template.py` rules on the 16 oz lines). Refuses to overwrite. |
 | `compare_14oz_16oz.py` | Draws the 14 oz and 16 oz pieces over each other with sizes: Chone (16 oz with its Outside Thumb sewn on) and Palm. |
 | `compare_palm_over_chone.py` | Overlays the palm over the Chone, as cut and joined: 14 oz before the 2026-12-19 upscale (read from git) against the current 14 oz, and each of those against the current 16 oz. Draws the three Thumbs too. |
-| `scale_thumb_16oz.py` | Makes the 16 oz Inside Thumb 106.53%, so it reaches both notch corners sewn 5 mm in: `sheet` (right-hand printer sheet) or `mat` (left-hand palm-colour mat). Refuses to overwrite. |
+| `scale_thumb_16oz.py` | Makes the 16 oz Inside Thumb bigger, so it reaches both notch corners sewn 5 mm in: `sheet` (right-hand printer sheet) or `mat` (left-hand palm-colour mat). Refuses to overwrite. |
 | `compare_palm_cards_16oz.py` | Picture of the 16 oz palm card before and after 2026-12-21, side by side and overlaid, with the gaps. Usage: `python scripts/compare_palm_cards_16oz.py archives/renders/16oz-palm-card-before-vs-after.png` |
-| `scale_all_16oz.py` | Scales the whole 16 oz glove to 101.06% (`SIZE16`): `sheet`, `palm` (mat, strap not scaled) or `chone` (mat, without the Thumb Panel, new layout). Refuses to overwrite. |
+| `scale_all_16oz.py` | Scales the whole 16 oz glove to its current size (`SIZE16`): `sheet`, `palm` (mat, strap not scaled) or `chone` (mat, without the Thumb Panel, new layout). Refuses to overwrite. |
 | `remove_notches_16oz.py` | Closes the five small notches in the 16 oz cut lines (four on the Palm, one on the Chone), on a sheet or a mat; `cards_16oz.py` uses it for the palm card. Usage: `python scripts/remove_notches_16oz.py SRC.dxf DST.dxf`. Refuses to overwrite. |
 | `cards_16oz.py` | The 16 oz `palm` and `thumb` cardboard marking cards, with the 14 oz cards' lines, but the palm keeps its own curved line and has no straight diagonal one. Refuses to overwrite. |
 | `thumb_on_palm_3d_16oz.py` | The clean 3D view for the 16 oz: only the Palm and Thumb, cut edges flush, switching between the new Thumb and the one before 2026-12-21 (gap in red). How it works: `docs/stitched-seam-3d.md`. Made from `viewer/thumb-stitched-3d-palm-and-thumb.html`. Writes no DXF. |
@@ -93,7 +93,7 @@ Libraries: `ezdxf` and `matplotlib` for all of them. Some also need `shapely`, `
 | Script | What it does |
 | --- | --- |
 | `export_3d.py` | Exports the Chone and both foam moulds as flat triangle meshes in one shared frame, to `viewer/glove-data.js`. See [`../docs/chone-fit-lab.md`](../docs/chone-fit-lab.md). |
-| `mould_from_chone.py` | Designs one foam mould from the Chone's stitch line (pulled in by the foam thickness plus ease, wrist edge flush). Writes a DXF and, optionally, a viewer config. See "A mould designed from the Chone" in [`../PATTERN-NOTES.md`](../PATTERN-NOTES.md). |
+| `mould_from_chone.py` | Designs one foam mould from the Chone's stitch line (pulled in by the foam thickness plus ease, wrist edge flush). Writes a DXF and, optionally, a viewer config. See "A mould designed from the Chone" in `archives/docs/PATTERN-NOTES.md`. |
 
 ## Importing a scanned pattern
 

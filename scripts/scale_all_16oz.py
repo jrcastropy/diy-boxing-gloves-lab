@@ -1,4 +1,4 @@
-"""Scale the whole 16 oz glove by SIZE16 (101.06%, the Palm 3 mm longer: 281.7 -> 284.7 mm).
+"""Scale the whole 16 oz glove by SIZE16, from the archived pattern to the current size.
 
 sheet: a full sheet; every line, hole and label is scaled together.
 palm:  a left-hand palm-colour mat; the pieces are scaled from the mat's top-left corner, so they

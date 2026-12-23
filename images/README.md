@@ -5,7 +5,7 @@ Pictures of the current pattern only, one folder per size: [`14oz/`](14oz/) and 
 | Image | What it shows | Drawn from |
 | --- | --- | --- |
 | `items/` | Each leather piece on its own, left hand, with its size | `dxf/<size>/left/cutting-machine/items/` |
-| `palm-over-chone-with-cuff.png` | The palm over the joined Chone, Chone thumb and Cuff, left hand | 14 oz: the left-hand cutting-machine mats. 16 oz: the archived leather-cut file at 101.06%, checked against the current mats |
+| `palm-over-chone-with-cuff.png` | The palm over the joined Chone, Chone thumb and Cuff, left hand | 14 oz: the left-hand cutting-machine mats. 16 oz: the archived leather-cut file, checked against the current mats |
 | `full-layout.png` | The whole pattern sheet, every piece, left hand | `dxf/<size>/left/regular-printer/` |
 | `colours/` | One picture per leather colour and hand: the 12" x 24" mat as Silhouette Studio shows it | `dxf/<size>/<hand>/cutting-machine/` |
 | `14oz-vs-16oz.png` | Both sizes over each other, true to scale within each panel: palm over Chone with Cuff, the palm, and the Thumb | The current cutting sizes of both |
