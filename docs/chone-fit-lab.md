@@ -151,6 +151,20 @@ after that (straight part, t = e − ρψ):
 
 Both sliders start at 0, so leather starts flat. They're in each leather item's settings in **Items**. At ψ = 90° the leather hangs straight down the side of the foam. The fold uses the flat distance, so the leather never stretches.
 
+### Stitching leather items together
+
+**Items** → **Stitch leather together**, under the item list, has a **Stitch** button for each two leather items that can be stitched, and **Unstitch** once they are. The two have to overlap, or have edges within 0.15" of each other, where they lie on the flat pattern. The seam is drawn as dashes down the middle of the overlap, in 3D and on the flat pattern.
+
+Items joined by seams, directly or through another item, make one sheet:
+
+- **Bends:** a line on one of them acts on all of them. Which part moves is worked out over the whole sheet, across the seams, and everything is measured from one fixed centre (the largest piece's) and one fold depth. Unstitched items each have their own, which is why they come apart.
+- **Edge wrap and Edge rounding** are shared, and wrap over the nearest mould under the whole sheet. A Cuff stitched on wraps too.
+- **Picking:** New lines bend, Bends, Moving and the bend list show the sheet once, by all its pieces' names.
+- **Moving, turning and resizing** one takes the others with it.
+- **Stop pieces overlapping** doesn't check a sheet against itself.
+
+See-through, thickness and Shown stay separate. Seams are saved in the config as `seams`, pairs of item keys. In the code: `syncGroups`, `syncLinks` and `computeFree`.
+
 ### Bend lines
 
 A bend line is a segment `a → b` on the flat pattern, plus:

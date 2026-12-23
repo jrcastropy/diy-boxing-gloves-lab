@@ -39,7 +39,7 @@
   --ok: #43b874; --warn: #e2a53a; --bad: #ef5350; --grid: #2a3139; color-scheme: dark;
 }
 html, body { height: 100%; }
-body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; }
 .app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
 .stage { position: relative; min-width: 0; background: var(--scene); overflow: hidden; }
 #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -49,7 +49,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); f
 .hint kbd { font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; background: var(--panel); }
 .toast { position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); max-width: calc(100% - 32px); background: var(--bad); color: #fff;
   border-radius: 8px; padding: 10px 14px; font: 600 13.5px var(--font-body); box-shadow: 0 4px 16px rgba(0,0,0,.25); pointer-events: none; z-index: 5; }
-.reach { position: absolute; right: 12px; top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 170px; max-width: 230px; }
+.reach { position: absolute; right: 12px; top: 52px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 170px; max-width: 230px; }
 .reach .big { font-family: var(--font-mono); font-size: 20px; font-variant-numeric: tabular-nums; }
 .reach .lbl { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .reach .where { font-size: 12px; color: var(--muted); }
@@ -182,7 +182,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   <aside class="panel">
     <header>
       <h1>Chone Fit Lab</h1>
-      <p class="sub">Laces Boxing 14 oz. Leather items over foam moulds, stacked from the palm face up. Each bend line bends only the item(s) you give it. Sizes in inches.</p>
+      <p class="sub" id="setupName" style="font-weight:600;color:var(--fg)" hidden></p>
+      <p class="sub">Leather items over foam moulds, stacked from the palm face up. Each bend line bends only the item(s) you give it. Sizes in inches.</p>
     </header>
 
     <nav class="tabs" role="tablist" aria-label="Panel">
@@ -195,6 +196,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     <section class="tabpanel" id="tab-items" role="tabpanel" aria-label="Items">
       <p class="note">Listed top of the stack first. Click an item to choose it and see its settings.</p>
       <div class="itemlist" id="itemList"></div>
+      <div class="stack" id="seamBox">
+        <p class="sub3">Stitch leather together</p>
+        <div class="itemlist" id="seamList"></div>
+        <p class="note" id="seamNote"></p>
+      </div>
       <div class="btns"><button class="btn" id="itemAdd">Add item from DXF…</button></div>
       <div class="bendbox" id="itemBox">
         <input class="nameinput" id="itemName" aria-label="Item name" maxlength="40">
@@ -390,7 +396,8 @@ function makePiece(key, src, opts) {
 function createPiece(def) {
   const b = def.builtin && BUILTIN[def.builtin];
   let src, stitch = null;
-  if (b) { src = D[def.builtin]; stitch = D[def.builtin].stitch || null; }
+  // meshed here from the outline, like imported items: the exported triangles leave some edge points out
+  if (b) { src = meshOutline(D[def.builtin].verts.slice(0, D[def.builtin].nBoundary)); stitch = D[def.builtin].stitch || null; }
   else { src = meshOutline(def.outline); stitch = def.stitch || null; }
   const kind = KINDS[def.kind] ? def.kind : b ? b.kind : 'mould';
   const p = makePiece(def.key, src, {
@@ -403,6 +410,7 @@ function createPiece(def) {
     z0: 0, z1: 1, neutral: 0.5,
   });
   p.anchor = b ? ANCHOR : p.c0.slice();
+  p.group = [p]; p.lead = p; p.links = null; p.seams = [];
   if (stitch) { p.stitchBase = Float32Array.from(stitch.flat()); p.stitchN = p.stitchBase.length / 2; p.stitchFlat = p.stitchBase.slice(); }
   return p;
 }
@@ -412,12 +420,86 @@ const isLeather = p => p.kind === 'leather';
 function foamBelow(p) { let t = 0; for (const q of PIECES) { if (q === p) break; if (q.kind === 'mould') t += q.thick; } return t; }
 // Layer stack: each item sits on the one below it; a slab bends about its mid-thickness.
 function applyStack() {
+  syncGroups();
   let z = 0;
   for (const p of PIECES) {
     if (isLeather(p) && z > 0) z += LEATHER_GAP;
     p.z0 = z; p.z1 = z + p.thick; p.neutral = (p.z0 + p.z1) / 2; z = p.z1;
   }
   HTOP = z;
+  for (const p of PIECES) { // a stitched sheet bends as one: one fold depth, measured from one bottom
+    p.sheet = Math.min(...p.group.map(q => q.z0));
+    if (p.group.length > 1) p.neutral = (p.sheet + Math.max(...p.group.map(q => q.z1))) / 2;
+  }
+}
+// ---- stitched leather. state.seams holds pairs of leather items; items joined by seams, directly or through others,
+// make one sheet: p.group (in stack order), led by its largest piece. The sheet has one fixed centre, one fold depth and one
+// edge wrap, and a bend line acts on all of it, so the pieces can't come apart at a seam.
+function ringArea(p) { let a = 0; const b = p.base, n = p.nB; for (let k = 0; k < n; k++) { const j = (k + 1) % n; a += b[2 * k] * b[2 * j + 1] - b[2 * j] * b[2 * k + 1]; } return Math.abs(a / 2) * pieceScale(p) ** 2; }
+function syncGroups() {
+  for (const p of PIECES) p.group = null;
+  const next = p => state.seams.flatMap(([a, b]) => a === p.key ? [P[b]] : b === p.key ? [P[a]] : []).filter(q => q && isLeather(q));
+  for (const p of PIECES) {
+    if (p.group) continue;
+    const g = new Set([p]);
+    if (isLeather(p)) for (const q of g) for (const r of next(q)) g.add(r); // a Set grows while it's walked
+    const group = PIECES.filter(q => g.has(q)), lead = group.reduce((a, b) => ringArea(b) > ringArea(a) ? b : a);
+    for (const q of group) { q.group = group; q.lead = lead; if (q !== lead) { q.drape = lead.drape; q.edgeR = lead.edgeR; } if (group.length < 2) { q.links = null; } }
+  }
+}
+// The item a leather wraps over: the one right under it, or for a stitched sheet the nearest mould under all of it.
+function baseOf(p) {
+  if (p.group.length < 2) return below(p);
+  const under = PIECES.slice(0, PIECES.indexOf(p.group[0]));
+  return under.findLast(q => q.kind === 'mould') || under.at(-1) || null;
+}
+const SEAM_GAP = 0.15; // edges this close (inches) can be stitched even if they don't overlap
+function nearRing(f, n, x, y) { // nearest point on a flat outline: [x, y, distance]
+  let bd = Infinity, bx = 0, by = 0;
+  for (let k = 0; k < n; k++) {
+    const j = (k + 1) % n, ax = f[2 * k], ay = f[2 * k + 1], ex = f[2 * j] - ax, ey = f[2 * j + 1] - ay;
+    const t = clamp(((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1), 0, 1), px = ax + ex * t, py = ay + ey * t, d = (x - px) ** 2 + (y - py) ** 2;
+    if (d < bd) { bd = d; bx = px; by = py; }
+  }
+  return [bx, by, Math.sqrt(bd)];
+}
+// Where two placed pieces meet: the middle of their overlap (or gap), as runs of points along it.
+function seamRuns(a, b) {
+  const meets = (p, x, y) => pointInRing(p.flat, p.nB, x, y) || distToRing(p.flat, p.nB, x, y) < SEAM_GAP;
+  const pts = Array.from({ length: a.nB }, (_, k) => {
+    const x = a.flat[2 * k], y = a.flat[2 * k + 1];
+    if (!meets(b, x, y)) return null;
+    const [u, v, d] = nearRing(b.flat, b.nB, x, y);
+    return d < 1 && meets(a, u, v) ? [(x + u) / 2, (y + v) / 2] : null;
+  });
+  const runs = [], from = Math.max(0, pts.findIndex(q => !q)); let run = null;
+  for (let i = 0; i < pts.length; i++) {
+    const q = pts[(from + i) % pts.length];
+    if (!q) run = null; else if (run) run.push(q); else runs.push(run = [q]);
+  }
+  return runs.filter(u => u.length > 2);
+}
+// Tie a sheet's meshes together: which points of one piece sit on (or right beside) which points of another, so
+// "what does this line move?" is worked out across the seams. Also finds each seam's stitch line, kept as places on the pieces.
+function syncLinks(group) {
+  for (const p of group) { p.links = Array.from({ length: p.N }, () => []); p.seams = []; }
+  for (const [ka, kb] of state.seams) {
+    const a = P[ka], b = P[kb];
+    if (!group.includes(a) || !group.includes(b)) continue;
+    const tie = (p, i, q, j) => { p.links[i].push([q, j]); q.links[j].push([p, i]); };
+    for (const [p, q] of [[a, b], [b, a]]) for (let i = 0; i < p.N; i++) {
+      const x = p.flat[2 * i], y = p.flat[2 * i + 1], at = locate(q, x, y);
+      if (at) for (let k = 0; k < 3; k++) tie(p, i, q, at[k]);
+      else if (i < p.nB) {
+        let best = -1, bd = (SEAM_GAP + 0.06) ** 2;
+        for (let j = 0; j < q.nB; j++) { const d = (q.flat[2 * j] - x) ** 2 + (q.flat[2 * j + 1] - y) ** 2; if (d < bd) { bd = d; best = j; } }
+        if (best >= 0) tie(p, i, q, best);
+      }
+    }
+    const [lo, hi] = PIECES.indexOf(a) < PIECES.indexOf(b) ? [a, b] : [b, a];
+    const runs = seamRuns(a, b).map(run => run.map(([x, y]) => { const t = locate(hi, x, y); if (t) return [hi, t]; const u = locate(lo, x, y); return u && [lo, u]; }));
+    hi.seams.push({ with: lo, runs });
+  }
 }
 // Placement on the sheet: each piece can be scaled, moved (x, y) and turned (rot, degrees) about its own centre.
 // The Chone scales about the wrist-edge origin (to match scale_chone.py); other items scale about their own centre.
@@ -428,7 +510,7 @@ function place(p, x, y) { // pattern point (as exported, unscaled) -> placed pos
   const dx = (x - p.c0[0]) * s, dy = (y - p.c0[1]) * s;
   return [dx * c - dy * sn + cx + p.pose.x, dx * sn + dy * c + cy + p.pose.y];
 }
-function anchorOf(p) { return place(p, p.anchor[0], p.anchor[1]); }
+function anchorOf(p) { const q = p.lead || p; return place(q, q.anchor[0], q.anchor[1]); } // a stitched sheet has one, its largest piece's
 function centerOf(p) { const [cx, cy] = pivotOf(p, pieceScale(p)); return [cx + p.pose.x, cy + p.pose.y]; }
 
 function nearestVertex(p, x, y) {
@@ -482,7 +564,7 @@ function meshOutline(ring) {
 const state = {
   hinges: [], selected: null, item: 'chone',
   show: {}, tool: 'draw', newFor: {}, moving: 'chone',
-  noOverlap: false,
+  noOverlap: false, seams: [], // seams: pairs of leather item keys stitched together
 };
 const ALL = () => Object.fromEntries(PIECES.map(p => [p.key, true]));
 let hingeSeq = 0;
@@ -503,6 +585,7 @@ function nextBendName() {
 function updateHingeGeom(h) {
   const dx = h.b[0] - h.a[0], dy = h.b[1] - h.a[1], L = Math.hypot(dx, dy) || 1;
   h.ux = dx / L; h.uy = dy / L; h.len = L;
+  for (const p of PIECES) if (h.pieces[p.key]) for (const q of p.group) h.pieces[q.key] = true; // a line bends the whole sheet
   const main = onPieces(h).at(-1) || PIECES.at(-1), A = anchorOf(main);
   let nx = -h.uy, ny = h.ux;
   if ((A[0] - h.a[0]) * nx + (A[1] - h.a[1]) * ny > 0) { nx = -nx; ny = -ny; }
@@ -510,55 +593,69 @@ function updateHingeGeom(h) {
   h.nx = nx; h.ny = ny;
   h.cache = {}; h.dist = {};
   for (const p of PIECES) {
-    if (!h.pieces[p.key]) continue;
+    if (!h.pieces[p.key] || h.cache[p.key]) continue;
     // distance from this piece's anchor, for ordering (nearest bends are applied last / outermost)
     const B = anchorOf(p), t = Math.max(0, Math.min(L, (B[0] - h.a[0]) * h.ux + (B[1] - h.a[1]) * h.uy));
-    h.dist[p.key] = Math.hypot(h.a[0] + h.ux * t - B[0], h.a[1] + h.uy * t - B[1]);
-    h.cache[p.key] = computeFree(h, p);
+    const dist = Math.hypot(h.a[0] + h.ux * t - B[0], h.a[1] + h.uy * t - B[1]), cut = computeFree(h, p.group);
+    p.group.forEach((q, k) => { h.dist[q.key] = dist; h.cache[q.key] = cut[k]; });
   }
   h.distMain = h.dist[main.key];
   const mc = h.cache[main.key], tm = mc ? (mc.lo + mc.hi) / 2 : h.len / 2; // centre of the cut: the Rotate axis passes through it
   h.tc = [h.a[0] + h.ux * tm, h.a[1] + h.uy * tm];
 }
-function computeFree(h, p) {
-  const f = p.flat, N = p.N, n = p.nB;
-  const d = new Float32Array(N), t = new Float32Array(N);
-  for (let i = 0; i < N; i++) {
-    const rx = f[2 * i] - h.a[0], ry = f[2 * i + 1] - h.a[1];
-    d[i] = rx * h.nx + ry * h.ny; t[i] = rx * h.ux + ry * h.uy;
+// Which points a line moves, for one piece or a whole stitched sheet (then the answer runs on across the seams).
+function computeFree(h, group) {
+  const out = group.map(p => ({ free: null, d: new Float32Array(p.N), t: new Float32Array(p.N), lo: 0, hi: 0 }));
+  // where the infinite line crosses the outlines -> stretch the cut to the edges
+  let cuts = [];
+  group.forEach((p, g) => {
+    const f = p.flat, n = p.nB, { d, t } = out[g], ts = [];
+    for (let i = 0; i < p.N; i++) {
+      const rx = f[2 * i] - h.a[0], ry = f[2 * i + 1] - h.a[1];
+      d[i] = rx * h.nx + ry * h.ny; t[i] = rx * h.ux + ry * h.uy;
+    }
+    for (let k = 0; k < n; k++) {
+      const k2 = (k + 1) % n, d1 = d[k], d2 = d[k2];
+      if ((d1 > 0) !== (d2 > 0)) { const r = d1 / (d1 - d2); ts.push(t[k] + (t[k2] - t[k]) * r); }
+    }
+    ts.sort((x, y) => x - y);
+    for (let k = 0; k + 1 < ts.length; k += 2) cuts.push([ts[k], ts[k + 1]]);
+  });
+  if (group.length > 1) { // the same cut carries on over a seam
+    const merged = [];
+    for (const c of cuts.sort((x, y) => x[0] - y[0])) { const m = merged.at(-1); if (m && c[0] <= m[1] + SEAM_GAP) m[1] = Math.max(m[1], c[1]); else merged.push(c); }
+    cuts = merged;
   }
-  // where the infinite line crosses this piece's outline -> stretch the cut to the edges
-  const ts = [];
-  for (let k = 0; k < n; k++) {
-    const k2 = (k + 1) % n, d1 = d[k], d2 = d[k2];
-    if ((d1 > 0) !== (d2 > 0)) { const r = d1 / (d1 - d2); ts.push(t[k] + (t[k2] - t[k]) * r); }
-  }
-  ts.sort((x, y) => x - y);
   let lo = Infinity, hi = -Infinity;
-  for (let k = 0; k + 1 < ts.length; k += 2) if (ts[k + 1] >= -0.05 && ts[k] <= h.len + 0.05) { lo = Math.min(lo, ts[k]); hi = Math.max(hi, ts[k + 1]); }
+  for (const [c0, c1] of cuts) if (c1 >= -0.05 && c0 <= h.len + 0.05) { lo = Math.min(lo, c0); hi = Math.max(hi, c1); }
   if (lo > hi) { lo = 0; hi = h.len; }
   lo -= 0.05; hi += 0.05;
-  const A = anchorOf(p), anchorIdx = nearestVertex(p, A[0], A[1]);
+  const A = anchorOf(group[0]), lead = Math.max(0, group.indexOf(group[0].lead)), anchorIdx = nearestVertex(group[lead], A[0], A[1]);
+  const at = new Map(group.map((p, g) => [p, g]));
   const fill = (restrict) => {
-    const free = new Uint8Array(N), q = [];
-    for (let i = 0; i < N; i++) if (d[i] > 0 && d[i] < 0.5 && t[i] >= lo && t[i] <= hi) { free[i] = 1; q.push(i); }
+    const free = group.map(p => new Uint8Array(p.N)), q = [];
+    group.forEach((p, g) => { const { d, t } = out[g]; for (let i = 0; i < p.N; i++) if (d[i] > 0 && d[i] < 0.5 && t[i] >= lo && t[i] <= hi) { free[g][i] = 1; q.push([g, i]); } });
     while (q.length) {
-      const i = q.pop();
-      for (const j of p.adj[i]) {
-        if (free[j]) continue;
-        if (restrict && d[j] <= 0) continue;
-        if ((d[i] > 0) !== (d[j] > 0)) {
-          const tc = t[i] + (t[j] - t[i]) * (d[i] / (d[i] - d[j]));
-          if (tc >= lo && tc <= hi) continue;
+      const [g, i] = q.pop(), p = group[g], di = out[g].d[i], ti = out[g].t[i];
+      const step = (g2, j) => {
+        if (free[g2][j]) return;
+        const dj = out[g2].d[j];
+        if (restrict && dj <= 0) return;
+        if ((di > 0) !== (dj > 0)) {
+          const tc = ti + (out[g2].t[j] - ti) * (di / (di - dj));
+          if (tc >= lo && tc <= hi) return;
         }
-        free[j] = 1; q.push(j);
-      }
+        free[g2][j] = 1; q.push([g2, j]);
+      };
+      for (const j of p.adj[i]) step(g, j);
+      if (group.length > 1 && p.links) for (const [r, j] of p.links[i]) if (at.has(r)) step(at.get(r), j);
     }
     return free;
   };
   let free = fill(false);
-  if (free[anchorIdx]) free = fill(true); // line doesn't cut the piece through: fall back to its side of the line
-  return { free, d, lo, hi };
+  if (free[lead][anchorIdx]) free = fill(true); // line doesn't cut the piece through: fall back to its side of the line
+  out.forEach((o, g) => { o.free = free[g]; o.lo = lo; o.hi = hi; });
+  return out;
 }
 function sortedHinges() { return [...state.hinges].sort((x, y) => x.distMain - y.distMain); }
 function orderFor(p) { return state.hinges.filter(h => h.cache[p.key]).sort((x, y) => x.dist[p.key] - y.dist[p.key]); }
@@ -610,12 +707,13 @@ function bendPoint(v, h, p, d) {
 
 // ---------------------------------------------------------------- flat prep (placement, edge-wrap basis, stitch lookup)
 // Re-place one piece on the sheet (scale, move, turn), then redo everything that depends on where it is.
-function updateFlat(p) {
+function updateFlat(p, rigid = false) { // rigid: its whole sheet moves with it, so the ties between its pieces still hold
   for (let i = 0; i < p.N; i++) { const q = place(p, p.base[2 * i], p.base[2 * i + 1]); p.flat[2 * i] = q[0]; p.flat[2 * i + 1] = q[1]; }
   if (p.stitchBase) for (let k = 0; k < p.stitchN; k++) { const q = place(p, p.stitchBase[2 * k], p.stitchBase[2 * k + 1]); p.stitchFlat[2 * k] = q[0]; p.stitchFlat[2 * k + 1] = q[1]; }
   p.grid = buildGrid(p);
   writeUV(p);
-  for (const q of PIECES) if (isLeather(q) && q.grid && (q === p || below(q) === p)) prepLeather(q); // (a leather not placed yet is prepped when it is)
+  for (const q of PIECES) if (isLeather(q) && q.grid && (q === p || baseOf(q) === p)) prepLeather(q); // (a leather not placed yet is prepped when it is)
+  if (p.group.length > 1 && !rigid && p.group.every(q => q.grid)) syncLinks(p.group);
   for (const h of state.hinges) if (h.pieces[p.key]) updateHingeGeom(h);
 }
 // Width × length of a piece's outline at its current size.
@@ -626,7 +724,7 @@ function sizeText(p) {
   const w = (x1 - x0) * s, l = (y1 - y0) * s;
   return `${w.toFixed(2)}" wide × ${l.toFixed(2)}" long (${(w * 2.54).toFixed(1)} × ${(l * 2.54).toFixed(1)} cm).`;
 }
-// Move/turn/scale a piece. Lines that bend only this piece travel with it; shared lines stay where they are.
+// Move/turn/scale a piece, and whatever is stitched to it. Lines that bend only these travel with them; shared lines stay where they are.
 function setPose(p, np) { // np: any of x, y, rot, scale (%)
   const o = p.pose, n = { ...o, ...np };
   const s0 = pieceScale(p); p.pose = n; const s1 = pieceScale(p); p.pose = o;
@@ -636,9 +734,13 @@ function setPose(p, np) { // np: any of x, y, rot, scale (%)
     [x, y] = [(x * Math.cos(a) - y * Math.sin(a)) * s1 / s0, (x * Math.sin(a) + y * Math.cos(a)) * s1 / s0];
     return [x * Math.cos(b) - y * Math.sin(b) + C1[0] + n.x, x * Math.sin(b) + y * Math.cos(b) + C1[1] + n.y];
   };
-  for (const h of state.hinges) { const ps = onPieces(h); if (ps.length === 1 && ps[0] === p) { h.a = map(h.a); h.b = map(h.b); } }
+  for (const h of state.hinges) { const ps = onPieces(h); if (ps.every(q => p.group.includes(q))) { h.a = map(h.a); h.b = map(h.b); } }
+  for (const q of p.group) if (q !== p) {
+    const C = map(centerOf(q)), scale = (q.pose.scale ?? 100) * s1 / s0, pv = pivotOf(q, scale / 100);
+    q.pose = { x: C[0] - pv[0], y: C[1] - pv[1], rot: ((q.pose.rot + n.rot - o.rot + 540) % 360 + 360) % 360 - 180, scale };
+  }
   p.pose = n;
-  updateFlat(p);
+  for (const q of p.group) updateFlat(q, true);
 }
 function buildGrid(p) { // triangle grid for point lookups on a flat piece
   const G = 0.5, grid = new Map(), f = p.flat, T = p.tris;
@@ -655,7 +757,7 @@ function buildGrid(p) { // triangle grid for point lookups on a flat piece
 // outline, positive outside) and, for the stitch line, where each stitch point sits on the leather and the
 // nearest outline point of the item under it (for seam reach).
 function prepLeather(p) {
-  const m = below(p);
+  const m = baseOf(p);
   p.wrap = null; p.stitchBary = null; p.stitchNear = null;
   if (!m) return;
   const mf = m.flat, mn = m.nB, w = { e: new Float32Array(p.N), qx: new Float32Array(p.N), qy: new Float32Array(p.N), nx: new Float32Array(p.N), ny: new Float32Array(p.N) };
@@ -762,6 +864,8 @@ function writeUV(p) {
 }
 const hingeLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, depthTest: false, transparent: true }));
 hingeLines.renderOrder = 4; scene.add(hingeLines);
+const seamLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff }));
+seamLines.renderOrder = 4; scene.add(seamLines);
 const pickMarker = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }));
 pickMarker.renderOrder = 5; pickMarker.visible = false; scene.add(pickMarker);
 
@@ -776,7 +880,7 @@ function leatherLocal(p, i, r, out) {
   let e = w ? w.e[i] : -1;
   if (e <= LEATHER_GAP || !p.drape) { out[0] = x; out[1] = y; out[2] = top ? p.z1 : p.z0; return; }
   const nx = w.nx[i], ny = w.ny[i], qx = w.qx[i] + nx * LEATHER_GAP, qy = w.qy[i] + ny * LEATHER_GAP; // the same small gap off the side as above the top
-  const psi = p.drape * DEG, rho = p.edgeR, Z = p.z0;
+  const psi = p.drape * DEG, rho = p.edgeR, Z = p.sheet; // a stitched sheet wraps as one, each piece its own height out from it
   const arc = rho * psi;
   e -= LEATHER_GAP; // measured from the gapped edge
   let a;
@@ -789,7 +893,8 @@ function leatherLocal(p, i, r, out) {
     const hzn = ex + t * Math.cos(psi);
     out[0] = qx + nx * hzn; out[1] = qy + ny * hzn; out[2] = ez - t * Math.sin(psi);
   }
-  if (top) { const t = p.thick, sa = Math.sin(a); out[0] += t * nx * sa; out[1] += t * ny * sa; out[2] += t * Math.cos(a); }
+  const t = p.z0 - Z + (top ? p.thick : 0);
+  if (t) { const sa = Math.sin(a); out[0] += t * nx * sa; out[1] += t * ny * sa; out[2] += t * Math.cos(a); }
 }
 // Bent positions of one piece, in the mesh's vertex layout. inset pulls the faces in (used by the overlap check).
 function deformInto(p, order, pos, inset = 0) { // order: only the bends that act on this piece
@@ -844,7 +949,7 @@ function pointAt(p, b, out) {
 // Seam reach of a leather item with a stitch line: how far down the edge of the item under it each stitch point
 // ends up, measured from that item's top face along its side wall. The stitch line is coloured to match.
 function updateStitch(p) {
-  const line = p.stitchLine, m = below(p);
+  const line = p.stitchLine, m = baseOf(p);
   p.reach = null;
   if (!line || !m || !p.stitchBary) return;
   const sp = line.geometry.attributes.position.array, sc = line.geometry.attributes.color.array;
@@ -900,13 +1005,15 @@ function updateHingeLines() {
     // drawn on the top-most shown piece the line bends; dimmed unless selected
     const p = visPieces(h).at(-1);
     if (!p) continue;
+    const over = p.group.filter(q => state.show[q.key]).reverse(); // across a whole stitched sheet, on its top piece at each spot
     const hc = h.cache[p.key], S = 40, col = new THREE.Color(lineColor(h));
     if (h.id !== state.selected) col.lerp(bg, 0.35);
     let prev = null;
     for (let s = 0; s <= S; s++) {
-      const t = hc.lo + (hc.hi - hc.lo) * s / S, b = locate(p, h.a[0] + h.ux * t, h.a[1] + h.uy * t);
-      let cur = null;
-      if (b) { pointAt(p, b, o); const nl = Math.hypot(o[3], o[4], o[5]) || 1; cur = [o[0] + o[3] / nl * 0.06, o[1] + o[4] / nl * 0.06, o[2] + o[5] / nl * 0.06]; }
+      const t = hc.lo + (hc.hi - hc.lo) * s / S;
+      let b = null, on = null, cur = null;
+      for (const q of over) if ((b = locate(q, h.a[0] + h.ux * t, h.a[1] + h.uy * t))) { on = q; break; }
+      if (b) { pointAt(on, b, o); const nl = Math.hypot(o[3], o[4], o[5]) || 1; cur = [o[0] + o[3] / nl * 0.06, o[1] + o[4] / nl * 0.06, o[2] + o[5] / nl * 0.06]; }
       if (prev && cur) { verts.push(...prev, ...cur); cols.push(col.r, col.g, col.b, col.r, col.g, col.b); }
       prev = cur;
     }
@@ -915,13 +1022,26 @@ function updateHingeLines() {
   g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
 }
+// The stitches of every seam whose two pieces are shown, as dashes on the bent leather.
+function eachStitch(fn) {
+  for (const p of PIECES) if (p.group.length > 1 && state.show[p.key]) for (const sm of p.seams) if (state.show[sm.with.key])
+    for (const run of sm.runs) for (let k = 0; k + 1 < run.length; k += 2) if (run[k] && run[k + 1]) fn(run[k], run[k + 1]);
+}
+function updateSeamLines() {
+  const verts = [], o = [0, 0, 0, 0, 0, 0];
+  const at = ([p, b]) => { pointAt(p, b, o); const n = 0.04 / (Math.hypot(o[3], o[4], o[5]) || 1); verts.push(o[0] + o[3] * n, o[1] + o[4] * n, o[2] + o[5] * n); };
+  eachStitch((a, b) => { at(a); at(b); });
+  seamLines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  seamLines.geometry.computeBoundingSphere();
+}
 // A line takes its piece's colour; a line shared by several pieces is drawn in the text colour.
-function lineColor(h) { const ps = onPieces(h); return ps.length === 1 ? colorOf(ps[0]) : css('--fg'); }
+function lineColor(h) { return linesColor(onPieces(h)); }
+function linesColor(ps) { return ps.length && ps.every(q => ps[0].group.includes(q)) ? colorOf(ps[0].lead) : css('--fg'); } // a stitched sheet: its largest piece's
 let dirty = true, colorsDirty = true;
 function refresh() {
   for (const p of PIECES) deformPiece(p, orderFor(p));
   for (const p of PIECES) { updateEdge(p); updateStitch(p); }
-  updateReachBox(); updateHingeLines();
+  updateReachBox(); updateHingeLines(); updateSeamLines();
   scheduleOverlapCheck();
 }
 
@@ -1015,7 +1135,7 @@ function piecesCross(A, B, limit = 0, marks = null) {
 function piecePairs(only) {
   const shown = PIECES, out = [];
   for (let i = 0; i < shown.length; i++) for (let j = i + 1; j < shown.length; j++)
-    if (!only || only.includes(shown[i]) || only.includes(shown[j])) out.push([shown[i], shown[j]]);
+    if (!shown[i].group.includes(shown[j])) if (!only || only.includes(shown[i]) || only.includes(shown[j])) out.push([shown[i], shown[j]]);
   return out;
 }
 // Pairs that overlap deeper than allowed. base: from overlapDepths; none = must not touch.
@@ -1138,12 +1258,33 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyAppea
 new MutationObserver(applyAppearance).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 // ---------------------------------------------------------------- camera views
-const VIEWS = {
+const VIEWS = { // directions to look from; the distance comes from the size of the items
   persp: [9, -5, -30], top: [0, 0, 36], knuckle: [32, 0, -2], thumb: [-32, 0, -2], front: [0, 32, -6], palm: [0, 0, -36],
 };
+// The flat extent of every item where it's placed, hidden ones too.
+function itemBounds() {
+  const b = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+  for (const p of PIECES) for (let k = 0; k < p.nB; k++) {
+    const x = p.flat[2 * k], y = p.flat[2 * k + 1];
+    b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y);
+  }
+  return Number.isFinite(b.x0) ? b : { x0: -9, x1: 4, y0: 0, y1: 15 };
+}
+// Aim the views, the floor and the flat pattern at the items there are. Leaves the camera where it is.
+function fitToItems() {
+  const b = itemBounds();
+  TARGET.set((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, HTOP / 2);
+  mat.position.set(TARGET.x, b.y0 - 1.3, TARGET.z);
+  sizeFlat();
+}
 function setView(k) {
-  const v = VIEWS[k];
-  camera.position.set(TARGET.x + v[0], TARGET.y + v[1], TARGET.z + v[2]);
+  fitToItems();
+  const b = itemBounds(), d = new THREE.Vector3(...VIEWS[k]).normalize();
+  const w = b.x1 - b.x0, h = b.y1 - b.y0, side = Math.abs(d.x), end = Math.abs(d.y);
+  const across = w * (1 - side) + HTOP * side, up = h * (1 - end) + HTOP * end; // roughly, as seen from there
+  const t = Math.tan(camera.fov * DEG / 2), room = 0.78; // clear of the buttons and the hint
+  const dist = Math.max(up / 2 / t, across / 2 / t / camera.aspect, 6) / room + (h * end + w * side + HTOP) / 2;
+  camera.position.copy(TARGET).addScaledVector(d, dist);
   controls.target.copy(TARGET); controls.update();
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
@@ -1229,7 +1370,7 @@ $('draw3d').addEventListener('click', () => setDrawMode(!drawMode));
 
 // ---------------------------------------------------------------- flat pattern canvas
 const flat = $('flat'), fctx = flat.getContext('2d');
-const FB = { x0: -9.2, x1: 4.2, y0: -0.8, y1: 15.8 };
+const FB = { x0: -9.2, x1: 4.2, y0: -0.8, y1: 15.8 }; // the part of the sheet shown, set by fitToItems()
 let fs = 1, fdpr = 1;
 function fx(x) { return (x - FB.x0) * fs; }
 function fy(y) { return (FB.y1 - y) * fs; }
@@ -1237,7 +1378,10 @@ function fromF(px, py) { return [px / fs + FB.x0, FB.y1 - py / fs]; }
 function sizeFlat() {
   const w = flat.clientWidth, h = flat.clientHeight; fdpr = Math.min(window.devicePixelRatio || 1, 2);
   flat.width = Math.round(w * fdpr); flat.height = Math.round(h * fdpr);
-  fs = Math.min(w / (FB.x1 - FB.x0), h / (FB.y1 - FB.y0));
+  const b = itemBounds(), pad = 0.8;
+  fs = Math.min(w / (b.x1 - b.x0 + 2 * pad), h / (b.y1 - b.y0 + 2 * pad)) || 1;
+  const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+  FB.x0 = cx - w / fs / 2; FB.x1 = cx + w / fs / 2; FB.y0 = cy - h / fs / 2; FB.y1 = cy + h / fs / 2;
   drawFlat();
 }
 function ringPath(f, n) { fctx.beginPath(); for (let k = 0; k < n; k++) { const x = fx(f[2 * k]), y = fy(f[2 * k + 1]); k ? fctx.lineTo(x, y) : fctx.moveTo(x, y); } fctx.closePath(); }
@@ -1266,10 +1410,16 @@ function drawFlat() {
   }
   for (const p of PIECES) { // bottom of the stack first; the chosen item (or the one being moved) drawn heavier
     if (!state.show[p.key]) continue;
-    const active = moving ? state.moving === p.key : state.item === p.key;
+    const active = moving ? P[state.moving]?.group.includes(p) : state.item === p.key;
     ringPath(p.flat, p.nB); fctx.strokeStyle = p.col === 'accent' ? css('--fg') : colorOf(p); fctx.lineWidth = active ? 2.6 : 1.3; fctx.stroke();
     if (p.stitchBase) { fctx.setLineDash([3, 3]); ringPath(p.stitchFlat, p.stitchN); fctx.strokeStyle = css('--muted'); fctx.lineWidth = 1; fctx.stroke(); fctx.setLineDash([]); }
   }
+  fctx.strokeStyle = css('--fg'); fctx.lineWidth = 1.5; fctx.beginPath(); // stitches
+  eachStitch((...ends) => ends.forEach(([p, [a, b, c, u, v, w]], k) => {
+    const f = p.flat, x = fx(f[2 * a] * u + f[2 * b] * v + f[2 * c] * w), y = fy(f[2 * a + 1] * u + f[2 * b + 1] * v + f[2 * c + 1] * w);
+    k ? fctx.lineTo(x, y) : fctx.moveTo(x, y);
+  }));
+  fctx.stroke();
   for (const h of state.hinges) {
     if (!lineVisible(h)) continue;
     const ps = visPieces(h), on = h.id === state.selected, col = lineColor(h);
@@ -1294,7 +1444,7 @@ function drawFlat() {
   }
   if (flatDraft) {
     const nt = newTargets(), ps = PIECES.filter(p => nt[p.key]);
-    fctx.strokeStyle = ps.length === 1 ? colorOf(ps[0]) : css('--fg'); fctx.setLineDash([5, 4]); fctx.lineWidth = 2; fctx.beginPath();
+    fctx.strokeStyle = linesColor(ps); fctx.setLineDash([5, 4]); fctx.lineWidth = 2; fctx.beginPath();
     fctx.moveTo(fx(flatDraft.a[0]), fy(flatDraft.a[1])); fctx.lineTo(fx(flatDraft.b[0]), fy(flatDraft.b[1])); fctx.stroke(); fctx.setLineDash([]);
   }
   fctx.fillStyle = css('--muted'); fctx.font = '11px ' + css('--font-mono');
@@ -1370,25 +1520,28 @@ flat.addEventListener('pointerup', ev => {
 // ---------------------------------------------------------------- panel wiring
 function select(id) { state.selected = id; colorsDirty = true; dirty = true; syncBendBox(); renderBendList(); drawFlat(); }
 function swatch(p) { const s = document.createElement('span'); s.className = 'sw'; s.style.background = colorVar(p); s.title = p.label; return s; }
-// A row of item chips, top of the stack first.
-function pieceChips(box, isOn, onClick, isDisabled = () => false) {
+const sheetName = p => [...p.group].reverse().map(q => q.label).join(' + '); // a stitched sheet goes by all its pieces' names
+// A row of item chips, top of the stack first. sheets: one chip for everything stitched together.
+function pieceChips(box, isOn, onClick, isDisabled = () => false, sheets = false) {
   box.textContent = '';
-  for (const p of topFirst()) {
+  for (const top of topFirst()) {
+    if (sheets && top !== top.group.at(-1)) continue;
+    const p = sheets ? [...top.group].reverse().find(q => !isDisabled(q)) || top : top; // usable while any of it is shown
     const b = document.createElement('button');
     b.className = 'chip'; b.setAttribute('aria-pressed', String(isOn(p)));
     if (isDisabled(p)) { b.disabled = true; b.title = `${p.label} is hidden. Show it to use it here.`; }
-    b.append(swatch(p), p.label);
+    b.append(...(sheets ? [...p.group].reverse() : [p]).map(swatch), sheets ? sheetName(p) : p.label);
     b.addEventListener('click', () => onClick(p));
     box.appendChild(b);
   }
 }
-// Bend list, grouped by piece (lines bending several pieces go under "Shared"), sorted by name. Hidden pieces' lines are left out.
+// Bend list, grouped by piece or stitched sheet (lines bending several pieces go under "Shared"), sorted by name. Hidden pieces' lines are left out.
 const byName = (x, y) => x.name.localeCompare(y.name, undefined, { numeric: true });
 function renderBendList() {
   const box = $('bendList'); box.textContent = '';
   const groups = [
-    ...topFirst().map(p => ({ title: p.label, sw: [p], shown: state.show[p.key], match: h => { const ps = onPieces(h); return ps.length === 1 && ps[0] === p; } })),
-    { title: 'Shared', sw: [], shown: true, match: h => onPieces(h).length > 1 },
+    ...topFirst().filter(p => p === p.group.at(-1)).map(p => ({ title: sheetName(p), sw: [...p.group].reverse(), shown: p.group.some(q => state.show[q.key]), match: h => onPieces(h).every(q => p.group.includes(q)) })),
+    { title: 'Shared', sw: [], shown: true, match: h => { const ps = onPieces(h); return ps.some(q => !ps[0].group.includes(q)); } },
   ];
   let shown = 0;
   for (const g of groups) {
@@ -1429,11 +1582,11 @@ function syncBendBox() {
   if ($('bendFor').dataset.for !== forKey) {
     $('bendFor').dataset.for = forKey;
     pieceChips($('bendFor'), p => !!h.pieces[p.key], p => {
-      const n = { ...h.pieces, [p.key]: !h.pieces[p.key] };
+      const n = { ...h.pieces, ...Object.fromEntries(p.group.map(q => [q.key, !h.pieces[p.key]])) }; // stitched items go together
       if (!Object.values(n).some(Boolean)) return; // a line has to bend something
       checkpoint(); h.pieces = n; updateHingeGeom(h);
       colorsDirty = dirty = true; renderBendList(); syncBendBox(); drawFlat(); save();
-    }, p => !state.show[p.key]);
+    }, p => !state.show[p.key], true);
   }
 }
 function chipText(h) { return `${h.name} · ${h.angle}°` + (h.twist ? ` ↻${h.twist}°` : ''); }
@@ -1446,6 +1599,7 @@ function setTab(t) {
   if (!TABS.includes(t)) t = 'items';
   for (const k of TABS) { $('tab-' + k).hidden = k !== t; document.querySelector(`.tab[data-tab="${k}"]`).setAttribute('aria-selected', String(k === t)); }
   document.querySelector('.app').classList.toggle('wide', t === 'edit');
+  if (t === 'items') renderSeams(); // pieces may have been moved
   if (t === 'edit') {
     if (!P[edit.key]) { let k = null; try { k = localStorage.getItem('chone-fit-lab-edit-item'); } catch (e) { } edit.key = P[k] ? k : chosen()?.key ?? null; } edit.view = null; renderEditItems(); syncEditBox(); requestAnimationFrame(sizeEdit); }
   try { localStorage.setItem('chone-fit-lab-tab', t); } catch (e) { /* fine */ }
@@ -1455,7 +1609,7 @@ document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () =>
 // Flat-pattern tools
 const NOTES = {
   draw: 'Drag across the pattern to draw a bend line for the piece(s) picked above. Tap a part to pick the bend that moves it. Drag an end dot to move the selected line. You can also click two points on the 3D glove with <b>Draw on 3D</b>.',
-  move: 'Drag to move the picked piece. <kbd>Shift</kbd>-drag (or the slider) turns it about its centre (+). Only the piece picked above moves. Lines that bend only this piece move with it.',
+  move: 'Drag to move the picked piece. <kbd>Shift</kbd>-drag (or the slider) turns it about its centre (+). The piece picked above moves, with anything stitched to it. Lines that bend only what moves go with it.',
 };
 function setTool(t) {
   state.tool = t;
@@ -1473,10 +1627,10 @@ function newTargets() { return Object.fromEntries(PIECES.map(p => [p.key, !!(sta
 function canDraw() { return Object.values(newTargets()).some(Boolean); }
 function renderNewFor() {
   pieceChips($('newFor'), p => !!state.newFor[p.key], p => {
-    const n = { ...state.newFor, [p.key]: !state.newFor[p.key] };
+    const n = { ...state.newFor, ...Object.fromEntries(p.group.map(q => [q.key, !state.newFor[p.key]])) }; // stitched items go together
     if (!Object.values(n).some(Boolean)) return;
     state.newFor = n; renderNewFor(); save();
-  }, p => !state.show[p.key]);
+  }, p => !state.show[p.key], true);
   const ok = canDraw();
   $('drawWarn').hidden = ok;
   $('draw3d').disabled = !ok;
@@ -1485,7 +1639,7 @@ function renderNewFor() {
 function setMoving(k) { state.moving = k; renderMoveWhich(); syncMoveBox(); drawFlat(); }
 function renderMoveWhich() {
   if (!P[state.moving] || !state.show[state.moving]) { const v = topFirst().find(p => state.show[p.key]) || PIECES.at(-1); if (v) state.moving = v.key; }
-  pieceChips($('moveWhich'), p => state.moving === p.key, p => setMoving(p.key), p => !state.show[p.key]);
+  pieceChips($('moveWhich'), p => !!P[state.moving]?.group.includes(p), p => setMoving(p.key), p => !state.show[p.key], true);
 }
 function syncMoveBox() {
   const m = P[state.moving]; if (!m) return;
@@ -1498,7 +1652,7 @@ function syncMoveBox() {
 function poseChanged() { syncMoveBox(); syncItemBox(); colorsDirty = dirty = true; drawFlat(); save(); }
 $('rot').addEventListener('input', e => { const m = P[state.moving]; if (!m) return; checkpoint('rot' + state.moving); setPose(m, { ...m.pose, rot: +e.target.value }); poseChanged(); });
 $('resetPose').addEventListener('click', () => { const m = P[state.moving]; if (!m) return; checkpoint(); setPose(m, { x: 0, y: 0, rot: 0 }); poseChanged(); });
-$('resetPoses').addEventListener('click', () => { checkpoint(); for (const p of PIECES) setPose(p, { x: 0, y: 0, rot: 0 }); poseChanged(); });
+$('resetPoses').addEventListener('click', () => { checkpoint(); for (const p of PIECES) if (p === p.lead) setPose(p, { x: 0, y: 0, rot: 0 }); /* a stitched sheet goes back in one piece */ poseChanged(); });
 
 // ---------------------------------------------------------------- Items tab
 const chosen = () => P[state.item] || PIECES.at(-1);
@@ -1528,11 +1682,12 @@ function setShown(k, on) {
   applyAppearance(); save();
 }
 function syncItemBox() {
+  renderSeams();
   const p = chosen(); if (!p) { $('itemBox').hidden = true; return; }
   $('itemBox').hidden = false;
   if ($('itemReplaced').dataset.for !== p.key) $('itemReplaced').hidden = true;
   if (document.activeElement !== $('itemName')) $('itemName').value = p.label;
-  const leather = isLeather(p), i = PIECES.indexOf(p), b = below(p);
+  const leather = isLeather(p), i = PIECES.indexOf(p), b = below(p), wb = baseOf(p);
   $('itemKind').textContent = `${KINDS[p.kind].label}${p.builtin ? '' : ', added from a DXF'}.`;
   $('itemShow').checked = !!state.show[p.key];
   $('itOpacity').value = p.opacity; $('itOpacityOut').textContent = `${Math.round(p.opacity * 100)}%`;
@@ -1546,14 +1701,43 @@ function syncItemBox() {
   if (leather) {
     $('itDrape').value = p.drape; $('itDrapeOut').textContent = `${p.drape}°`;
     $('itEdgeR').value = p.edgeR; $('itEdgeROut').textContent = `${(+p.edgeR).toFixed(2)}"`;
-    $('itWrapNote').textContent = b ? `Folds the leather that sticks out past ${b.label} down over its edge. 90° hangs it straight down the side.` : 'Nothing under this item to wrap over.';
-    const hasReach = !!(p.stitchBase && b);
+    $('itWrapNote').textContent = wb ? `Folds the leather that sticks out past ${wb.label} down over its edge. 90° hangs it straight down the side.` : 'Nothing under this item to wrap over.';
+    const hasReach = !!(p.stitchBase && wb);
     $('itReach').hidden = !hasReach; $('itNoStitch').hidden = !!p.stitchBase;
     $('itTarget').value = p.target; $('itTargetOut').textContent = `${p.target.toFixed(2)}"`;
-    if (hasReach) $('itReachNote').textContent = `How far down the edge of ${b.label} the stitch line ends up, measured from its top face. The moulds under ${p.label} are ${foamBelow(p).toFixed(2)}" thick.` + (p.wristY > -Infinity ? ' The wrist edge is left out because it\'s sewn to the cuff.' : '');
+    if (hasReach) $('itReachNote').textContent = `How far down the edge of ${wb.label} the stitch line ends up, measured from its top face. The moulds under ${p.label} are ${foamBelow(p).toFixed(2)}" thick.` + (p.wristY > -Infinity ? ' The wrist edge is left out because it\'s sewn to the cuff.' : '');
   }
   $('itemUp').disabled = i === PIECES.length - 1; $('itemDown').disabled = i === 0;
   $('itemDel').disabled = PIECES.length <= 1;
+}
+// Stitching: one button for each two leather items that overlap or touch where they lie, whichever item is chosen.
+const seamIs = (p, q) => ([a, b]) => (a === p.key && b === q.key) || (a === q.key && b === p.key);
+function renderSeams() {
+  const box = $('seamList'), L = topFirst().filter(isLeather); box.textContent = '';
+  $('seamBox').hidden = L.length < 2;
+  L.forEach((p, i) => L.slice(i + 1).forEach(q => {
+    const on = state.seams.some(seamIs(p, q));
+    if (!on && !seamRuns(p, q).length && !seamRuns(q, p).length) return;
+    const row = document.createElement('div'), nm = document.createElement('span'), b = document.createElement('button');
+    row.className = 'item' + (on ? ' sel' : ''); row.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:default';
+    nm.className = 'nm'; nm.textContent = `${p.label} + ${q.label}`; nm.style.cssText = 'flex:1;white-space:normal;text-align:left';
+    b.className = 'btn'; b.textContent = on ? 'Unstitch' : 'Stitch'; b.setAttribute('aria-label', `${b.textContent} ${nm.textContent}`);
+    b.addEventListener('click', () => toggleSeam(p, q));
+    row.append(swatch(p), swatch(q), nm, b); box.appendChild(row);
+  }));
+  $('seamNote').textContent = box.children.length ? 'Stitched pieces bend, move and wrap as one sheet.'
+    : 'No leather pieces touch. Put their edges over each other with Move pieces (Pattern & bends) to stitch them.';
+}
+function toggleSeam(p, q) {
+  const on = state.seams.some(seamIs(p, q));
+  checkpoint();
+  if (on) state.seams = state.seams.filter(sm => !seamIs(p, q)(sm));
+  else {
+    for (const r of [...p.group, ...q.group]) { r.drape = p.drape; r.edgeR = p.edgeR; } // the sheet takes this item's edge wrap
+    state.seams = [...state.seams, [p.key, q.key]];
+  }
+  layoutChanged();
+  if (!on) { const some = p.group.some(r => state.newFor[r.key]); for (const r of p.group) state.newFor[r.key] = some; renderNewFor(); save(); }
 }
 $('itemName').addEventListener('change', e => {
   const p = chosen(), v = e.target.value.trim(); if (!p) return;
@@ -1573,7 +1757,7 @@ function setThickness(p, t) {
 $('itThickIn').addEventListener('input', e => { const p = chosen(); if (!p) return; checkpoint('thick' + p.key); setThickness(p, +e.target.value); });
 $('itThickMm').addEventListener('input', e => { const p = chosen(); if (!p) return; checkpoint('thick' + p.key); setThickness(p, +e.target.value * MM); });
 for (const [id, key, fmt] of [['itDrape', 'drape', v => `${v}°`], ['itEdgeR', 'edgeR', v => `${(+v).toFixed(2)}"`], ['itTarget', 'target', v => `${(+v).toFixed(2)}"`]])
-  $(id).addEventListener('input', e => { const p = chosen(); if (!p) return; checkpoint(key + p.key); p[key] = +e.target.value; $(id + 'Out').textContent = fmt(p[key]); dirty = true; save(); });
+  $(id).addEventListener('input', e => { const p = chosen(); if (!p) return; checkpoint(key + p.key); for (const q of key === 'target' ? [p] : p.group) q[key] = +e.target.value; $(id + 'Out').textContent = fmt(p[key]); dirty = true; save(); });
 // Up/down the stack.
 function moveItem(p, dir) {
   const i = PIECES.indexOf(p), j = i + dir;
@@ -1592,6 +1776,7 @@ function layoutChanged() {
   itemsChanged();
 }
 function itemsChanged() {
+  fitToItems();
   renderItems(); syncItemBox(); renderNewFor(); renderMoveWhich(); syncMoveBox(); renderBendList();
   $('bendFor').dataset.for = ''; syncBendBox();
   applyAppearance(); colorsDirty = dirty = true; save();
@@ -1612,6 +1797,7 @@ $('itemDel').addEventListener('click', () => {
   // its lines: drop it from shared lines, delete lines that bent only it
   state.hinges = state.hinges.filter(h => { delete h.pieces[p.key]; return Object.values(h.pieces).some(Boolean); });
   if (!selH()) state.selected = null;
+  state.seams = state.seams.filter(sm => !sm.includes(p.key));
   removePiece(p);
   if (!Object.values(state.newFor).some(Boolean)) state.newFor[PIECES.at(-1).key] = true;
   state.item = PIECES.at(-1).key;
@@ -1630,7 +1816,10 @@ $('reset').addEventListener('click', () => { if (!state.hinges.length) return; c
 $('noOverlap').addEventListener('change', e => { state.noOverlap = e.target.checked; guardNote = ''; scheduleOverlapCheck(); save(); });
 
 // ---------------------------------------------------------------- save / load (this browser only)
-const KEY = 'chone-fit-lab-v2';
+// ?setup=<config, from the repo root> opens that config. Its edits are remembered apart from the plain page's, under
+// their own key, and if it can't be read the page says so instead of showing the built-in 14 oz pieces.
+const SETUP = new URLSearchParams(location.search).get('setup');
+const KEY = 'chone-fit-lab-v2' + (SETUP ? ':' + SETUP : '');
 let booted = false;
 const geomSig = d => d.kind + '|' + (d.builtin || JSON.stringify(d.outline) + '|' + JSON.stringify(d.stitch || null));
 // An item's pen-tool path, copied without the cached curve fits.
@@ -1642,7 +1831,7 @@ function itemSnap(p) {
     ...(isLeather(p) ? { drape: p.drape, edgeR: p.edgeR, target: p.target } : {}) };
 }
 function snapshot() {
-  return { version: 2, items: PIECES.map(itemSnap), item: state.item, noOverlap: state.noOverlap, newFor: { ...state.newFor },
+  return { version: 2, items: PIECES.map(itemSnap), item: state.item, noOverlap: state.noOverlap, seams: state.seams.map(sm => [...sm]), newFor: { ...state.newFor },
     hinges: state.hinges.map(h => ({ name: h.name, a: h.a, b: h.b, angle: h.angle, twist: h.twist || 0, radius: h.radius, flip: h.flip, pieces: { ...h.pieces } })) };
 }
 function save() {
@@ -1696,6 +1885,12 @@ function applyConfig(s0) {
     p.target = fin(d.target) ? d.target : null;
   }
   PIECES.splice(0, PIECES.length, ...order);
+  state.hinges = []; // the old lines go before the pieces are laid out again; the new ones are added below
+  state.seams = [];
+  for (const sm of Array.isArray(s.seams) ? s.seams : []) {
+    const [a, b] = Array.isArray(sm) ? [P[sm[0]], P[sm[1]]] : [];
+    if (a && b && a !== b && isLeather(a) && isLeather(b) && !state.seams.some(seamIs(a, b))) state.seams.push([a.key, b.key]);
+  }
   applyStack();
   for (const p of PIECES) if (isLeather(p) && p.target === null) p.target = Math.round(foamBelow(p) * 100) / 100 || 2;
   for (const p of PIECES) updateFlat(p);
@@ -1865,7 +2060,7 @@ async function loadConfigFile(file) {
     const s = JSON.parse(await file.text());
     if (!s || typeof s !== 'object' || !Array.isArray(s.hinges)) throw new Error('not a Chone Fit Lab config (no bend lines)');
     if (!linkedConfig(s)) throw new Error('it\'s from before items remembered which DXF they came from. Add that with: uv run --with ezdxf --with shapely --with scipy --with matplotlib python scripts/link_configs.py "viewer/config/' + file.name + '"');
-    checkpoint(); applyConfig(s); save();
+    checkpoint(); applyConfig(s); save(); setView('persp');
     cfgStatus(`Loaded ${file.name}${s.savedAt ? `, saved ${new Date(s.savedAt).toLocaleString()}` : ''}. ${PIECES.length} items, ${state.hinges.length} bend lines.`);
   } catch (err) { cfgStatus(`Couldn't load ${file.name}: ${err.message}`, true); }
 }
@@ -2990,11 +3185,28 @@ function addNumberBox(range) {
 }
 document.querySelectorAll('.row > input[type=range]').forEach(addNumberBox);
 
-applyConfig(load() || {});
+async function openSetup() {
+  const name = SETUP.split('/').pop();
+  try {
+    const url = repoUrl(SETUP);
+    if (url.origin !== location.origin) throw new Error('not in this repo');
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    const s = JSON.parse(await res.text());
+    if (!Array.isArray(s.hinges) || !linkedConfig(s)) throw new Error('not a linked Chone Fit Lab config');
+    return s;
+  } catch (e) {
+    document.querySelector('.app').innerHTML = '<p style="padding:24px;font-size:18px"></p>';
+    document.querySelector('.app p').textContent = `Couldn't open ${name}: ${e.message}. Nothing else was loaded in its place.`;
+    throw e;
+  }
+}
+applyConfig(SETUP ? load() || await openSetup() : load() || {});
+if (SETUP) { $('setupName').textContent = SETUP.split('/').pop().replace(/\.json$/i, ''); $('setupName').hidden = false; }
 setTool('draw');
 setTab((() => { try { return localStorage.getItem('chone-fit-lab-tab'); } catch (e) { return null; } })());
-setView('persp');
-resize();
+resize(); // first, so the view fits the window
+setView(VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'persp'); // e.g. #top opens on the back of the hand
 booted = true;
 
 function frame() {

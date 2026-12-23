@@ -31,6 +31,14 @@ uv run --with ezdxf --with shapely --with matplotlib --with scipy \
 
 To test a new version of a piece with all your bend lines and settings, go to the **Items** tab, choose the item and click **Replace outline from DXF…**. Choose the new DXF. The dialog picks the outline in it that lines up best with the item, and you can click a different one. It works out the mirroring and turn for you and places the new outline so the parts that didn't change sit exactly where they were. If it's a changed Mould 1 thumb, only the thumb moves. Bend lines, position, thickness and the other items all stay. For a leather item you can also pick its stitch line. **Undo** (⌘Z) puts the old outline back. Save the result under a new config name to keep both versions.
 
+## Stitching leather pieces together
+
+In the **Items** tab, click **Stitch** beside a pair of pieces under **Stitch leather together**. They then bend, move and wrap as one sheet, with the seam drawn as dashes. **Unstitch** undoes it. Only pieces that overlap or touch on the flat pattern are listed.
+
+## Opening a config from a link
+
+`http://localhost:8000/viewer/chone-fit-lab.html?setup=viewer/config/<name>.json` opens that config. Its edits are remembered in the browser apart from the plain page's. Add `#top` to start on the back of the hand.
+
 ## Editing a pattern piece (Edit pattern tab)
 
 The **Edit pattern** tab reshapes an item's flat outline with a pen tool, and the 3D view follows as you go. The panel gets wider in this tab.
