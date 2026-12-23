@@ -3,6 +3,7 @@
 For each size, in images/<size>/:
 - items/<piece>.png             each leather piece on its own, left hand, as cut (cutting machine)
 - palm-over-chone-with-cuff.png the palm over the joined Chone, Chone thumb and Cuff, left hand
+- chone-body-thumb-and-cuff.png the joined Chone, Chone thumb and Cuff without the palm, left hand
 - full-layout.png               the whole left-hand regular-printer sheet
 - colours/<hand>-<colour>.png   each cutting-machine mat, both hands
 - cardboard/<palm|thumb>.png    the cardboard patterns
@@ -148,6 +149,24 @@ def compare(out):
     fig.savefig(out, dpi=100, facecolor="white")
 
 
+def back(size, out):
+    """The Chone body, Chone thumb and Cuff joined, left hand, without the palm."""
+    g = glove(size)
+    style = {"chone": ("#333333", "Chone body"), "chone thumb": ("#1f7a80", "Chone thumb"), "cuff": ("#2255cc", "Cuff")}
+    items = {"14oz": ("chone-body", "chone-thumb", "chone-cuff"), "16oz": ("chone", "outside-thumb", "cuff")}[size]
+    fig, ax = canvas([g[n] for n in style], 14)
+    for z, ((n, (colour, label)), f) in enumerate(zip(style.items(), items)):
+        ax.fill(*closed(g[n]), color=colour, alpha=0.15, lw=0, zorder=z)
+        ax.plot(*closed(g[n]), color=colour, lw=2.5, zorder=z + 5, solid_capstyle="round")
+        (e,) = ezdxf.readfile(f"dxf/{size}/left/cutting-machine/items/{f}.dxf").modelspace()
+        x0, y0, x1, y1 = Polygon(rot(mm(e), math.radians(TURN[size].get(f, 0)))).bounds  # as in the size chart
+        c = Polygon(g[n]).centroid
+        x, y = {"chone": (75, 230), "cuff": (c.x, -60)}.get(n, (c.x, c.y))
+        ax.text(x, y, f"{label}\n{x1 - x0:.1f} × {y1 - y0:.1f} mm", ha="center", va="center", fontsize=15,
+                weight="bold", color=colour, zorder=20)
+    fig.savefig(out, dpi=120, facecolor="white")
+
+
 def overlay(size, out):
     g = glove(size)
     style = {"chone": ("#333333", "Chone"), "chone thumb": ("#1f7a80", "Chone thumb"),
@@ -155,7 +174,7 @@ def overlay(size, out):
     fig, ax = canvas([g[n] for n in style], 12)
     for z, (n, (colour, _)) in enumerate(style.items()):
         ax.fill(*closed(g[n]), color=colour, alpha=0.15, lw=0, zorder=z)
-        ax.plot(*closed(g[n]), color=colour, lw=2, zorder=z + 5)
+        ax.plot(*closed(g[n]), color=colour, lw=2, zorder=z + 5, solid_capstyle="round")
     c = Polygon(g["chone thumb"]).centroid
     for n, (x, y) in {"chone": (80, 300), "chone thumb": (c.x, c.y), "cuff": (130, -60), "palm": (90, 140)}.items():
         ax.text(x, y, style[n][1], ha="center", va="center", fontsize=16, weight="bold", color=style[n][0], zorder=20)
@@ -194,6 +213,7 @@ def main(*sizes):
         for f in sorted((src / "left/cutting-machine/items").glob("*.dxf")):
             item(f, out / "items" / f"{f.stem}.png", TURN[size].get(f.stem, 0))
         overlay(size, out / "palm-over-chone-with-cuff.png")
+        back(size, out / "chone-body-thumb-and-cuff.png")
         sheet(src / "left/regular-printer/left-regular-printer.dxf", out / "full-layout.png")
         for hand in ("left", "right"):
             for c in COLOURS[size]:

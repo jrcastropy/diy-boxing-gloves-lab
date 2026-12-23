@@ -9,6 +9,7 @@ Pictures of the current pattern only, one folder per size: [`14oz/`](14oz/) and 
 | `full-layout.png` | The whole pattern sheet, every piece, left hand | `dxf/<size>/left/regular-printer/` |
 | `colours/` | One picture per leather colour and hand: the 12" x 24" mat as Silhouette Studio shows it | `dxf/<size>/<hand>/cutting-machine/` |
 | `14oz-vs-16oz.png` | Both sizes over each other, true to scale within each panel: palm over Chone with Cuff, the palm, and the Thumb | The current cutting sizes of both |
+| `chone-body-thumb-and-cuff.png` | The Chone body, Chone thumb and Cuff joined, without the palm, left hand | `dxf/<size>/left/cutting-machine/` |
 | `cardboard/` | The palm and thumb cardboard patterns | `dxf/<size>/cardboard_patterns/` |
 
 The right hand is the mirror of the left. The 14 oz leather pieces are smaller on `full-layout.png` (printer size) than in the other pictures (cutting-machine size).

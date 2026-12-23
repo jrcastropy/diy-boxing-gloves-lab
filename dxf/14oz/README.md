@@ -45,7 +45,7 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | `<hand>-cutting-machine-palm-colour.dxf` | Front Palm (upright), Thumb (beside the palm), thumb strap (above the Thumb) |
 
 - **How they join:** the outer (cut) edges of the Cuff's top and of the Chone thumb's straight side sit on the Chone body's inner line, one join strip (5.15 mm) in from the body's cut edge.
-- **Cuff:** level with the Front Palm at the bottom and on the lace side. Its top edge (162.6 mm) is about 2 mm longer than the Chone body's line it joins (160.6 mm). Line them up at the thumb side.
+- **Cuff:** level with the Front Palm at the bottom and on the lace side. Its top edge is the same length as the Chone body's line it joins (162.6 mm), and the Chone body's lace side runs into the Cuff's in one smooth line.
 - **Pictures:** [`../../images/14oz/`](../../images/14oz/)
 - **Foam moulds** to go with this leather: `foam_moulds/<hand>-foam-moulds.dxf`, printed in `../../print/14oz/mould-1.pdf`, `mould-2.pdf` and `cuff-mould.pdf`. The ones on the regular-printer sheets are too small for it.
 
