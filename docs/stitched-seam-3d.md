@@ -69,7 +69,9 @@ The page stores how far the sides ended up over their flat lengths on the `#view
 
 **A trap:** sewing puts the tips on the corners *whatever size the piece is*. The picture looks right even for a piece that's too short. Only the length check in step 1 catches that, so a page that lets you choose pieces must do the check itself and show the gap.
 
-## The dynamic version (not built yet)
+## The dynamic version
+
+**Built 2026-12-24 as the [Sewing Lab](sewing-lab.md)**, around the foam mould. What follows is the plan from before that.
 
 The goal: in `viewer/`, pick DXF pieces (leather only), sew them together and see the result in 3D.
 

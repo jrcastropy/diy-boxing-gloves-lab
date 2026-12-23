@@ -2,11 +2,12 @@
 
 Tools for making a 14 oz lace-up boxing glove by hand.
 
-The project has three parts:
+The project has four parts:
 
 - **Patterns.** DXF pattern files for the glove, plus scaled test versions.
 - **Scripts.** Python scripts that measure, scale, render and print the pattern pieces.
 - **Chone Fit Lab.** A 3D viewer in the browser. It bends the Chone (the leather back) over the foam moulds, so you can check that the leather still reaches the palm seam once the glove is curled into a fist.
+- **Sewing Lab.** A page that sews the leather pieces around a bent foam mould in 3D, so you can try different moulds and seams.
 
 ## Folder layout
 
@@ -15,6 +16,7 @@ The project has three parts:
 | [`dxf/`](dxf/) | Pattern files (DXF, in inches): the current files per glove size and hand (`14oz/` and `16oz/`, each with `left/`, `right/` and copies in `latest/`) |
 | [`scripts/`](scripts/) | Python scripts that read the DXFs and make renders, prints, scaled DXFs and the 3D data |
 | [`viewer/`](viewer/) | The Chone Fit Lab: one HTML page and its mesh data |
+| [`sewing-lab/`](sewing-lab/) | The Sewing Lab page ([how it works](docs/sewing-lab.md)) |
 | [`images/`](images/) | Pictures of the current pattern, per glove size: each piece, palm over Chone, full layout, colours and cardboard patterns |
 | `archives/` | Gitignored, so not on GitHub: every older DXF (`archives/dxf/`) and older pictures (`archives/renders/`) and prints (`archives/print/`) |
 | [`print/`](print/) | True-size A4 PDFs of every current piece, per glove size |
@@ -58,6 +60,7 @@ cd viewer && python3 -m http.server 8000
 ## Documentation
 
 - [`docs/chone-fit-lab.md`](docs/chone-fit-lab.md): how the Chone Fit Lab works
+- [`docs/sewing-lab.md`](docs/sewing-lab.md): the Sewing Lab, how to use it and how it works
 - [`viewer/TODO.md`](viewer/TODO.md): planned and in-progress viewer features
 - [`docs/size-chart.md`](docs/size-chart.md): the size of every current piece
 - [`dxf/14oz/README.md`](dxf/14oz/README.md) and [`dxf/16oz/README.md`](dxf/16oz/README.md): the current files; `archives/dxf/README.md` (not on GitHub): every older DXF

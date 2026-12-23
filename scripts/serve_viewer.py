@@ -58,6 +58,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+    ThreadingHTTPServer.request_queue_size = 128  # the pages ask for many files at once; the usual 5 can drop some
     srv = ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, directory=str(REPO)))
-    print(f"Chone Fit Lab: http://localhost:{port}/viewer/chone-fit-lab.html  (Ctrl+C to stop)")
+    print(f"Chone Fit Lab: http://localhost:{port}/viewer/chone-fit-lab.html")
+    print(f"Sewing Lab:    http://localhost:{port}/sewing-lab/  (Ctrl+C to stop)")
     srv.serve_forever()

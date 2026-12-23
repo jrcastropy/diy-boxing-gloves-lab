@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Sewing Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "delaunator": "https://cdn.jsdelivr.net/npm/delaunator@5.0.1/+esm" } }</script>
+</head>
+<body>
+<header>
+  <h1>Sewing Lab</h1>
+  <div class="seg" id="size" role="group" aria-label="Glove size"><button data-v="14oz">14 oz</button><button data-v="16oz">16 oz</button></div>
+  <div class="seg" id="hand" role="group" aria-label="Hand"><button data-v="left">Left</button><button data-v="right">Right</button></div>
+  <span class="grow"></span>
+  <button id="undo" disabled>Undo</button><button id="saveFile">Save</button><button id="loadFile">Open</button><input type="file" id="file" accept=".json" hidden>
+</header>
+<main>
+  <section class="stage" aria-label="3D glove">
+    <canvas id="view"></canvas>
+    <div class="hud"><div class="seg" id="look"><button data-v="palm">Palm</button><button data-v="back">Back</button><button data-v="thumb">Thumb</button><button data-v="top">Top</button></div>
+      <label class="tick"><input type="checkbox" id="showLeather" checked> Leather</label><label class="tick"><input type="checkbox" id="showMould" checked> Mould</label><label class="tick"><input type="checkbox" id="glass"> See through</label></div>
+    <p class="hint" id="status" role="status"></p>
+    <button class="go" id="sew">Recreate</button>
+    <div class="toast" id="toast" role="alert" hidden></div>
+  </section>
+  <section class="board" aria-label="Flat pattern"><canvas id="flat"></canvas><p class="hint" id="help"></p><button id="fit" class="corner">Fit</button></section>
+  <aside>
+    <div class="tabs" role="tablist"><button role="tab" id="tabSew" data-tab="sew">Sewing</button><button role="tab" id="tabEdit" data-tab="edit">Edit pattern</button><button role="tab" id="tabMould" data-tab="mould">Mould</button></div>
+    <div id="sewPane">
+      <h2>New seam</h2>
+      <div class="seg wide" id="pick"><button data-v="edge">Whole edge</button><button data-v="ends">Set both ends</button></div>
+      <p class="note" id="step"></p>
+      <div id="detail" hidden></div>
+      <h2>Seams</h2>
+      <ul id="seams"></ul>
+      <div class="row2"><button id="usual">Usual seams</button><button id="clear">Remove all</button></div>
+    </div>
+    <div id="editPane" hidden>
+      <div class="chips" id="items" role="group" aria-label="Which piece to edit"></div>
+      <p class="note" id="editMsg" role="status"></p>
+      <div class="row2"><button id="delPoint">Delete point</button><button id="corner">Make corner</button></div>
+      <dl id="editSize"></dl>
+      <label class="tick"><input type="checkbox" id="showOwn" checked> Show the DXF outline (dashed)</label>
+      <div id="editSeams"><h2>Its seams, at the stitches</h2><ul id="editSeamList" class="plain"></ul></div>
+      <div class="row2"><button id="itemDXF">Save as DXF</button><button id="resetItem">Reset this piece</button></div>
+      <p class="note">Edits apply to both hands. Your pattern files aren't changed: Save as DXF downloads a new file.</p>
+    </div>
+    <div id="mouldPane" hidden>
+      <h2>Mould 1</h2>
+      <div id="dims"></div>
+      <button id="suggest" class="wide">Find the biggest that fits</button>
+      <div id="found" role="status" hidden></div>
+      <h2>Bends</h2>
+      <div id="bends"></div>
+      <button id="addBend">Add a bend line</button>
+      <h2>Outline</h2>
+      <div class="row2"><button id="editMould">Edit outline</button><button id="resetMould">Reset mould</button><button id="openMould">Use another DXF</button><button id="dxf">Save as DXF</button></div><input type="file" id="mouldFile" accept=".dxf" hidden>
+    </div>
+  </aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

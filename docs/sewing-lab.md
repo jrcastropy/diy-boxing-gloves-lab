@@ -1,0 +1,66 @@
+# The Sewing Lab
+
+Sews the current leather pieces around a foam mould in 3D, the way CLO3D sews clothes around an avatar. Change the mould, see the glove change.
+
+From the repo root:
+
+```sh
+python3 scripts/serve_viewer.py
+# then open http://localhost:8000/sewing-lab/
+```
+
+It reads the cutting-machine pieces in `dxf/<size>/<hand>/cutting-machine/items/` and Mould 1, and never writes to `dxf/`. It needs internet (three.js and delaunator come from a CDN). It's separate from the Chone Fit Lab in `viewer/`.
+
+## Using it
+
+**Recreate**, under the 3D glove, sews it again. Nothing is sewn until you press it, so change as much as you like first: it turns red when the glove on screen is out of date.
+
+**Sewing tab**
+1. Click an edge on the flat pattern, then the edge it's sewn to. **Whole edge** selects corner to corner. **Set both ends** lets you click where it starts and stops.
+2. Choose **Straight** (1:1, no ruffles; anything over 4 mm of difference is left unsewn and shown) or **Gathered** (the longer edge is ruffled evenly into the shorter one, with the ratio).
+3. Drag the round ends of the chosen seam to move them. They snap to corners and to other seams' ends.
+4. Press **Recreate**.
+
+If two pieces come together twisted, use **Reverse direction**. **Usual seams** brings back the ready-made ones. Their gathers start 90 mm above the Cuff on the lace side: that's a guess, so move it to match the real glove.
+
+**Edit pattern tab:** the Chone Fit Lab's pen tool, for every leather piece and Mould 1.
+1. Choose a piece, then click its outline to add points. Adding points doesn't change the shape. With a point either side, the rest of the outline stays still.
+2. Drag a point, one of its handles, or the line between two points. **Make corner** (or ⌥/⌘-click the point) lets its two handles move separately.
+3. The panel shows the size in mm and what the edit does to that piece's seams.
+
+**Delete point** puts the DXF's outline back between the points either side. **Reset this piece** undoes the whole edit. An edit applies to both hands of that size. Pattern files are never changed: **Save as DXF** downloads a new file, for the hand on screen, with the parts you didn't touch exactly as they were. Seams stay on the same spots of the leather. If a piece's DXF changes later, its edit is no longer used, and a message says so.
+
+**Mould tab:** thickness, length and width, and bend lines (drag the ends, set angle and radius). **Edit outline** opens the mould in Edit pattern. **Save as DXF** gives the flat outline, in inches.
+
+**Find the biggest that fits** (Mould tab) suggests the largest thickness, length and width together, in about a minute. It keeps your mould's proportions, bends and outline, scales it as far as the seams still close, then raises each size until none can go further. **Use this size** applies it. It uses the same rule as the "too big" message, so it's no more exact than that.
+
+If the leather can't close, a message says the mould is too big. **Save** and **Open** keep a setup as a file; the last one is also remembered in the browser. ⌘Z undoes.
+
+## How it works
+
+| File | What it does |
+| --- | --- |
+| `pattern.js` | Reads the DXFs, finds corners, measures edges and stitch lines, cuts pieces into 6 mm triangles |
+| `edit.js` | Edit pattern: the pen tool, and writing an edited outline back to a DXF |
+| `gloves.js` | The pieces, the usual seams, and where each piece starts around the mould |
+| `mould.js` | The mould's outline and bends, and the distance to it |
+| `sim.js` | The sewing |
+| `suggest.js`, `tryout.js` | The search for the biggest mould that fits, and the background sewing it uses |
+| `app.js` | The page |
+
+1. **Laying out.** The palm and Thumb go in front of the mould, the Chone, Chone thumb and Cuff behind it, good sides out. Mould 1 is placed as in `images/<size>/mould-1-palm-over-chone.png`. Leather past the foam's edge is wrapped round it, then leather and foam are bent together.
+2. **Sewing.** Straight seams close first, gathers after. Triangle sides keep their flat length, seams pull matching spots together, and nothing may enter the foam. Seams go round the foam's edge, not through it.
+3. **Too big.** A seam still more than 5 mm open on average (a bit more for tight gathers) counts as not closing.
+
+The right hand uses its own DXFs, mirrored for the sums and back for the picture.
+
+## What is exact and what isn't
+
+- **Exact, from the DXFs:** outlines, edge and stitch lengths, gather ratios.
+- **Estimated:** the 3D shape and the folds. Nothing has been compared with a sewn glove yet.
+- **"Too big" is a rough guide.** Even thin foam leaves seams 3 to 4 mm open here, mostly where four pieces meet at the thumb crotch, so close calls can go either way. The foam is solid: it doesn't squash.
+- **Leather** ends up 1 to 2% over its length on average, from the triangles. It isn't meant to stretch.
+- **Left out:** Mould 2, the Cuff Mould, linings, the thumb strap and the hand. The wrist is held open instead.
+- The foam's edges are rounded, not cut square.
+
+Test: `scripts/test_sewing.mjs`, see [`../scripts/README.md`](../scripts/README.md).

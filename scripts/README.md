@@ -210,3 +210,11 @@ python scripts/export_3d.py "archives/dxf/Laces Boxing 14OZ (1).dxf" viewer/glov
 python scripts/mould_from_chone.py "archives/dxf/Laces Boxing 14OZ (1).dxf" "archives/dxf/Mould from Chone - 1in foam.dxf" --foam 1.0 \
   --config viewer/config/mould-from-chone-flat.json --base viewer/config/chone-fit-config.json
 ```
+
+## Testing the Sewing Lab
+
+`test_sewing.mjs` checks `sewing-lab/`: the thumb seam against the known lengths, the usual seams, Edit pattern, and that the glove closes round thin foam and doesn't round 25.4 mm foam. It needs Node 18+ and the `delaunator` package, installed anywhere outside the repo. Run one size and foam thickness per terminal to finish sooner:
+
+```sh
+node scripts/test_sewing.mjs <folder>/node_modules/delaunator/index.js "" 6 14oz 10
+```

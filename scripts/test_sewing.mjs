@@ -1,0 +1,51 @@
+/* Checks the Sewing Lab (sewing-lab/): the thumb seam against the lengths in docs/stitched-seam-3d.md, the usual seams,
+   and that the whole glove closes around the bent mould.
+   Usage, from the repo root (Node 18+, needs the delaunator package):
+     node scripts/test_sewing.mjs <path to node_modules/delaunator/index.js> [out.json] [seconds] [14oz|16oz] [foam mm]
+   Run the two sizes at the same time, in two terminals, to finish sooner.
+   out.json gets the finished 3D shapes, for drawing. */
+import { readFileSync, writeFileSync, mkdtempSync, copyFileSync } from 'node:fs';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { resolve, join } from 'node:path';
+import { tmpdir } from 'node:os';
+const root = fileURLToPath(new URL('..', import.meta.url)), tmp = mkdtempSync(join(tmpdir(), 'sewing-'));
+writeFileSync(join(tmp, 'package.json'), '{"type":"module"}'); // the repo has no package.json, so Node needs telling these are modules
+for (const f of ['pattern', 'gloves', 'mould', 'sim', 'edit']) copyFileSync(join(process.env.SEWING_DIR || join(root, 'sewing-lab'), f + '.js'), join(tmp, f + '.js'));
+const load = f => import(pathToFileURL(join(tmp, f + '.js')));
+const { readOutline, makePiece, measureSeam, at, nearestU, endU, EASE } = await load('pattern'), { GLOVES, itemFile, usualSeams, layout } = await load('gloves'), { placeMould, shapeOutline, USUAL_BENDS } = await load('mould'), { createSim } = await load('sim'), pen = await load('edit');
+const Delaunator = (await import(pathToFileURL(resolve(process.argv[2])))).default, secs = +(process.argv[4] || 6), thick = +(process.argv[6] || 10);
+let bad = 0; const shapes = {};
+const check = (good, text) => { if (!good) bad++; console.log(`${good ? 'ok  ' : 'FAIL'} ${text}`); };
+const KNOWN = { '14oz': [157.6, 162.5, 174.9, 163.3], '16oz': [161.8, 165.6, 176.2, 167.9] };
+for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (const hand of ['left', 'right']) {
+  const G = GLOVES[size], pieces = {};
+  for (const k of Object.keys(G.pieces)) { let p = readOutline(readFileSync(join(root, itemFile(size, hand, k)), 'utf8')); if (hand === 'right') { const b = makePiece(p).box; p = p.map(q => [b[0] + b[2] - q[0], q[1]]); } pieces[k] = makePiece(p); }
+  const seams = usualSeams(size, pieces);
+  for (const s of seams) {
+    const m = measureSeam(pieces, s);
+    if (s.id === 'thumb') [m.cutA.len, m.lenA, m.cutB.len, m.lenB].forEach((v, i) => check(Math.abs(v - KNOWN[size][i]) < .8, `${size} ${hand} ${['palm cut', 'palm stitch', 'thumb cut', 'thumb stitch'][i]} ${v.toFixed(1)}, docs say ${KNOWN[size][i]}`));
+    check(!m.bad && (s.stitch === 'gather' || Math.abs(m.diff) <= Math.max(EASE, 5)), `${size} ${hand} ${s.id}: ${G.pieces[s.a.piece]} ${m.lenA.toFixed(1)} on ${G.pieces[s.b.piece]} ${m.lenB.toFixed(1)} mm, ${s.stitch}${s.stitch === 'gather' ? ' ' + m.ratio.toFixed(2) : ''}`);
+  }
+  if (hand === 'right') continue; // the same glove, mirrored
+  // Edit pattern: untouched outlines come out as they are in the DXF, corners follow the leather, removing points undoes it
+  for (const k in pieces) {
+    const text = readFileSync(join(root, itemFile(size, hand, k)), 'utf8'), P = pieces[k], base = pen.startFrom(pen.readCurves(text), P), off = (A, B) => { let d = 0; for (let u = 0; u < A.L; u += 3) d = Math.max(d, nearestU(B, at(A, u)).d); return d; };
+    let path = pen.freshPath(base); const same = off(P, pen.editedPiece(path, base)); for (const f of [.13, .3, .38, .62]) pen.addPoint(path, pen.nearest(path.segs, at(P, f * P.L))); const still = off(P, pen.editedPiece(path, base)), n = path.segs.length;
+    const q = pen.pointAt(path, 1), moved = pen.dragPoint(path, 1)([q[0] + 6, q[1] + 4]), E = pen.editedPiece(moved, base), hit = Math.hypot(...pen.pointAt(moved, 1).map((v, i) => v - q[i] - [6, 4][i])), corners = Math.max(...P.corners.map((u, i) => Math.hypot(...at(E, E.corners[i]).map((v, j) => v - at(P, u)[j])))), end = at(E, endU(E, { f: .3 })), stays = Math.hypot(end[0] - q[0] - 6, end[1] - q[1] - 4);
+    const back = readOutline(pen.writeOutline(text, null, moved)), file = off(E, makePiece(back)); while (moved.on) pen.removePoint(moved, moved.segs.length - 1, base);
+    check(n === 4 && same < .05 && still < .05 && hit < 1e-6 && corners < 7.3 && stays < .5 && file < .1 && off(P, pen.editedPiece(moved, base)) < .05, `${size} edit ${G.pieces[k]}: unedited off by ${same.toFixed(3)}, seam end off by ${stays.toFixed(2)}, saved DXF off by ${file.toFixed(3)} mm`);
+  }
+  const lay = layout(size, pieces), t = seams.find(s => s.id === 'thumb'), notch = lay[t.a.piece].f(at(pieces[t.a.piece], pieces[t.a.piece].corners[t.a.from.c]));
+  const base = placeMould(readOutline(readFileSync(join(root, G.mould.file), 'utf8'), G.mould.handle), notch), outline = shapeOutline(base, {});
+  const sim = createSim(Delaunator, { pieces, seams, lay, mould: { outline, thick, bends: USUAL_BENDS } }), t0 = Date.now(), N = secs * 60;
+  const keep = tag => { shapes[`${size} ${tag}`] = { parts: sim.parts.map(p => ({ key: p.key, start: p.start, n: p.v.length, tris: p.tris })), pos: Array.from(sim.pos, x => +x.toFixed(2)), mould: { pos: Array.from(sim.mould.pos, x => +x.toFixed(2)), tris: sim.mould.tris } }; };
+  keep('0 laid out');
+  for (let i = 0; i < N; i++) { sim.step(); if (i === 80) keep('1 half sewn'); if (i % 120 === 119) { const s = sim.stats(); console.log(`     ${sim.time.toFixed(0)} s: gaps ${s.gaps.map(g => g.toFixed(1)).join(' ')}, average ${s.open.map(g => g.toFixed(1)).join(' ')}, stretch ${s.stretch.toFixed(2)}% p95 ${s.p95.toFixed(1)}%, into foam ${s.deep.toFixed(1)}, moving ${s.moving.toFixed(0)} mm/s, bends ${sim.mould.angles.map(a => a.toFixed(0))}`); } }
+  keep('2 sewn');
+  console.log(`     ${sim.count} points, ${((Date.now() - t0) / N).toFixed(1)} ms a frame`);
+  const st = sim.stats(), over = sim.tooBig(), says = over.length ? 'too big, ' + over.map(o => `${seams[o.id].id} ${o.open.toFixed(1)} mm open`).join(', ') : 'fits';
+  if (thick <= 10 || thick >= 25) check(thick <= 10 ? !over.length : over.length > 0, `${size} with ${thick} mm foam: ${says}`); else console.log(`     ${size} with ${thick} mm foam: ${says}`);
+  if (thick <= 10) check(st.stretch < 2, `${size} with ${thick} mm foam: leather sides ${st.stretch.toFixed(2)}% over their length on average`); check(st.sunk < sim.count * .002, `${size} with ${thick} mm foam: ${st.sunk} of ${sim.count} points sunk over 2 mm into the foam, the deepest ${st.deep.toFixed(1)} mm`);
+}
+if (process.argv[3]) writeFileSync(process.argv[3], JSON.stringify(shapes));
+console.log(bad ? `${bad} failed` : 'all good'); process.exit(bad ? 1 : 0);
