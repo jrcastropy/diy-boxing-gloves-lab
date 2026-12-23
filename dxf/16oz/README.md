@@ -17,6 +17,7 @@ dxf/16oz/
   cardboard_patterns/
     palm-cardboard-pattern.dxf    cardboard marking template for the Palm, both hands
     thumb-cardboard-pattern.dxf   the same for the Inside Thumb
+    mould-1-cardboard-pattern.dxf  the outline of foam Mould 1, both hands
 ```
 
 ## Sizes
@@ -38,7 +39,7 @@ Each hand is laid out like the 14 oz. The Palm's thumb notch is on the opposite 
 
 ## Regular printer: `<hand>/regular-printer/<hand>-regular-printer.dxf`
 
-The full sheet for one hand: every piece (Palm, Cuff, Chone, Outside Thumb, Inside Thumb, Thumb Panel, Chone Lining, Palm Lining, Thumb Lining) with inner lines, holes and lettering.
+The full sheet for one hand: every piece (Palm, Cuff, Chone, Outside Thumb, Inside Thumb, Thumb Panel, Chone Lining, Palm Lining, Thumb Lining, foam Mould 1) with inner lines, holes and lettering.
 
 The Cuff follows the Chone's right side. The left hand is the mirror of the right.
 
@@ -79,6 +80,12 @@ The Palm's outer cut line, the 18 lace holes, and slots for: the thumb strap (10
 ### `thumb-cardboard-pattern.dxf`
 
 The outline of `items/inside-thumb.dxf`, the Thumb's 2 holes, and three 10 mm slots: where the gather stitch starts, 8 cm along the outer edge from the long tip; the centre of the thumb; and where the thumb strap goes, 1 cm further along. The centre mark hasn't been checked on a sewn glove.
+
+### `mould-1-cardboard-pattern.dxf`
+
+The outline of foam Mould 1, 301.4 × 316.6 mm, to draw round on the foam. No slots or holes. It is too wide to sit 10 mm in from both sides of the 12" mat, so cut it by hand from the print, `../../print/16oz/mould-1.pdf`. Made by `../../scripts/add_mould_16oz.py`.
+
+Mould 1 is the only 16 oz foam mould. It isn't in the cutting-machine files.
 
 ## `latest/`
 

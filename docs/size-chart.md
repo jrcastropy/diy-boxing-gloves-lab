@@ -47,16 +47,18 @@ The Thumb and Chone thumb are left out: they're drawn at different angles in the
 | 14 oz thumb | 105.5 × 171.4 | 4.16 × 6.75 |
 | 16 oz palm | 172.1 × 284.7 | 6.77 × 11.21 |
 | 16 oz thumb | 96.2 × 192.5 | 3.79 × 7.58 |
+| 16 oz mould 1 | 301.4 × 316.6 | 11.87 × 12.47 |
 
 ## Foam moulds
 
-14 oz only, sized to go with the cutting-machine leather. The 16 oz pattern has none.
+Sized to go with the cutting-machine leather. The 16 oz has only Mould 1.
 
 | Mould | mm | inches |
 | --- | --- | --- |
-| Mould 1 | 286.3 × 315.6 | 11.27 × 12.43 |
-| Mould 2 | 241.2 × 299.5 | 9.50 × 11.79 |
-| Cuff Mould | 140.7 × 109.6 | 5.54 × 4.31 |
+| 14 oz Mould 1 | 286.3 × 315.6 | 11.27 × 12.43 |
+| 14 oz Mould 2 | 241.2 × 299.5 | 9.50 × 11.79 |
+| 14 oz Cuff Mould | 140.7 × 109.6 | 5.54 × 4.31 |
+| 16 oz Mould 1 | 301.4 × 316.6 | 11.87 × 12.47 |
 
 ## Remaking this chart
 

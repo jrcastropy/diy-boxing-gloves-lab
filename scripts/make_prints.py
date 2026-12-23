@@ -4,7 +4,7 @@ Left hand, at the cutting-machine size, so the paper matches the cut leather (fl
 for the right hand). The palm and the thumb come from the cardboard patterns: the same
 outline as the leather piece, plus the holes and marking lines. The rest come from
 dxf/<size>/left/cutting-machine/items/. The 14 oz foam moulds are not made here
-(print_free.py, from dxf/14oz/foam_moulds/).
+(print_free.py, from dxf/14oz/foam_moulds/); the 16 oz Mould 1 is, from its cardboard pattern.
 
 A piece too big for one page goes on as few as possible with butt joins (print_free.py):
 cut on the solid border, butt the edges together, tape. Every page has check rulers.
@@ -122,6 +122,8 @@ def main(*sizes):
                        abs(item.area - c.area) / item.area]
                 assert off[0] < 0.2 and off[1] < 0.002, f"{size} {f.stem}: the card doesn't match the leather piece {off}"
             make(lines, f"{size[:2]} oz {f.stem.replace('-', ' ')}", out / f"{f.stem}.pdf")
+        if size == "16oz":
+            make(rings(src / "cardboard_patterns/mould-1-cardboard-pattern.dxf", 0), "16 oz mould 1", out / "mould-1.pdf")
 
 
 if __name__ == "__main__":

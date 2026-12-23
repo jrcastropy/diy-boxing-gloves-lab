@@ -12,19 +12,19 @@ All are for the left hand; flip the paper over for the right. The leather pieces
 | `chone-thumb.pdf` | `outside-thumb.pdf` | 1 |
 | `chone-cuff.pdf` | `cuff.pdf` | 1 |
 | `thumb-strap.pdf` | `thumb-strap.pdf` | 1 |
-| `mould-1.pdf` (3 pages), `mould-2.pdf` (2), `cuff-mould.pdf` (1): the foam moulds | none in the 16 oz pattern | |
+| `mould-1.pdf` (3 pages), `mould-2.pdf` (2), `cuff-mould.pdf` (1): the foam moulds | `mould-1.pdf` (3 pages): foam Mould 1 only | |
 
 The palm and thumb are printed from the cardboard patterns, which have the same outline as the leather pieces.
 
 On a piece with more than one page, cut exactly on the solid border, butt the edges together and tape. There are no overlaps. The small map in the top-right corner shows where the page goes.
 
-To redraw them after the current DXFs change (all but the moulds), from the repo's root:
+To redraw them after the current DXFs change (all but the 14 oz moulds), from the repo's root:
 
 ```
 uv run --with ezdxf --with shapely --with matplotlib python scripts/make_prints.py
 ```
 
-The moulds come from `scripts/print_free.py` and `dxf/14oz/foam_moulds/left-foam-moulds.dxf`.
+The 14 oz moulds come from `scripts/print_free.py` and `dxf/14oz/foam_moulds/left-foam-moulds.dxf`.
 
 | Source file | What it is |
 | --- | --- |

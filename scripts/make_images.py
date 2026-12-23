@@ -4,9 +4,11 @@ For each size, in images/<size>/:
 - items/<piece>.png             each leather piece on its own, left hand, as cut (cutting machine)
 - palm-over-chone-with-cuff.png the palm over the joined Chone, Chone thumb and Cuff, left hand
 - chone-body-thumb-and-cuff.png the joined Chone, Chone thumb and Cuff without the palm, left hand
+- mould-1-palm-over-chone.png   foam Mould 1 between the joined back and the palm, left hand, only moved: the bottom
+                                of its thumb crotch is on the palm's upper notch corner
 - full-layout.png               the whole left-hand regular-printer sheet
 - colours/<hand>-<colour>.png   each cutting-machine mat, both hands
-- cardboard/<palm|thumb>.png    the cardboard patterns
+- cardboard/<palm|thumb>.png    the cardboard patterns (16 oz: mould-1 too)
 and images/14oz-vs-16oz.png, both sizes over each other.
 
 Redraws (overwrites) the images. Run it again after the current DXFs change.
@@ -36,7 +38,7 @@ from thumb_stitched_3d import mm, rot
 
 # degrees each piece or card is turned from its place on the mat, so it stands upright
 TURN = {"14oz": {"palm": 180}, "16oz": {"palm": -90, "cuff": 90, "inside-thumb": 90}}
-CARD_TURN = {"14oz": {"palm": 180, "thumb": 0}, "16oz": {"palm": 0, "thumb": 90}}
+CARD_TURN = {"14oz": {"palm": 180, "thumb": 0}, "16oz": {"palm": 0, "thumb": 90, "mould-1": 0}}
 STRIP16 = 5.05  # mm, the 16 oz join strip
 COLOURS = {"14oz": ("chone-body", "chone-thumb-and-cuff", "palm"), "16oz": ("chone", "palm")}
 
@@ -181,6 +183,34 @@ def overlay(size, out):
     fig.savefig(out, dpi=120, facecolor="white")
 
 
+def mould(size, out):
+    """Foam Mould 1 on the joined back, under the palm, left hand. The mould is moved, never reshaped, so that the
+    bottom of its thumb crotch lies on the palm's upper notch corner (the blue dot)."""
+    g = glove(size)
+    if size == "14oz":
+        e = ezdxf.readfile("dxf/14oz/foam_moulds/left-foam-moulds.dxf").entitydb["320"]
+    else:
+        (e,) = ezdxf.readfile("dxf/16oz/cardboard_patterns/mould-1-cardboard-pattern.dxf").modelspace()
+    m = Polygon(mm(e)).buffer(0)
+    x0, y0, x1, y1 = m.bounds
+    fine = lambda p, *b: [v for v in p.exterior.segmentize(0.2).coords if b[0] < v[0] < b[1] and b[2] < v[1] < b[3]]
+    # both are drawn upright with the thumb on the left: the crotch is the point furthest right between thumb and fingers
+    crotch = max(fine(m, x0 + 80, x0 + 180, y0 + 60, y0 + 150), key=lambda v: v[0])
+    corner = min(fine(Polygon(g["palm"]).buffer(0), -15, 25, 60, 180), key=lambda v: v[1])
+    g["mould"] = move(list(m.exterior.coords)[:-1], corner[0] - crotch[0], corner[1] - crotch[1])
+    style = {"chone": ("#333333", "Chone"), "chone thumb": ("#1f7a80", "Chone thumb"), "cuff": ("#2255cc", "Cuff"),
+             "mould": ("#e08a00", "Mould 1"), "palm": ("#cc3333", "Palm")}
+    fig, ax = canvas([g[n] for n in style], 12)
+    for z, (n, (colour, _)) in enumerate(style.items()):
+        ax.fill(*closed(g[n]), color=colour, alpha=0.35 if n == "mould" else 0.13, lw=0, zorder=z)
+        ax.plot(*closed(g[n]), color=colour, lw=3 if n == "mould" else 2, zorder=z + 6)
+    c = Polygon(g["chone thumb"]).centroid
+    for n, (x, y) in {"chone": (80, 350), "chone thumb": (c.x - 25, c.y + 40), "cuff": (130, -75), "palm": (90, 100), "mould": (90, 220)}.items():
+        ax.text(x, y, style[n][1], ha="center", va="center", fontsize=17, weight="bold", color="#8a5200" if n == "mould" else style[n][0], zorder=20)
+    ax.plot(*corner, "o", color="#1400ff", ms=12, zorder=21)
+    fig.savefig(out, dpi=120, facecolor="white")
+
+
 def sheet(src, out):
     doc = ezdxf.readfile(src)
     b = bbox.extents(doc.modelspace())
@@ -214,6 +244,7 @@ def main(*sizes):
             item(f, out / "items" / f"{f.stem}.png", TURN[size].get(f.stem, 0))
         overlay(size, out / "palm-over-chone-with-cuff.png")
         back(size, out / "chone-body-thumb-and-cuff.png")
+        mould(size, out / "mould-1-palm-over-chone.png")
         sheet(src / "left/regular-printer/left-regular-printer.dxf", out / "full-layout.png")
         for hand in ("left", "right"):
             for c in COLOURS[size]:
@@ -221,7 +252,7 @@ def main(*sizes):
                 png.unlink(missing_ok=True)  # render_mat doesn't overwrite
                 render_mat.main(src / hand / "cutting-machine" / f"{hand}-cutting-machine-{c}-colour.dxf", png,
                                 f"{size[:2]} oz {hand} hand, {c.replace('-', ' ')} colour")
-        for c in ("palm", "thumb"):
+        for c in CARD_TURN[size]:
             card(src / "cardboard_patterns" / f"{c}-cardboard-pattern.dxf", out / "cardboard" / f"{c}.png", CARD_TURN[size][c])
         plt.close("all")
     compare(Path("images") / "14oz-vs-16oz.png")

@@ -77,13 +77,14 @@ These are the **cutting-machine sizes**, which are also the sizes of the prints 
     out += ["\nThe Thumb and Chone thumb are left out: they're drawn at different angles in the two sizes, so their width and height don't compare. [`../images/14oz-vs-16oz.png`](../images/14oz-vs-16oz.png) shows them lined up.\n",
             "## Cardboard patterns\n", "| Card | mm | inches |", "| --- | --- | --- |"]
     for oz in got:
-        for c in ("palm", "thumb"):
-            out.append(f"| {oz[:2]} oz {c} | {cells(measure(f'dxf/{oz}/cardboard_patterns/{c}-cardboard-pattern.dxf', CARD_TURN[oz][c]))} |")
-    out += ["\n## Foam moulds\n", "14 oz only, sized to go with the cutting-machine leather. The 16 oz pattern has none.\n"]
+        for c in CARD_TURN[oz]:
+            out.append(f"| {oz[:2]} oz {c.replace('-', ' ')} | {cells(measure(f'dxf/{oz}/cardboard_patterns/{c}-cardboard-pattern.dxf', CARD_TURN[oz][c]))} |")
+    out += ["\n## Foam moulds\n", "Sized to go with the cutting-machine leather. The 16 oz has only Mould 1.\n"]
     db = ezdxf.readfile(MOULDS).entitydb
     out += ["| Mould | mm | inches |", "| --- | --- | --- |"]
     for n in ("Mould 1", "Mould 2", "Cuff Mould"):
-        out.append(f"| {n} | {cells(size([[(x * MM, y * MM) for x, y in poly(db[PIECES[n][0]])]]))} |")
+        out.append(f"| 14 oz {n} | {cells(size([[(x * MM, y * MM) for x, y in poly(db[PIECES[n][0]])]]))} |")
+    out.append(f"| 16 oz Mould 1 | {cells(measure('dxf/16oz/cardboard_patterns/mould-1-cardboard-pattern.dxf'))} |")
     out += ["\n## Remaking this chart\n", "After the current DXFs change, from the repo's root:\n", "```",
             "uv run --with ezdxf --with shapely --with matplotlib python scripts/make_size_chart.py", "```", ""]
     Path("docs/size-chart.md").write_text("\n".join(out))
