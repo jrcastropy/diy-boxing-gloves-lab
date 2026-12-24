@@ -119,7 +119,7 @@ function build3D() {
   foam = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xf0cd6a, roughness: 1, side: THREE.DoubleSide, map: pores(), bumpMap: pores(), bumpScale: 2.5 })); foam.frustumCulled = false; glove.add(foam);
   looks(); update3D();
 }
-function looks() { redraw = true; const glass = $('glass').checked; for (const m of skins) { m.visible = $('showLeather').checked; m.material.transparent = glass; m.material.opacity = glass ? .45 : 1; m.material.depthWrite = !glass; } if (thread) thread.visible = $('showLeather').checked; if (foam) foam.visible = $('showMould').checked; }
+function looks() { redraw = true; const glass = $('glass').checked; for (const m of skins) { m.visible = $('showLeather').checked; if (m.material.transparent !== glass) m.material.needsUpdate = true; /* or it's still drawn solid */ m.material.transparent = glass; m.material.opacity = glass ? .28 : 1; m.material.depthWrite = !glass; } if (thread) thread.visible = $('showLeather').checked; if (foam) foam.visible = $('showMould').checked; }
 const v1 = [0, 0, 0], v2 = [0, 0, 0], v3 = [0, 0, 0];
 function update3D() {
   const { pos, nor } = glove.userData; pos.array.set(sim.pos); nor.array.set(sim.normals); pos.needsUpdate = nor.needsUpdate = true;
