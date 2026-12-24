@@ -30,11 +30,11 @@ If two pieces come together twisted, use **Reverse direction**. **Usual seams** 
 
 **Delete point** puts the DXF's outline back between the points either side. **Reset this piece** undoes the whole edit. An edit applies to both hands of that size. Pattern files are never changed: **Save as DXF** downloads a new file, for the hand on screen, with the parts you didn't touch exactly as they were. Seams stay on the same spots of the leather. If a piece's DXF changes later, its edit is no longer used, and a message says so.
 
-**Mould tab:** thickness, length and width (with the size in mm beside each %), and bend lines (drag the ends, set angle and radius). Bend lines stay where they are when you edit any outline in Edit pattern; they only scale with the Length and Width sliders. **Edit outline** opens the mould in Edit pattern. **Save as DXF** gives the flat outline, in inches, for the hand on screen. **Use another DXF** takes a mould with its thumb on either side.
+**Mould tab:** thickness, foam firmness (0 very soft, 20 usual, 100 hardly gives), length and width (with the size in mm beside each %), and bend lines (drag the ends, set angle and radius). Bend lines stay where they are when you edit any outline in Edit pattern; they only scale with the Length and Width sliders. **Edit outline** opens the mould in Edit pattern. **Save as DXF** gives the flat outline, in inches, for the hand on screen. **Use another DXF** takes a mould with its thumb on either side.
 
-**Find the biggest that fits** (Mould tab) suggests the largest thickness, length and width together, in about a minute. It keeps your mould's proportions, bends and outline, scales it as far as the seams still close, then raises each size until none can go further. **Use this size** applies it. It uses the same rule as the "too big" message, so it's no more exact than that.
+**Find the biggest that fits** (Mould tab) suggests the largest thickness, length and width together, in about a minute. It keeps your mould's proportions, firmness, bends and outline, scales it as far as the seams still close, then raises each size until none can go further. **Use this size** applies it. It uses the same rule as the "too big" message, so it's no more exact than that.
 
-If the leather can't close, a message says the mould is too big. **Save** and **Open** keep a setup as a file; the last one is also remembered in the browser. ⌘Z undoes.
+If the leather can't close, a message says the mould is too big. **Save** and **Open** keep a setup as a file; the last one is also remembered in the browser. ⌘Z undoes. Shift-drag in the 3D view pulls the leather, or the foam where it shows (untick **Leather** to get at it).
 
 ## How it works
 
@@ -43,13 +43,13 @@ If the leather can't close, a message says the mould is too big. **Save** and **
 | `pattern.js` | Reads the DXFs, finds corners, measures edges and stitch lines, cuts pieces into 6 mm triangles |
 | `edit.js` | Edit pattern: the pen tool, and writing an edited outline back to a DXF |
 | `gloves.js` | The pieces, the usual seams, and where each piece starts around the mould |
-| `mould.js` | The mould's outline and bends, and the distance to it |
+| `mould.js` | The mould's outline and bends, how the foam squashes and springs back, and the distance to it |
 | `sim.js` | The sewing |
 | `suggest.js`, `tryout.js` | The search for the biggest mould that fits, and the background sewing it uses |
 | `app.js` | The page |
 
 1. **Laying out.** The palm and Thumb go in front of the mould, the Chone, Chone thumb and Cuff behind it, good sides out. Mould 1 is placed as in `images/<size>/mould-1-palm-over-chone.png`. Leather past the foam's edge is wrapped round it, then leather and foam are bent together.
-2. **Sewing.** Straight seams close first, gathers after. Triangle sides keep their flat length, seams pull matching spots together, and nothing may enter the foam. Seams go round the foam's edge, not through it.
+2. **Sewing.** Straight seams close first, gathers after. Triangle sides keep their flat length and seams pull matching spots together. The foam is soft, like sofa foam: leather squashes it, more easily at first and hardly at all past 70% of its thickness, and pushes it out of shape. It springs back to the mould's own bends when the push is gone. Seams go round the foam's edge, not through it.
 3. **Too big.** A seam still more than 5 mm open on average (a bit more for tight gathers) counts as not closing.
 
 Each hand uses its own DXFs. On the flat pattern every piece faces the way its file does, with the palm's notch on the same side as the Chone's thumb. For the sums, the pieces are mirrored where needed so the glove is always a left one.
@@ -58,7 +58,8 @@ Each hand uses its own DXFs. On the flat pattern every piece faces the way its f
 
 - **Exact, from the DXFs:** outlines, edge and stitch lengths, gather ratios.
 - **Estimated:** the 3D shape and the folds. Nothing has been compared with a sewn glove yet.
-- **"Too big" is a rough guide.** Even thin foam leaves seams 3 to 4 mm open here, mostly where four pieces meet at the thumb crotch, so close calls can go either way. The foam is solid: it doesn't squash.
+- **"Too big" is a rough guide.** Even thin foam leaves seams 3 to 4 mm open here, mostly where four pieces meet at the thumb crotch, so close calls can go either way. It also depends on how soft the foam is, which is a guess here.
+- **The foam's softness** is the **Foam firmness** slider. It's a scale of its own, not kg/m³ and not matched to real foam yet.
 - **Leather** ends up 1 to 2% over its length on average, from the triangles. It isn't meant to stretch.
 - **Left out:** Mould 2, the Cuff Mould, linings, the thumb strap and the hand. The wrist is held open instead.
 - The foam's edges are rounded, not cut square.

@@ -96,6 +96,46 @@ export function createMould(Delaunator, outline, thick, bends, box = null) {
   return self;
 }
 
+// ------------------------------------------------------------------ softness
+// The foam gives like sofa foam, in two ways. Its thickness squashes where leather presses, softly at first and hard once
+// it's nearly flat. And its middle sheet is pushed out of shape by whatever presses harder on one side, and springs back.
+// The bent mould stays the resting shape: `move` is how far each point of the sheet is from it, spread smoothly over the foam.
+export const SQUASH = .7; // foam can lose this much of its thickness and no more
+export const FIRM = 20; // the usual firmness, 0 (very soft) to 100 (hardly gives). A scale of its own, not matched to real foam.
+const GIVE = .35, SPREAD = 6; // how easily the sheet moves, and how widely
+export function createSoft(mould, firm = FIRM) {
+  const SOFT = .025 * 40 ** (firm / 100), SPRING = .0016 * 100 ** (firm / 100); // how hard it pushes back at first, how strongly the sheet returns
+  const T = mould.tris, X = mould.pos, half = mould.half, n = X.length / 3, move = new Float64Array(n * 3), next = new Float64Array(n * 3), N = new Float64Array(n * 3), sets = Array.from({ length: n }, () => new Set());
+  for (let i = 0; i < T.length; i += 3) for (let j = 0; j < 3; j++) { const a = T[i + j], b = T[i + (j + 1) % 3]; sets[a].add(b); sets[b].add(a); }
+  const from = new Int32Array(n + 1), nb = []; sets.forEach((s, i) => { nb.push(...s); from[i + 1] = nb.length; });
+  const faces = [0, 1, 2].map(() => new Float64Array(n)), hit = faces.map(() => new Float64Array(n)); // mm squashed: front, back, rim
+  const soft = {
+    move, faces, pull: null,
+    rest() { // after the mould is bent: which way its front faces
+      N.fill(0); for (let t = 0; t < T.length; t += 3) { const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3, ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], vx = X[c] - X[a], vy = X[c + 1] - X[a + 1], vz = X[c + 2] - X[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; for (const i of [a, b, c]) { N[i] += x; N[i + 1] += y; N[i + 2] += z; } }
+      for (let i = 0; i < n * 3; i += 3) { const l = hyp(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
+    },
+    clear() { move.fill(0); for (const f of faces) f.fill(0); },
+    shift(t, o) { if (t < 0) { o[0] = o[1] = o[2] = 0; return o; } const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3; for (let j = 0; j < 3; j++) o[j] = (move[a + j] + move[b + j] + move[c + j]) / 3; return o; },
+    // Leather `deep` mm into the foam at triangle t, with g the way out: how far it's pushed back now. The sheet takes the same push.
+    press(t, deep, g) {
+      const e = Math.min(1, deep / (half * SQUASH)), k = Math.min(1.5, deep * (SOFT + (1 - SOFT) * e * e * e * e)), s = k * GIVE / 3;
+      for (let j = 0; j < 3; j++) { const i = T[t + j] * 3; move[i] -= g[0] * s; move[i + 1] -= g[1] * s; move[i + 2] -= g[2] * s; } return k;
+    },
+    mark(t, deep, g) { const i = T[t] * 3, d = g[0] * N[i] + g[1] * N[i + 1] + g[2] * N[i + 2], h = hit[d > .6 ? 0 : d < -.6 ? 1 : 2]; for (let j = 0; j < 3; j++) h[T[t + j]] = Math.max(h[T[t + j]], deep); }, // for the picture and the numbers
+    relax() {
+      if (soft.pull) { const { i, to } = soft.pull; for (let j = 0; j < 3; j++) move[i * 3 + j] += (to[j] - X[i * 3 + j] - move[i * 3 + j]) * .5; }
+      for (let i = 0; i < n; i++) { const a = from[i], b = from[i + 1], w = SPREAD / (b - a); let x = 0, y = 0, z = 0; for (let k = a; k < b; k++) { const q = nb[k] * 3; x += move[q]; y += move[q + 1]; z += move[q + 2]; }
+        const s = (1 - SPRING) / (1 + SPREAD); next[i * 3] = (move[i * 3] + x * w) * s; next[i * 3 + 1] = (move[i * 3 + 1] + y * w) * s; next[i * 3 + 2] = (move[i * 3 + 2] + z * w) * s; }
+      move.set(next);
+    },
+    settle() { // once a picture frame: the squashed depth, smoothed over the foam
+      faces.forEach((f, s) => { const h = hit[s]; for (let i = 0; i < n; i++) { let m = 0; for (let k = from[i]; k < from[i + 1]; k++) m += h[nb[k]]; m /= from[i + 1] - from[i]; f[i] += (Math.min(half * SQUASH, Math.max(h[i], m)) - f[i]) * .3; } h.fill(0); });
+    },
+  };
+  return soft;
+}
+
 // ------------------------------------------------------------------ distance to the middle sheet
 const cp = [0, 0, 0];
 function closest(X, a, b, c, px, py, pz) { // closest point of a triangle (Ericson), into cp; returns the distance

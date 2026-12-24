@@ -8,7 +8,7 @@ onmessage = ({ data }) => {
   if (data.glove) { glove = data.glove; for (const k in glove.lay) glove.lay[k] = fromNumbers(glove.lay[k]); return; }
   let ok = false;
   try {
-    const { base, mould, ...rest } = glove, sim = createSim(Delaunator, { ...rest, mould: { outline: shapeOutline(base, { ...mould, ...data.size }), thick: data.size.thick, bends: mould.bends, box: bendBox(base, data.size) } });
+    const { base, mould, ...rest } = glove, sim = createSim(Delaunator, { ...rest, mould: { outline: shapeOutline(base, { ...mould, ...data.size }), thick: data.size.thick, bends: mould.bends, box: bendBox(base, data.size), firm: mould.firm } });
     for (let i = 0; i < SEWN * 60; i++) sim.step(); ok = !sim.tooBig().length;
   } catch { /* too narrow for this thickness: it doesn't fit */ }
   postMessage(ok);

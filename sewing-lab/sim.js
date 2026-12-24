@@ -1,9 +1,9 @@
 // Sewing Lab, the sewing itself. Leather is a net of triangles whose sides keep their flat length, so it bends and
-// ruffles but doesn't stretch. Seams pull matching spots together, and nothing can go through the foam.
+// ruffles but doesn't stretch. Seams pull matching spots together. The foam is soft: leather squashes and bends it, but can't go through it.
 // Order of work: lay the leather round the flat mould, fold both to the mould's bends in one go, close the seams, then
 // draw up the gathers. Changing a bend later moves the sewn glove along with the foam.
 import { measureSeam, pairing, sampler, meshPiece, locate, at, nearestU, inside } from './pattern.js';
-import { createMould, createGrid } from './mould.js';
+import { createMould, createGrid, createSoft, SQUASH } from './mould.js';
 
 const hyp = Math.hypot;
 export const SEWN = 5; // seconds of sewing before judging whether the mould fits
@@ -16,13 +16,15 @@ const GRIP = .1; // how much foam holds back leather sliding over it
 const STIFF = .2; // how much leather resists being bent
 const TURN = 2.5; // degrees a bend may move at a time
 
-/* setup: { pieces: { key: piece }, seams, lay: from layout(), mould: { outline, thick, bends, box }, h: mesh size in mm } */
+/* setup: { pieces: { key: piece }, seams, lay: from layout(), mould: { outline, thick, bends, box, firm }, h: mesh size in mm } */
 export function createSim(Delaunator, setup) {
   const { pieces, lay, h = 6 } = setup, keys = Object.keys(pieces), parts = [], by = {};
   const live = setup.seams.map((s, id) => ({ s, id, m: measureSeam(pieces, s) })).filter(x => !x.m.bad);
   const mould = createMould(Delaunator, setup.mould.outline, setup.mould.thick, setup.mould.bends, setup.mould.box);
   let goal = setup.mould.bends.map(b => b.angle);
-  const grid = createGrid();
+  const grid = createGrid(), soft = createSoft(mould, setup.mould.firm), sh = [0, 0, 0];
+  // distance to the foam's middle sheet where the leather has pushed it to; `tri` is the nearest bit of foam
+  let tri = -1; const foamAt = (x, y, z, o) => { tri = grid.nearest(x, y, z); soft.shift(tri, sh); return grid.sample(x - sh[0], y - sh[1], z - sh[2], o); };
   let n = 0;
   for (const key of keys) {
     const lines = [], breaks = [];
@@ -107,10 +109,10 @@ export function createSim(Delaunator, setup) {
       const vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; let wx = uy * vz - uz * vy, wy = uz * vx - ux * vz, wz = ux * vy - uy * vx; const m = hyp(wx, wy, wz); wx /= m; wy /= m; wz /= m;
       o[0] = P[a]; o[1] = P[a + 1]; o[2] = P[a + 2]; o[3] = ux; o[4] = uy; o[5] = uz; o[6] = wx; o[7] = wy; o[8] = wz; o[9] = wy * uz - wz * uy; o[10] = wz * ux - wx * uz; o[11] = wx * uy - wy * ux; return o; };
     const f = new Float64Array(12), g = new Float64Array(12);
-    for (let i = 0; i < n; i++) { const t = near[i]; if (t < 0) continue; const d = grid.sample(X[i * 3], X[i * 3 + 1], X[i * 3 + 2], g0), hold = all ? 1 : Math.max(0, Math.min(1, (mould.half + 26 - d) / 18)); if (!hold) continue;
+    for (let i = 0; i < n; i++) { const t = near[i]; if (t < 0) continue; const d = foamAt(X[i * 3], X[i * 3 + 1], X[i * 3 + 2], g0), hold = all ? 1 : Math.max(0, Math.min(1, (mould.half + 26 - d) / 18)); if (!hold) continue;
       frame(Y, t, f); frame(Z, t, g); const x = X[i * 3] - f[0], y = X[i * 3 + 1] - f[1], z = X[i * 3 + 2] - f[2], a = x * f[3] + y * f[4] + z * f[5], b = x * f[6] + y * f[7] + z * f[8], c = x * f[9] + y * f[10] + z * f[11];
       for (let j = 0; j < 3; j++) X[i * 3 + j] += (g[j] + a * g[3 + j] + b * g[6 + j] + c * g[9 + j] - X[i * 3 + j]) * hold; }
-    grid.build(Z, S); sim.mouldChanged = true; return true;
+    grid.build(Z, S); soft.rest(); sim.mouldChanged = true; return true;
   }
   // Before sewing, leather that reaches past the foam's edge is wrapped round it, as you would by hand. The wrist stays open.
   function wrap([x, y], z) {
@@ -123,9 +125,9 @@ export function createSim(Delaunator, setup) {
   const p = [0, 0, 0], q = [0, 0, 0], u = [0, 0, 0], g = [0, 0, 0], ia = [0, 0, 0], ib = [0, 0, 0], mid = [0, 0, 0], out = [0, 0, 0];
   const sim = {
     parts, pos: X, normals: N, tris: T, strip, pairs, live, count: n, time: 0, frame: 0, moving: 1e9, bending: true, mouldChanged: true, grab: null,
-    mould,
+    mould, soft,
     start() { // lay everything out flat, front pieces in front of the mould and back ones behind it
-      mould.bend(mould.angles.map(() => 0)); grid.build(mould.pos, mould.tris);
+      mould.bend(mould.angles.map(() => 0)); grid.build(mould.pos, mould.tris); soft.clear(); soft.rest();
       const gap = mould.half + 5;
       for (const M of parts) { const { f, front } = lay[M.key]; M.v.forEach((v, i) => { const [x, y, z] = wrap(f(v), front ? gap : -gap), k = (M.start + i) * 3; X[k] = x; X[k + 1] = y; X[k + 2] = z; }); }
       hem.length = 0; let low = Infinity; for (let i = 0; i < n; i++) low = Math.min(low, X[i * 3 + 1]); if (low < mould.P.box[1] - 40) for (let i = 0; i < n; i++) if (X[i * 3 + 1] < low + 14) hem.push([i * 3, X[i * 3 + 2]]);
@@ -154,7 +156,7 @@ export function createSim(Delaunator, setup) {
           const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], l = Math.sqrt(dx * dx + dy * dy + dz * dz); if (l < 1e-9) continue;
           if (l > mould.half) { // foam in between: the thread goes round its edge, not through it
             mid[0] = (p[0] + q[0]) / 2; mid[1] = (p[1] + q[1]) / 2; mid[2] = (p[2] + q[2]) / 2;
-            if (grid.sample(mid[0], mid[1], mid[2], g) < mould.half * .8) { const t = grid.nearest(mid[0], mid[1], mid[2]); if (t >= 0 && mould.around(t, out)) {
+            if (foamAt(mid[0], mid[1], mid[2], g) < mould.half * (1 - SQUASH)) { const t = tri; if (t >= 0 && mould.around(t, out)) { for (let j = 0; j < 3; j++) out[j] += sh[j];
               for (const [r, x] of [[c.a, p], [c.b, q]]) { const ax = out[0] - x[0], ay = out[1] - x[1], az = out[2] - x[2], m = Math.sqrt(ax * ax + ay * ay + az * az) || 1, k = Math.min(m * .5, reach) / m; push(r, ax * k, ay * k, az * k); } continue; } }
           }
           const k = Math.min(l * (c.row ? .15 : .4), reach * (c.row ? .5 : 1)) / l / c.d; push(c.a, dx * k, dy * k, dz * k); push(c.b, -dx * k, -dy * k, -dz * k);
@@ -163,10 +165,12 @@ export function createSim(Delaunator, setup) {
         for (let c = 0; c < close.length; c += 2) { const a = close[c] * 3, b = close[c + 1] * 3, dx = X[b] - X[a], dy = X[b + 1] - X[a + 1], dz = X[b + 2] - X[a + 2], l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6; if (l >= r) continue; const k = (r - l) / l * .15; X[a] -= dx * k; X[a + 1] -= dy * k; X[a + 2] -= dz * k; X[b] += dx * k; X[b + 1] += dy * k; X[b + 2] += dz * k; }
         if (sim.grab) { const G = sim.grab; for (let j = 0; j < 3; j++) X[G.i * 3 + j] += (G.to[j] - X[G.i * 3 + j]) * .1; }
         for (let r = 0; r < 2; r++) { lengths(eI, eR, .7, false, true); lengths(eI, eR, .7, false, false); } // full strength with alternating order builds up shaking
-        for (let i = 0; i < n * 3; i += 3) { const d = grid.sample(X[i], X[i + 1], X[i + 2], g), w = strip[i / 3] ? need - 8 : need; if (d < w) { const k = Math.min(w - d, 1.5); X[i] += g[0] * k; X[i + 1] += g[1] * k; X[i + 2] += g[2] * k;
+        for (let i = 0; i < n * 3; i += 3) { const d = foamAt(X[i], X[i + 1], X[i + 2], g), w = strip[i / 3] ? need - 8 : need; if (d < w) { const k = soft.press(tri, w - d, g); if (it === sub - 1) soft.mark(tri, w - d, g); X[i] += g[0] * k; X[i + 1] += g[1] * k; X[i + 2] += g[2] * k;
           const mx = X[i] - Q[i], my = X[i + 1] - Q[i + 1], mz = X[i + 2] - Q[i + 2], o = mx * g[0] + my * g[1] + mz * g[2]; X[i] -= (mx - o * g[0]) * GRIP; X[i + 1] -= (my - o * g[1]) * GRIP; X[i + 2] -= (mz - o * g[2]) * GRIP; } }
+        soft.relax();
         for (let k = 0; k < n * 3; k++) { let d = X[k] - Q[k]; V[k] = d > 1 ? 1 : d < -1 ? -1 : d; if (it === sub - 1) mv += V[k] * V[k]; }
       }
+      soft.settle(); sim.mouldChanged = true;
       sim.moving = Math.sqrt(mv / n) * sub * 60; sim.time += 1 / 60; sim.frame++;
     },
     // Seams the leather can't close round this mould: [{ id, open }], worst first.
@@ -177,8 +181,9 @@ export function createSim(Delaunator, setup) {
       for (const c of pairs) if (!c.row) { P3(c.a, p); P3(c.b, q); all[c.seam].push(Math.max(0, hyp(p[0] - q[0], p[1] - q[1], p[2] - q[2]) - (live[c.seam].m.lap ? LEATHER : 0))); }
       all.forEach((a, i) => { gaps[i] = Math.max(...a); }); const mean = all.map(a => a.reduce((x, y) => x + y, 0) / a.length); // mm
       const pc = E.map(([i, j, l]) => Math.max(0, hyp(X[i * 3] - X[j * 3], X[i * 3 + 1] - X[j * 3 + 1], X[i * 3 + 2] - X[j * 3 + 2]) / l - 1) * 100).sort((a, b) => a - b);
-      let deep = 0, sunk = 0; for (let i = 0; i < n; i++) if (!strip[i]) { const d = mould.half - grid.sample(X[i * 3], X[i * 3 + 1], X[i * 3 + 2], g); deep = Math.max(deep, d); if (d > 2) sunk++; }
-      return { gaps, open: mean, stretch: pc.reduce((a, b) => a + b, 0) / pc.length, p95: pc[Math.floor(pc.length * .95)], deep, sunk, moving: sim.moving };
+      let deep = 0, sunk = 0, bent = 0, sq = 0; for (let i = 0; i < n; i++) if (!strip[i]) { const d = mould.half - foamAt(X[i * 3], X[i * 3 + 1], X[i * 3 + 2], g); deep = Math.max(deep, d); if (d > mould.half * SQUASH + 2) sunk++; }
+      for (let i = 0; i < soft.move.length; i += 3) bent = Math.max(bent, hyp(soft.move[i], soft.move[i + 1], soft.move[i + 2])); for (let i = 0; i < soft.faces[0].length; i++) sq += (soft.faces[0][i] + soft.faces[1][i]) / (2 * mould.half) / soft.faces[0].length * 100; // the sheet's biggest move (mm), the average squash (%)
+      return { gaps, open: mean, stretch: pc.reduce((a, b) => a + b, 0) / pc.length, p95: pc[Math.floor(pc.length * .95)], deep, sunk, bent, squash: sq, moving: sim.moving };
     },
     spot: P3, normalAt: N3,
   };
