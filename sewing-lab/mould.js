@@ -11,7 +11,7 @@ export function placeMould(raw, notch, edited = null) {
   const P = makePiece(raw), [x0, y0] = P.box; let c = [-Infinity, 0];
   for (let u = 0; u < P.L; u += .2) { const q = at(P, u); if (q[0] > x0 + 80 && q[0] < x0 + 180 && q[1] > y0 + 60 && q[1] < y0 + 150 && q[0] > c[0]) c = q; }
   if (!Number.isFinite(c[0])) c = [(P.box[0] + P.box[2]) / 2, (P.box[1] + P.box[3]) / 2];
-  const move = [notch[0] - c[0], notch[1] - c[1]]; return { pts: (edited || P.pts).map(q => [q[0] + move[0], q[1] + move[1]]), pivot: notch, move };
+  const move = [notch[0] - c[0], notch[1] - c[1]]; return { pts: (edited || P.pts).map(q => [q[0] + move[0], q[1] + move[1]]), pivot: notch, move, box: P.box.map((v, i) => v + move[i % 2]) };
 }
 /* The mould's outline with your changes. spec: { length, width: %, pulls: [{ f, dx, dy }] }
    Pulls are how the mould was reshaped before Edit pattern; saved setups may still have them.
@@ -33,7 +33,9 @@ export function shapeOutline(base, spec) {
   }
   return out;
 }
-// Bend lines are kept as fractions of the outline's box, so they stay put when the mould is resized.
+// Bend lines are kept as fractions of this box: the untouched outline's, at the mould's length and width. So Edit pattern
+// never moves them, and they only scale along with the Length and Width sliders.
+export const bendBox = (base, spec) => base.box.map((v, i) => base.pivot[i % 2] + (v - base.pivot[i % 2]) * ((i % 2 ? spec.length : spec.width) ?? 100) / 100);
 export const toMM = (box, [fx, fy]) => [box[0] + fx * (box[2] - box[0]), box[1] + fy * (box[3] - box[1])];
 export const toFrac = (box, [x, y]) => [(x - box[0]) / (box[2] - box[0]), (y - box[1]) / (box[3] - box[1])];
 export const USUAL_BENDS = [ // Mould 1 as bent in the Chone Fit Lab; positive curls towards the palm
@@ -42,16 +44,17 @@ export const USUAL_BENDS = [ // Mould 1 as bent in the Chone Fit Lab; positive c
 ];
 const STILL = [.68, .22]; // the spot that never moves: the middle of the back of the hand
 
-export function createMould(Delaunator, outline, thick, bends) {
-  const P = makePiece(outline), half = thick / 2, ring = insetLine(P, [0, P.L], half, true).pts;
+// box: from bendBox; without it, the outline's own
+export function createMould(Delaunator, outline, thick, bends, box = null) {
+  const P = makePiece(outline), B = box || P.box, half = thick / 2, ring = insetLine(P, [0, P.L], half, true).pts;
   if (ring.length < 20) throw new Error('the mould is too narrow for this thickness');
   const M = makePiece(ring), mesh = meshPiece(Delaunator, M, 7, [], []), n = mesh.v.length, T = mesh.tris;
-  const still = toMM(P.box, STILL), adj = Array.from({ length: n }, () => new Set());
+  const still = toMM(B, STILL), adj = Array.from({ length: n }, () => new Set());
   for (let i = 0; i < T.length; i += 3) for (let j = 0; j < 3; j++) { const a = T[i + j], b = T[i + (j + 1) % 3]; adj[a].add(b); adj[b].add(a); }
   let home = 0; mesh.v.forEach((q, i) => { if (hyp(q[0] - still[0], q[1] - still[1]) < hyp(mesh.v[home][0] - still[0], mesh.v[home][1] - still[1])) home = i; });
   // which points each line moves: everything past it, within the cut it makes across the mould
   const lines = bends.map(b => {
-    const a = toMM(P.box, b.a), e = toMM(P.box, b.b), L = hyp(e[0] - a[0], e[1] - a[1]) || 1, ux = (e[0] - a[0]) / L, uy = (e[1] - a[1]) / L;
+    const a = toMM(B, b.a), e = toMM(B, b.b), L = hyp(e[0] - a[0], e[1] - a[1]) || 1, ux = (e[0] - a[0]) / L, uy = (e[1] - a[1]) / L;
     let nx = -uy, ny = ux; if ((still[0] - a[0]) * nx + (still[1] - a[1]) * ny > 0) { nx = -nx; ny = -ny; }
     const D = mesh.v.map(q => (q[0] - a[0]) * nx + (q[1] - a[1]) * ny), t = mesh.v.map(q => (q[0] - a[0]) * ux + (q[1] - a[1]) * uy), ts = [];
     for (let k = 0; k < mesh.ring; k++) { const j = (k + 1) % mesh.ring; if ((D[k] > 0) !== (D[j] > 0)) ts.push(t[k] + (t[j] - t[k]) * D[k] / (D[k] - D[j])); }

@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import Delaunator from 'delaunator';
 import { readOutline, makePiece, at, nearestU, endU, fracAt, spanOf, measureSeam } from './pattern.js';
 import { GLOVES, itemFile, mouldOutline, usualSeams, layout } from './gloves.js';
-import { placeMould, shapeOutline, toMM, toFrac, USUAL_BENDS } from './mould.js';
+import { placeMould, shapeOutline, bendBox, toMM, toFrac, USUAL_BENDS } from './mould.js';
 import { createSim, SEWN } from './sim.js';
 import * as pen from './edit.js';
 import { biggestMould } from './suggest.js';
@@ -13,7 +13,7 @@ import { biggestMould } from './suggest.js';
 const $ = id => document.getElementById(id), KEY = 'sewing-lab-1', clone = x => JSON.parse(JSON.stringify(x)), hyp = Math.hypot;
 const LEATHER = { palm: '#d9c3a0', thumb: '#c9925a', 'inside-thumb': '#c9925a', 'chone-body': '#8f1f2b', chone: '#8f1f2b', 'chone-thumb': '#a8433c', 'outside-thumb': '#a8433c', 'chone-cuff': '#3c4a5c', cuff: '#3c4a5c' };
 const THREAD = ['#e0662a', '#2f7fd1', '#2b9a5b', '#b545a8', '#c79a10', '#1a9aa3', '#d23c52', '#7a5ad0', '#6b8f1f', '#a0623a'];
-const usualMould = () => ({ thick: 25.4, length: 100, width: 100, pulls: [], bends: clone(USUAL_BENDS), raw: null });
+const usualMould = () => ({ thick: 25.4, length: 100, width: 100, pulls: [], bends: clone(USUAL_BENDS), pinned: true, raw: null });
 
 // ------------------------------------------------------------------ state
 let S = { size: '14oz', hand: 'left', gloves: {} }, G = null, sim = null, tab = 'sew', pickMode = 'edge', picked = [], start = null, chosen = -1, chosenBend = 0, item = 'palm', point = -1, stale = false, running = false, changedAt = 0, clock = 0, told = false, loadNo = 0;
@@ -53,9 +53,13 @@ function refreshMouldBase() {
   const m = mine().mould, raw = () => m.raw || G.ownMould;
   if (m.pulls?.length) { m.raw = shapeOutline(placeMould(raw(), G.notch), { pulls: m.pulls }).map(p => p.map(v => +v.toFixed(3))); m.pulls = []; } // reshaped before there was an Edit pattern
   if (G.rawWas !== m.raw) { G.rawWas = m.raw; delete G.bases.mould; }
-  G.base = placeMould(raw(), G.notch, sameDXF('mould') ? pen.outlinePts(edits().mould.path) : null); G.outline = shapeOutline(G.base, m); G.mouldPiece = makePiece(G.outline);
+  G.base = placeMould(raw(), G.notch, sameDXF('mould') ? pen.outlinePts(edits().mould.path) : null); G.outline = shapeOutline(G.base, m); G.mouldPiece = makePiece(G.outline); G.bendBox = bendBox(G.base, m);
+  if (!m.pinned) { // saved when bends still moved with the edited outline: a line you placed stays where you see it, an untouched one goes back to its usual place
+    const usual = b => USUAL_BENDS.some(u => JSON.stringify([u.a, u.b]) === JSON.stringify([b.a, b.b]));
+    for (const b of m.bends) if (!usual(b)) for (const w of ['a', 'b']) b[w] = toFrac(G.bendBox, toMM(G.mouldPiece.box, b[w])); m.pinned = true;
+  }
 }
-const mouldSpec = () => ({ outline: G.outline, thick: mine().mould.thick, bends: mine().mould.bends });
+const mouldSpec = () => ({ outline: G.outline, thick: mine().mould.thick, bends: mine().mould.bends, box: G.bendBox });
 const known = new Map(); // seam lengths, measured again only when the seam or one of its pieces changes
 function measured(s) { const a = G.pieces[s.a.piece], b = G.pieces[s.b.piece], k = JSON.stringify(s), was = known.get(k); if (was && was.a === a && was.b === b) return was.m; if (known.size > 60) known.clear(); const m = measureSeam(G.pieces, s); known.set(k, { a, b, m }); return m; }
 const pieceName = k => k === 'mould' ? 'Mould 1' : G.def.pieces[k];
@@ -179,7 +183,7 @@ function drawBoard() {
   if (tab === 'mould') {
     leatherBehind(cSoft);
     line(G.outline, true); ctx.fillStyle = '#d8b04a55'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#a67c14'; ctx.stroke();
-    mine().mould.bends.forEach((b, i) => { const e = [b.a, b.b].map(p => toMM(G.mouldPiece.box, p)), on = i === chosenBend; line(e); ctx.lineWidth = on ? 3 : 2; ctx.strokeStyle = on ? cRed : cInk; ctx.stroke(); e.forEach(p => dot(p, on ? 7 : 5, on ? cRed : cInk, cPanel)); });
+    mine().mould.bends.forEach((b, i) => { const e = [b.a, b.b].map(p => toMM(G.bendBox, p)), on = i === chosenBend; line(e); ctx.lineWidth = on ? 3 : 2; ctx.strokeStyle = on ? cRed : cInk; ctx.stroke(); e.forEach(p => dot(p, on ? 7 : 5, on ? cRed : cInk, cPanel)); });
     return;
   }
   if (tab === 'edit') { drawEdit(cInk, cSoft, cRed, cPanel); return; }
@@ -230,7 +234,7 @@ function choosePicked(e) { if (picked.length && picked[0].piece === e.piece) { p
 const mouseAt = e => { const b = board.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, close = (p, x, y, r = 12) => { const [a, b] = toS(p); return hyp(a - x, b - y) < r; };
 board.addEventListener('pointerdown', e => { if (!G) return; const [x, y] = mouseAt(e); board.setPointerCapture(e.pointerId); drag = { x, y, vx: view.x, vy: view.y, moved: false, kind: 'pan' };
   if (tab === 'edit') { const h = editHit(x, y); if (!h) return; Object.assign(drag, h, { q0: mapOf(item).from(fromS(x, y)), apart: e.altKey || e.metaKey }); if (h.kind === 'point') { point = h.k; hover = null; panel(); drawBoard(); } return; }
-  if (tab === 'mould') { const m = mine().mould; for (const [i, b] of m.bends.entries()) for (const w of ['a', 'b']) if (close(toMM(G.mouldPiece.box, b[w]), x, y)) { chosenBend = i; drag.kind = 'bend'; drag.end = w; panel(); drawBoard(); return; } return; }
+  if (tab === 'mould') { const m = mine().mould; for (const [i, b] of m.bends.entries()) for (const w of ['a', 'b']) if (close(toMM(G.bendBox, b[w]), x, y)) { chosenBend = i; drag.kind = 'bend'; drag.end = w; panel(); drawBoard(); return; } return; }
   const s = mine().seams[chosen]; if (s && !picked.length && !start) for (const n of [s.a, s.b]) for (const w of ['from', 'to']) { const P = G.pieces[n.piece]; if (close(slots[n.piece].to(at(P, endU(P, n[w]))), x, y)) { drag.kind = 'end'; drag.edge = n; drag.end = w; return; } } });
 board.addEventListener('pointermove', e => { if (!G) return; const [x, y] = mouseAt(e);
   if (drag) { if (!drag.moved && hyp(x - drag.x, y - drag.y) < 4) return; if (tab === 'edit' && drag.kind !== 'pan' && !drag.moved) {
@@ -238,7 +242,7 @@ board.addEventListener('pointermove', e => { if (!G) return; const [x, y] = mous
     } else if (!drag.moved && drag.kind !== 'pan') remember(); drag.moved = true; const q = fromS(x, y), m = mine().mould;
     if (drag.kind === 'pan') { view.x = drag.vx - (x - drag.x) / view.z * flipX(); view.y = drag.vy + (y - drag.y) / view.z; }
     else if (drag.kind === 'end') { const r = nearestU(G.pieces[drag.edge.piece], slots[drag.edge.piece].from(q)); drag.edge[drag.end] = snapEnd(drag.edge.piece, r.u, drag.edge[drag.end]); detail(); changed(); }
-    else if (drag.kind === 'bend') { m.bends[chosenBend][drag.end] = toFrac(G.mouldPiece.box, q); }
+    else if (drag.kind === 'bend') { m.bends[chosenBend][drag.end] = toFrac(G.bendBox, q); }
     else if (drag.move) { const p = mapOf(item).from(q); editMove([drag.from[0] + p[0] - drag.q0[0], drag.from[1] + p[1] - drag.q0[1]], drag.apart ||= drag.kind === 'handle' && (e.altKey || e.metaKey)); }
     drawBoard(); return; }
   if (tab === 'mould') { board.style.cursor = 'grab'; return; }

@@ -16,11 +16,11 @@ const GRIP = .1; // how much foam holds back leather sliding over it
 const STIFF = .2; // how much leather resists being bent
 const TURN = 2.5; // degrees a bend may move at a time
 
-/* setup: { pieces: { key: piece }, seams, lay: from layout(), mould: { outline, thick, bends }, h: mesh size in mm } */
+/* setup: { pieces: { key: piece }, seams, lay: from layout(), mould: { outline, thick, bends, box }, h: mesh size in mm } */
 export function createSim(Delaunator, setup) {
   const { pieces, lay, h = 6 } = setup, keys = Object.keys(pieces), parts = [], by = {};
   const live = setup.seams.map((s, id) => ({ s, id, m: measureSeam(pieces, s) })).filter(x => !x.m.bad);
-  const mould = createMould(Delaunator, setup.mould.outline, setup.mould.thick, setup.mould.bends);
+  const mould = createMould(Delaunator, setup.mould.outline, setup.mould.thick, setup.mould.bends, setup.mould.box);
   let goal = setup.mould.bends.map(b => b.angle);
   const grid = createGrid();
   let n = 0;

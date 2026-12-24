@@ -30,7 +30,7 @@ If two pieces come together twisted, use **Reverse direction**. **Usual seams** 
 
 **Delete point** puts the DXF's outline back between the points either side. **Reset this piece** undoes the whole edit. An edit applies to both hands of that size. Pattern files are never changed: **Save as DXF** downloads a new file, for the hand on screen, with the parts you didn't touch exactly as they were. Seams stay on the same spots of the leather. If a piece's DXF changes later, its edit is no longer used, and a message says so.
 
-**Mould tab:** thickness, length and width (with the size in mm beside each %), and bend lines (drag the ends, set angle and radius). **Edit outline** opens the mould in Edit pattern. **Save as DXF** gives the flat outline, in inches, for the hand on screen. **Use another DXF** takes a mould with its thumb on either side.
+**Mould tab:** thickness, length and width (with the size in mm beside each %), and bend lines (drag the ends, set angle and radius). Bend lines stay where they are when you edit any outline in Edit pattern; they only scale with the Length and Width sliders. **Edit outline** opens the mould in Edit pattern. **Save as DXF** gives the flat outline, in inches, for the hand on screen. **Use another DXF** takes a mould with its thumb on either side.
 
 **Find the biggest that fits** (Mould tab) suggests the largest thickness, length and width together, in about a minute. It keeps your mould's proportions, bends and outline, scales it as far as the seams still close, then raises each size until none can go further. **Use this size** applies it. It uses the same rule as the "too big" message, so it's no more exact than that.
 
