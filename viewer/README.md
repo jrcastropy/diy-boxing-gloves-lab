@@ -14,7 +14,7 @@ A 3D model of the glove's back. It shows the Chone (the leather back) over the t
 Run the viewer's server from the repo root, instead of opening the file directly:
 
 ```sh
-python3 scripts/serve_viewer.py
+python3 sewing-lab/serve_viewer.py
 # then open http://localhost:8000/viewer/chone-fit-lab.html
 ```
 

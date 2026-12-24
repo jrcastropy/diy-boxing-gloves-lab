@@ -5,7 +5,7 @@ archives/dxf/*.dxf straight from the repo. The Edit pattern tab saves through PO
 { "path": "archives/dxf/<name>.dxf", "text": ..., "overwrite": bool }. It only writes .dxf files directly inside archives/dxf/, refuses
 to replace an existing file unless overwrite is true (409), and listens on this computer only (127.0.0.1).
 
-Usage: python3 scripts/serve_viewer.py [PORT]    then open http://localhost:8000/viewer/chone-fit-lab.html
+Usage: python3 sewing-lab/serve_viewer.py [PORT]    then open http://localhost:8000/viewer/chone-fit-lab.html
 """
 import json
 import sys

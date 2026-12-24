@@ -75,7 +75,7 @@ Libraries: `ezdxf` and `matplotlib` for all of them. Some also need `shapely`, `
 | `swap_config_outline.py` | Copies a viewer config and swaps one item's outline (one that came in through the DXF import) for the same piece from another DXF. It finds the import's mirror and shift by matching the old DXF, so the new outline lands in the same place. Bends, poses and the other items are kept. Refuses to overwrite an existing file. |
 | `dxf_link.py` | Shared helper: finds which DXF piece a viewer item is and gives its link (file, handle, mirror, turn, shift) and its outline as Bézier curves, for the viewer's Edit pattern tab. |
 | `link_configs.py` | Adds those DXF links to viewer configs (the viewer won't load a config without them). Backs each config up first. |
-| `serve_viewer.py` | Serves the repo for the viewer (`python3 scripts/serve_viewer.py`, then open http://localhost:8000/viewer/chone-fit-lab.html). The Edit pattern tab reads DXFs and saves edited ones into `dxf/` through it. |
+| `../sewing-lab/serve_viewer.py` | Serves the repo for the viewer (`python3 sewing-lab/serve_viewer.py`, then open http://localhost:8000/viewer/chone-fit-lab.html). The Edit pattern tab reads DXFs and saves edited ones into `dxf/` through it. |
 | `scale_palm_thumb.py` | Scales the Front Palm and the Thumb by the same amount, so the Thumb seam stays matched. Refuses to overwrite an existing file. |
 
 ## Printing

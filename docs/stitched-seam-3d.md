@@ -96,7 +96,7 @@ Test files in `archives/dxf/` need a separate "choose a DXF" button. Those hold 
 | Part | Now | Needed |
 | --- | --- | --- |
 | Reading a DXF | Python | `parseDXF` in `viewer/chone-fit-lab.html` already does it in the browser (it gives inches) |
-| List of pieces | One fixed file | A fixed list of the item files above, loaded through `scripts/serve_viewer.py` |
+| List of pieces | One fixed file | A fixed list of the item files above, loaded through `sewing-lab/serve_viewer.py` |
 | Finding the seam | Rules that only suit this palm and Thumb | You click the two ends, snapping to corners |
 | Stitch line | `shapely` in Python | The same offset in the browser, from a library or our own code |
 | Leather mesh and sewing | In the page | Reuse. The palm is a flat plate here, so a second piece that bends is new work. |

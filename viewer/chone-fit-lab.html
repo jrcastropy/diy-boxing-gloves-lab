@@ -3044,7 +3044,7 @@ function dxfChainOf(p) { // the path, back in the DXF's own coordinates and unit
 }
 // ---- saving the edited piece back to a DXF
 // source.file is the DXF's path from the repo root (e.g. "archives/dxf/Laces Boxing 14OZ (1).dxf"). With the viewer served by
-// scripts/serve_viewer.py the page reads that file straight from the repo and saves into archives/dxf/ with no file dialogs.
+// sewing-lab/serve_viewer.py the page reads that file straight from the repo and saves into archives/dxf/ with no file dialogs.
 // Without it (another server, Safari ...) it falls back to the browser's file pickers.
 const dxfText = new Map(); // DXF files read this session, by path or name
 const getDxfHandle = name => cfgDb('readonly', st => st.get('dxf:' + name)).catch(() => null);
@@ -3065,13 +3065,13 @@ async function sourceText(p) { // the linked DXF's text: from the repo, a rememb
   if (dxfText.has(f)) return { text: dxfText.get(f), handle: null };
   let fh = await getDxfHandle(f);
   if (fh) { try { if (await fh.queryPermission({ mode: 'read' }) !== 'granted') await fh.requestPermission({ mode: 'read' }); return { text: await (await fh.getFile()).text(), handle: fh }; } catch (e) { fh = null; } }
-  edit.msg = `Choose ${baseName(f)} (the DXF ${p.label} came from). Serve the viewer with scripts/serve_viewer.py and this isn't needed.`; syncEditBox();
+  edit.msg = `Choose ${baseName(f)} (the DXF ${p.label} came from). Serve the viewer with sewing-lab/serve_viewer.py and this isn't needed.`; syncEditBox();
   const got = await pickDxf(); if (!got) return null;
   if (got.file.name !== baseName(f) && !confirm(`${p.label} came from ${baseName(f)}, but you picked ${got.file.name}. Use it anyway?`)) return null;
   const text = await got.file.text(); dxfText.set(f, text); if (got.handle) await putDxfHandle(f, got.handle);
   return { text, handle: got.handle };
 }
-// Write through scripts/serve_viewer.py. Returns 'ok', 'exists' or 'none' (no such server).
+// Write through sewing-lab/serve_viewer.py. Returns 'ok', 'exists' or 'none' (no such server).
 async function serverSave(path, text, overwrite) {
   try {
     const r = await fetch(new URL('/api/save-dxf', location.href), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, text, overwrite }) });
@@ -3097,7 +3097,7 @@ async function saveEdited(overwrite) {
       if (r === 'ok') path = p.source.file;
       else {
         const fh = src.handle || await getDxfHandle(p.source.file);
-        if (!fh) throw new Error('can\'t write to the file from here. Serve the viewer with scripts/serve_viewer.py, or use Save as new DXF');
+        if (!fh) throw new Error('can\'t write to the file from here. Serve the viewer with sewing-lab/serve_viewer.py, or use Save as new DXF');
         if (await fh.requestPermission({ mode: 'readwrite' }) !== 'granted') throw new Error('no permission to write the file');
         const w = await fh.createWritable(); await w.write(text); await w.close(); path = p.source.file;
       }

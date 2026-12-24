@@ -5,7 +5,7 @@ Sews the current leather pieces around a foam mould in 3D, the way CLO3D sews cl
 From the repo root:
 
 ```sh
-python3 scripts/serve_viewer.py
+python3 sewing-lab/serve_viewer.py
 # then open http://localhost:8000/sewing-lab/
 ```
 
@@ -24,13 +24,13 @@ It reads the cutting-machine pieces in `dxf/<size>/<hand>/cutting-machine/items/
 If two pieces come together twisted, use **Reverse direction**. **Usual seams** brings back the ready-made ones. Their gathers start 90 mm above the Cuff on the lace side: that's a guess, so move it to match the real glove.
 
 **Edit pattern tab:** the Chone Fit Lab's pen tool, for every leather piece and Mould 1.
-1. Choose a piece, then click its outline to add points. Adding points doesn't change the shape. With a point either side, the rest of the outline stays still.
+1. Choose a piece, then click its outline to add points. Adding points doesn't change the shape. With a point either side, the rest of the outline stays still. Each piece lies in its place on the glove, as in the Mould tab, with the other pieces dashed behind it (Mould 1 in gold).
 2. Drag a point, one of its handles, or the line between two points. **Make corner** (or ⌥/⌘-click the point) lets its two handles move separately.
 3. The panel shows the size in mm and what the edit does to that piece's seams.
 
 **Delete point** puts the DXF's outline back between the points either side. **Reset this piece** undoes the whole edit. An edit applies to both hands of that size. Pattern files are never changed: **Save as DXF** downloads a new file, for the hand on screen, with the parts you didn't touch exactly as they were. Seams stay on the same spots of the leather. If a piece's DXF changes later, its edit is no longer used, and a message says so.
 
-**Mould tab:** thickness, length and width, and bend lines (drag the ends, set angle and radius). **Edit outline** opens the mould in Edit pattern. **Save as DXF** gives the flat outline, in inches.
+**Mould tab:** thickness, length and width (with the size in mm beside each %), and bend lines (drag the ends, set angle and radius). **Edit outline** opens the mould in Edit pattern. **Save as DXF** gives the flat outline, in inches.
 
 **Find the biggest that fits** (Mould tab) suggests the largest thickness, length and width together, in about a minute. It keeps your mould's proportions, bends and outline, scales it as far as the seams still close, then raises each size until none can go further. **Use this size** applies it. It uses the same rule as the "too big" message, so it's no more exact than that.
 
