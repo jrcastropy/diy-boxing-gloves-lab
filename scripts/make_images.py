@@ -37,20 +37,23 @@ from leather_cut import PIECE_COLOURS
 from thumb_stitched_3d import mm, rot
 
 # degrees each piece or card is turned from its place on the mat, so it stands upright
-TURN = {"14oz": {"palm": 180}, "16oz": {"palm": -90, "cuff": 90, "inside-thumb": 90}}
-CARD_TURN = {"14oz": {"palm": 180, "thumb": 0}, "16oz": {"palm": 0, "thumb": 90, "mould-1": 0}}
+TURN = {"14oz": {"palm": 180}, "16oz": {"palm": 90, "cuff": 90, "inside-thumb": -90}}
+CARD_TURN = {"14oz": {"palm": 180, "thumb": 0}, "16oz": {"palm": 0, "thumb": -90, "mould-1": 0}}
 STRIP16 = 5.05  # mm, the 16 oz join strip
 COLOURS = {"14oz": ("chone-body", "chone-thumb-and-cuff", "palm"), "16oz": ("chone", "palm")}
 
 
-def canvas(rings, pad):
-    """A figure at 0.05 in per mm (long side at most 14 in) around the rings."""
+def canvas(rings, pad, mirror=False):
+    """A figure at 0.05 in per mm (long side at most 14 in) around the rings. mirror: drawn left to right swapped,
+    lettering not. The joined glove is worked out with its thumb on the left; the left-hand files have it on the right."""
     xs, ys = [x for r in rings for x, _ in r], [y for r in rings for _, y in r]
     w, h = max(xs) - min(xs) + 2 * pad, max(ys) - min(ys) + 2 * pad
     k = min(0.05, 14 / max(w, h))
     fig = plt.figure(figsize=(w * k, h * k))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set(xlim=(min(xs) - pad, max(xs) + pad), ylim=(min(ys) - pad, max(ys) + pad))
+    if mirror:
+        ax.invert_xaxis()
     ax.set_aspect("equal")
     ax.axis("off")
     return fig, ax
@@ -79,9 +82,9 @@ def glove16():
     def piece(name):
         (e,) = ezdxf.readfile(f"dxf/16oz/left/cutting-machine/items/{name}.dxf").modelspace()
         return rot(mm(e), math.radians(TURN["16oz"].get(name, 0)))
-    flip = lambda q: [(-x, y) for x, y in q]  # the back faces the other way from the palm
+    flip = lambda q: [(-x, y) for x, y in q]  # every left-hand piece has the thumb side on the right
     lap = 2 * STRIP16
-    palm = piece("palm")
+    palm = flip(piece("palm"))
     cuff = flip(piece("cuff"))
     cuff = move(cuff, -min(x for x, _ in cuff), -max(y for _, y in cuff))
     # the palm's bottom is level with the Cuff's; its lower notch corner is the leftmost point below the notch
@@ -110,7 +113,7 @@ def glove16():
             k = (-STRIP16 - min(y for _, y in thumb)) / uy  # along the edge, its foot one strip below the join
             thumb = move(thumb, ux * k, uy * k)
     return {"palm": palm, "cuff": cuff, "chone": body, "chone thumb": thumb,
-            "thumb": thumb_alone(piece("inside-thumb"))}
+            "thumb": thumb_alone(flip(piece("inside-thumb")))}
 
 
 def glove(size):
@@ -140,6 +143,8 @@ def compare(out):
                 x0, y0, x1, y1 = Polygon(g[names[0]]).bounds
                 title += f"\n{size}: {x1 - x0:.1f} × {y1 - y0:.1f} mm"
         ax.set_title(title, fontsize=18)
+        ax.invert_xaxis()  # the thumb on the right, as on the left-hand files
+        ax.xaxis.set_major_formatter(lambda v, _: f"{0 - v:g}")
         ax.set_xlabel("cm")
         ax.set_aspect("equal")
         ax.grid(alpha=0.25)
@@ -147,7 +152,7 @@ def compare(out):
         axs[0].text(x, y, label, ha="center", va="center", fontsize=16, color="#333", weight="bold")
     key = [plt.Line2D([], [], color=c, lw=3, label=n) for c, n in (("#1f5fd0", "14 oz"), ("#d9480f", "16 oz"))]
     fig.legend(handles=key, loc="outside lower center", ncols=2, fontsize=20, frameon=False)
-    fig.suptitle("Current cut lines of both sizes, lined up at the dot (the palm's bottom right corner; the Thumb's long tip). Each panel has its own scale, in cm", fontsize=19)
+    fig.suptitle("Current cut lines of both sizes, lined up at the dot (the palm's bottom left corner; the Thumb's long tip). Each panel has its own scale, in cm", fontsize=19)
     fig.savefig(out, dpi=100, facecolor="white")
 
 
@@ -156,7 +161,7 @@ def back(size, out):
     g = glove(size)
     style = {"chone": ("#333333", "Chone body"), "chone thumb": ("#1f7a80", "Chone thumb"), "cuff": ("#2255cc", "Cuff")}
     items = {"14oz": ("chone-body", "chone-thumb", "chone-cuff"), "16oz": ("chone", "outside-thumb", "cuff")}[size]
-    fig, ax = canvas([g[n] for n in style], 14)
+    fig, ax = canvas([g[n] for n in style], 14, mirror=True)
     for z, ((n, (colour, label)), f) in enumerate(zip(style.items(), items)):
         ax.fill(*closed(g[n]), color=colour, alpha=0.15, lw=0, zorder=z)
         ax.plot(*closed(g[n]), color=colour, lw=2.5, zorder=z + 5, solid_capstyle="round")
@@ -173,7 +178,7 @@ def overlay(size, out):
     g = glove(size)
     style = {"chone": ("#333333", "Chone"), "chone thumb": ("#1f7a80", "Chone thumb"),
              "cuff": ("#2255cc", "Cuff"), "palm": ("#cc3333", "Palm")}
-    fig, ax = canvas([g[n] for n in style], 12)
+    fig, ax = canvas([g[n] for n in style], 12, mirror=True)
     for z, (n, (colour, _)) in enumerate(style.items()):
         ax.fill(*closed(g[n]), color=colour, alpha=0.15, lw=0, zorder=z)
         ax.plot(*closed(g[n]), color=colour, lw=2, zorder=z + 5, solid_capstyle="round")
@@ -191,16 +196,16 @@ def mould(size, out):
         e = ezdxf.readfile("dxf/14oz/foam_moulds/left-foam-moulds.dxf").entitydb["320"]
     else:
         (e,) = ezdxf.readfile("dxf/16oz/cardboard_patterns/mould-1-cardboard-pattern.dxf").modelspace()
-    m = Polygon(mm(e)).buffer(0)
+    m = Polygon([(-x, y) for x, y in mm(e)]).buffer(0)  # worked out with the thumb on the left
     x0, y0, x1, y1 = m.bounds
     fine = lambda p, *b: [v for v in p.exterior.segmentize(0.2).coords if b[0] < v[0] < b[1] and b[2] < v[1] < b[3]]
-    # both are drawn upright with the thumb on the left: the crotch is the point furthest right between thumb and fingers
+    # both are upright, now with the thumb on the left: the crotch is the point furthest right between thumb and fingers
     crotch = max(fine(m, x0 + 80, x0 + 180, y0 + 60, y0 + 150), key=lambda v: v[0])
     corner = min(fine(Polygon(g["palm"]).buffer(0), -15, 25, 60, 180), key=lambda v: v[1])
     g["mould"] = move(list(m.exterior.coords)[:-1], corner[0] - crotch[0], corner[1] - crotch[1])
     style = {"chone": ("#333333", "Chone"), "chone thumb": ("#1f7a80", "Chone thumb"), "cuff": ("#2255cc", "Cuff"),
              "mould": ("#e08a00", "Mould 1"), "palm": ("#cc3333", "Palm")}
-    fig, ax = canvas([g[n] for n in style], 12)
+    fig, ax = canvas([g[n] for n in style], 12, mirror=True)
     for z, (n, (colour, _)) in enumerate(style.items()):
         ax.fill(*closed(g[n]), color=colour, alpha=0.35 if n == "mould" else 0.13, lw=0, zorder=z)
         ax.plot(*closed(g[n]), color=colour, lw=3 if n == "mould" else 2, zorder=z + 6)

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import Delaunator from 'delaunator';
 import { readOutline, makePiece, at, nearestU, endU, fracAt, spanOf, measureSeam } from './pattern.js';
-import { GLOVES, itemFile, usualSeams, layout } from './gloves.js';
+import { GLOVES, itemFile, mouldOutline, usualSeams, layout } from './gloves.js';
 import { placeMould, shapeOutline, toMM, toFrac, USUAL_BENDS } from './mould.js';
 import { createSim, SEWN } from './sim.js';
 import * as pen from './edit.js';
@@ -30,12 +30,13 @@ async function openGlove() {
   try {
     const keys = Object.keys(def.pieces), [mouldText, ...texts] = await Promise.all([getText(def.mould.file), ...keys.map(k => getText(itemFile(size, hand, k)))]);
     if (no !== loadNo) return;
-    const own = {}, files = { mould: { text: mouldText, handle: def.mould.handle } };
-    keys.forEach((k, i) => { let p = readOutline(texts[i]), mir = null; if (hand === 'right') { const b = makePiece(p).box; mir = b[0] + b[2]; p = p.map(q => [mir - q[0], q[1]]); } own[k] = makePiece(p); files[k] = { text: texts[i], mir }; });
+    const own = {}, foam = mouldOutline(readOutline(mouldText, def.mould.handle), def.mould), files = { mould: { text: mouldText, handle: def.mould.handle, mir: foam.mir } };
+    keys.forEach((k, i) => { let p = readOutline(texts[i]), mir = null; if ((hand === 'right') !== def.front.includes(k)) { // the sums want the palm's thumb side on the left and the back's on the right; a hand's files have both on the same side
+      const b = makePiece(p).box; mir = b[0] + b[2]; p = p.map(q => [mir - q[0], q[1]]); } own[k] = makePiece(p); files[k] = { text: texts[i], mir }; });
     // the seams and the layout come from the DXF outlines, so editing a piece never makes it jump
     const usual = usualSeams(size, own), lay = layout(size, own), t = usual.find(s => s.id === 'thumb'), P = own[t.a.piece];
     if (!S.gloves[size]) S.gloves[size] = { seams: clone(usual), mould: usualMould() };
-    G = { def, own, files, bases: {}, pieces: { ...own }, usual, lay, notch: lay[t.a.piece].f(at(P, P.corners[t.a.from.c])), ownMould: readOutline(mouldText, def.mould.handle) };
+    G = { def, own, files, bases: {}, pieces: { ...own }, usual, lay, notch: lay[t.a.piece].f(at(P, P.corners[t.a.from.c])), ownMould: foam.pts };
     picked = []; start = null; chosen = -1; chosenBend = 0; point = -1; if (item !== 'mould' && !own[item]) item = usual.find(s => s.id === 'thumb').a.piece; arrangeBoard(); refreshPieces(); refreshMouldBase(); fitBoard(); panel(); sewNow(); save();
   } catch (e) { if (no === loadNo) say(`Can't open the ${size} ${hand} glove: ${e.message}. Start the page with "python3 sewing-lab/serve_viewer.py".`); }
 }
@@ -160,12 +161,12 @@ for (const t of ['pointerup', 'pointercancel']) R.domElement.addEventListener(t,
 const board = $('flat'), ctx = board.getContext('2d'), view = { x: 0, y: 0, z: 1 }; let slots = {}, hover = null, drag = null;
 const ink = document.createElement('span'); document.body.append(ink); ink.hidden = true;
 const colour = n => { ink.style.color = `var(${n})`; ink.hidden = false; const c = getComputedStyle(ink).color; ink.hidden = true; return c; };
-function arrangeBoard() { // every piece upright, good side up: palm and Thumb, then the Chone, then its thumb and the Cuff
-  slots = {}; const upright = k => { const { f, front } = G.lay[k], g = p => { const q = f(p); return front ? q : [-q[0], q[1]]; }, B = [Infinity, Infinity, -Infinity, -Infinity]; for (const p of G.own[k].pts) { const q = g(p); B[0] = Math.min(B[0], q[0]); B[1] = Math.min(B[1], q[1]); B[2] = Math.max(B[2], q[0]); B[3] = Math.max(B[3], q[1]); } return { g, B }; };
+function arrangeBoard() { // every piece upright and facing the way its file does, all thumb sides the same: palm and Thumb, then the Chone, then its thumb and the Cuff
+  slots = {}; const upright = k => { const { f } = G.lay[k], g = p => { const q = f(p); return [-q[0], q[1]]; }, B = [Infinity, Infinity, -Infinity, -Infinity]; for (const p of G.own[k].pts) { const q = g(p); B[0] = Math.min(B[0], q[0]); B[1] = Math.min(B[1], q[1]); B[2] = Math.max(B[2], q[0]); B[3] = Math.max(B[3], q[1]); } return { g, B }; };
   const ks = Object.keys(G.pieces), cols = [[ks[3], ks[4]], [ks[0]], [ks[1], ks[2]]]; let x = 0;
   for (const c of cols) { let y = 0, w = 0; for (const k of c) { const { g, B } = upright(k), ox = x - B[0], oy = y - B[3]; const o = g([0, 0]), a = g([1, 0]), b = g([0, 1]), m = [a[0] - o[0], a[1] - o[1], b[0] - o[0], b[1] - o[1]], t = [o[0] + ox, o[1] + oy]; slots[k] = { to: p => [m[0] * p[0] + m[2] * p[1] + t[0], m[1] * p[0] + m[3] * p[1] + t[1]], from: q => { const u = q[0] - t[0], v = q[1] - t[1], d = m[0] * m[3] - m[1] * m[2]; return [(m[3] * u - m[2] * v) / d, (m[0] * v - m[1] * u) / d]; }, mid: [x + (B[2] - B[0]) / 2, y - (B[3] - B[1]) / 2] }; y -= B[3] - B[1] + 45; w = Math.max(w, B[2] - B[0]); } x += w + 45; }
 }
-const flipX = () => S.hand === 'right' ? -1 : 1;
+const flipX = () => (S.hand === 'right') === (tab === 'sew') ? -1 : 1; // the left hand's thumb side is on the right, as in its files. The Sewing tab's pieces are turned already
 const toS = q => [board.clientWidth / 2 + (q[0] - view.x) * view.z * flipX(), board.clientHeight / 2 - (q[1] - view.y) * view.z], fromS = (x, y) => [(x - board.clientWidth / 2) / view.z * flipX() + view.x, (board.clientHeight / 2 - y) / view.z + view.y];
 function fitBoard() { if (!G || !board.clientWidth) return; const B = [Infinity, Infinity, -Infinity, -Infinity], add = q => { B[0] = Math.min(B[0], q[0]); B[1] = Math.min(B[1], q[1]); B[2] = Math.max(B[2], q[0]); B[3] = Math.max(B[3], q[1]); }; if (tab === 'mould') G.outline.forEach(add); else if (tab === 'edit') { const m = mapOf(item); pen.outlinePts(pathOf(item), 4).forEach(q => add(m.to(q))); } else for (const k in slots) G.pieces[k].pts.forEach(p => add(slots[k].to(p)));
   view.x = (B[0] + B[2]) / 2; view.y = (B[1] + B[3]) / 2; view.z = Math.min((board.clientWidth - 70) / (B[2] - B[0]), (board.clientHeight - 130) / (B[3] - B[1])); drawBoard(); }
@@ -308,9 +309,14 @@ $('suggest').onclick = () => { if (G) findBiggest(); };
 $('addBend').onclick = () => { remember(); const m = mine().mould; m.bends.push({ name: `Bend ${m.bends.length + 1}`, a: [.3, .7], b: [1.05, .7], angle: 0, radius: 25 }); chosenBend = m.bends.length - 1; save(); panel(); drawBoard(); changed(); };
 $('resetMould').onclick = () => { remember(); mine().mould = usualMould(); delete edits().mould; point = -1; chosenBend = 0; refreshMouldBase(); save(); panel(); fitBoard(); changed(); };
 $('openMould').onclick = () => $('mouldFile').click();
-$('mouldFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const raw = readOutline(await f.text()).map(p => p.map(v => +v.toFixed(3))); remember(); Object.assign(mine().mould, { raw, pulls: [], length: 100, width: 100 }); delete edits().mould; point = -1; refreshMouldBase(); save(); panel(); fitBoard(); changed(); } catch (x) { toast(`Couldn't use ${f.name}: ${x.message}.`); } };
+$('mouldFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const raw = thumbLeft(readOutline(await f.text())).map(p => p.map(v => +v.toFixed(3))); remember(); Object.assign(mine().mould, { raw, pulls: [], length: 100, width: 100 }); delete edits().mould; point = -1; refreshMouldBase(); save(); panel(); fitBoard(); changed(); } catch (x) { toast(`Couldn't use ${f.name}: ${x.message}.`); } };
 const give = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
-const mouldDXF = () => { const b = G.mouldPiece.box, p = G.outline.map(q => [(q[0] - b[0]) / 25.4, (q[1] - b[1]) / 25.4]); give(`${S.size}-mould-1-sewing-lab.dxf`, ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1015', '9', '$INSUNITS', '70', '1', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES', '0', 'LWPOLYLINE', '5', '30', '100', 'AcDbEntity', '8', 'mould-1', '100', 'AcDbPolyline', '90', p.length, '70', '1', ...p.flatMap(q => ['10', q[0].toFixed(5), '20', q[1].toFixed(5)]), '0', 'ENDSEC', '0', 'EOF', ''].join('\n'), 'application/dxf'); };
+// A mould DXF may have its thumb on either side: turned to match the usual mould, whichever way fits it better.
+function thumbLeft(pts) {
+  const P = makePiece(pts), O = makePiece(G.ownMould), way = m => { let d = 0; for (let i = 0; i < 200; i++) { const q = at(P, i / 200 * P.L), x = (q[0] - P.box[0]) / (P.box[2] - P.box[0]), y = (q[1] - P.box[1]) / (P.box[3] - P.box[1]), t = toMM(O.box, [m ? 1 - x : x, y]); d += nearestU(O, t).d; } return d; };
+  return way(true) < way(false) ? pts.map(q => [P.box[0] + P.box[2] - q[0], q[1]]) : pts;
+}
+const mouldDXF = () => { const b = G.mouldPiece.box, p = G.outline.map(q => [(S.hand === 'left' ? b[2] - q[0] : q[0] - b[0]) / 25.4, (q[1] - b[1]) / 25.4]); give(`${S.size}-${S.hand}-mould-1-sewing-lab.dxf`, ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1015', '9', '$INSUNITS', '70', '1', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES', '0', 'LWPOLYLINE', '5', '30', '100', 'AcDbEntity', '8', 'mould-1', '100', 'AcDbPolyline', '90', p.length, '70', '1', ...p.flatMap(q => ['10', q[0].toFixed(5), '20', q[1].toFixed(5)]), '0', 'ENDSEC', '0', 'EOF', ''].join('\n'), 'application/dxf'); };
 $('dxf').onclick = mouldDXF; $('editMould').onclick = () => { item = 'mould'; $('tabEdit').click(); };
 $('delPoint').onclick = dropPoint; $('corner').onclick = flipCorner; $('showOwn').onchange = drawBoard;
 $('resetItem').onclick = () => { remember(); delete edits()[item]; point = -1; if (item === 'mould') refreshMouldBase(); else G.pieces[item] = G.own[item]; save(); panel(); fitBoard(); changed(); };

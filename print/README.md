@@ -2,7 +2,7 @@
 
 True-size A4 PDFs of every current piece, one PDF each. **Print at 100% ("actual size"), not "fit to page".** Every page has check rulers made from real units (inches and cm). Measure them before you cut.
 
-All are for the left hand; flip the paper over for the right. The leather pieces are at the **cutting-machine size**, so the paper matches the cut leather. On the 14 oz that is bigger than the regular-printer sheet.
+All are for the left hand. There are no right-hand prints yet. The leather pieces are at the **cutting-machine size**, so the paper matches the cut leather. On the 14 oz that is bigger than the regular-printer sheet.
 
 | 14 oz (`14oz/`) | 16 oz (`16oz/`) | Pages |
 | --- | --- | --- |

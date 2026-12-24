@@ -16,8 +16,8 @@ dxf/14oz/
   right/          (the same, for the right hand)
   latest/         copies of the eight files above (not the items), in one folder
   cardboard_patterns/
-    palm-cardboard-pattern.dxf    cardboard marking template for the Front Palm, both hands
-    thumb-cardboard-pattern.dxf   cardboard marking template for the Thumb, both hands
+    palm-cardboard-pattern.dxf    cardboard marking template for the Front Palm, left hand
+    thumb-cardboard-pattern.dxf   cardboard marking template for the Thumb, left hand
   foam_moulds/
     left-foam-moulds.dxf  right-foam-moulds.dxf    Mould 1, Mould 2 and Cuff Mould, to go with the cutting-machine leather
 ```
@@ -32,7 +32,7 @@ The Thumb is made to reach both corners of the palm's thumb notch when sewn 5 mm
 
 ## Regular printer: `<hand>/regular-printer/<hand>-regular-printer.dxf`
 
-The full pattern sheet for one hand: every piece (Front Palm, linings, Chone, Chone Cuff, Thumb, Thumb Panel, the foam Moulds, the Cuff Mould) with inner lines, holes, dash marks, lettering and the scale bar. The left hand is the mirror of the right. The Chone's lace side runs into the Cuff's in one smooth line, as on the cutting-machine pieces.
+The full pattern sheet for one hand: every piece (Front Palm, linings, Chone, Chone Cuff, Thumb, Thumb Panel, the foam Moulds, the Cuff Mould) with inner lines, holes, dash marks, lettering and the scale bar. On each hand's sheet the palm's thumb notch is on the same side as the Chone's thumb: on the right in the left hand's files, on the left in the right hand's. The Chone's lace side runs into the Cuff's in one smooth line, as on the cutting-machine pieces.
 
 ## Cutting machine: `<hand>/cutting-machine/`
 
@@ -44,6 +44,7 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` | Chone thumb, Chone Cuff |
 | `<hand>-cutting-machine-palm-colour.dxf` | Front Palm (upright), Thumb (beside the palm), thumb strap (above the Thumb) |
 
+- **Hands:** the palm's thumb notch is on the same side as the Chone's thumb: on the right in the left hand's files, on the left in the right hand's. The Thumb goes with the palm. The foam moulds' and linings' thumb sides are on that side too. When cutting leather, one of the two colours goes smooth side up and the other smooth side down, or the palm and the Chone won't match when sewn.
 - **How they join:** the outer (cut) edges of the Cuff's top and of the Chone thumb's straight side sit on the Chone body's inner line, one join strip (5.15 mm) in from the body's cut edge.
 - **Cuff:** level with the Front Palm at the bottom and on the lace side. Its top edge is the same length as the Chone body's line it joins (162.6 mm), and the Chone body's lace side runs into the Cuff's in one smooth line.
 - **Pictures:** [`../../images/14oz/`](../../images/14oz/)
@@ -66,7 +67,7 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 
 Cardboard marking templates, cut on the Cameo 4 Plus. The leather is cut with its outer line only; lay the card on the cut piece, edges matching, and trace through the slots and holes with a ballpoint pen.
 
-One card does both hands: use it as it is for the left, turned over for the right. No inner seam line and no lettering.
+The cards are drawn for the left hand. There are no right-hand cards yet. No inner seam line and no lettering.
 
 ### `palm-cardboard-pattern.dxf`
 

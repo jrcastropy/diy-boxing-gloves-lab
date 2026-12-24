@@ -102,8 +102,9 @@ def thumb_alone(p):
 
 def glove14(c, strip):
     """c: the left-hand pieces, lying as on the current mats."""
+    if not notch_on_right(c["front-palm"]):  # on the left-hand files the notch is on the Chone's thumb side
+        c = {**c, **{n: [(-x, y) for x, y in c[n]] for n in ("front-palm", "thumb")}}
     body, palm = c["chone-body"], c["front-palm"]
-    assert notch_on_right(palm)
     palm = rot(palm, math.pi)
     n = notch(palm)
     cx, cy = min((n[0], n[-1]), key=lambda v: v[1])
@@ -192,6 +193,8 @@ def main(out, out_pair=None):
     old = {k: v for f in OLD for k, v in old_layers(f).items()}
     print("14 oz pieces, before the upscale and now")
     names = ("chone-body", "chone-thumb", "chone-cuff", "front-palm", "thumb")
+    for n in ("front-palm", "thumb"):  # those old files had the other hand's palm and Thumb
+        old[n] = [(-x, y) for x, y in old[n]]
     prev = glove14({n: turned_like(old[n], now[n], n) for n in names}, STRIP_OLD)
     cur, g16 = glove14(now, STRIP), glove16()
     for n, g in (("14 oz BEFORE THE UPSCALE", prev), ("CURRENT 14 oz", cur), ("CURRENT 16 oz", g16)):

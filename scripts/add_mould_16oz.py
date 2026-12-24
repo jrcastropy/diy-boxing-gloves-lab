@@ -4,7 +4,7 @@ MOULD.dxf is the left-hand mould (its outline is the entity HANDLE).
   sheet  adds it below the other pieces of a 16 oz regular-printer sheet, with its label;
          `right` mirrors it. Nothing already on the sheet changes.
   card   the outline alone, its top-left 10 mm in from the mat's top-left like the other cards.
-         One card for both hands: as it is for the left, turned over for the right.
+         Drawn for the left hand.
 
 Usage: python scripts/add_mould_16oz.py sheet left|right MOULD.dxf HANDLE SHEET.dxf OUT.dxf
        python scripts/add_mould_16oz.py card MOULD.dxf HANDLE OUT.dxf

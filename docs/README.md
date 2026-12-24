@@ -2,6 +2,7 @@
 
 | Doc | What it covers |
 | --- | --- |
+| [`pattern-rules.md`](pattern-rules.md) | **Read first:** patterns have no good or bad side and are never turned over; which side the thumb is on in each hand's files |
 | [`size-chart.md`](size-chart.md) | **Size chart:** width and height of every current piece, 14 oz and 16 oz, in mm and inches, plus the cardboard patterns and foam moulds |
 | [`chone-fit-lab.md`](chone-fit-lab.md) | How the Chone Fit Lab works: the DXF export, the 3D layer stack, the bending maths, seam reach, placing and sizing pieces, and the controls |
 | [`sewing-lab.md`](sewing-lab.md) | The Sewing Lab: sewing the leather around a bent mould, how to use it, how it works and what isn't exact |

@@ -1,7 +1,7 @@
 """True-size A4 prints of every current piece, one PDF each, in print/14oz/ and print/16oz/.
 
-Left hand, at the cutting-machine size, so the paper matches the cut leather (flip it over
-for the right hand). The palm and the thumb come from the cardboard patterns: the same
+Left hand, at the cutting-machine size, so the paper matches the cut leather (there are
+no right-hand prints yet). The palm and the thumb come from the cardboard patterns: the same
 outline as the leather piece, plus the holes and marking lines. The rest come from
 dxf/<size>/left/cutting-machine/items/. The 14 oz foam moulds are not made here
 (print_free.py, from dxf/14oz/foam_moulds/); the 16 oz Mould 1 is, from its cardboard pattern.
@@ -100,7 +100,7 @@ def make(lines, title, out):
                 s = (MARGIN - 0.15) / h
                 mini_map(pg, pages, i, pw - MARGIN - w * s, ph - MARGIN + 0.05, s)
             pg.text(MARGIN, ph - MARGIN + 0.32, f"{title}  -  {size}  -  page {i + 1} of {len(pages)}", fontsize=8, va="bottom")
-            pg.text(MARGIN, ph - MARGIN + 0.12, note + " Left hand: flip the paper over for the right.", fontsize=6, va="bottom")
+            pg.text(MARGIN, ph - MARGIN + 0.12, note + " Left hand.", fontsize=6, va="bottom")
             margin_rulers(pg)
             pdf.savefig(fig)
             plt.close(fig)

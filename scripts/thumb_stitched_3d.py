@@ -152,8 +152,9 @@ def main(out):
     e = load(ROOT / "14oz/left/cutting-machine/left-cutting-machine-palm-colour.dxf")
     palm, thumb = e["front-palm"], e["thumb"]
     (chone,) = load(ROOT / "14oz/left/cutting-machine/items/chone-thumb.dxf").values()
-    if notch_on_right(palm):
-        palm = rot(palm, math.pi)
+    if not notch_on_right(palm):  # worked out with the notch on the left once the palm is upright
+        palm, thumb = ([(-x, y) for x, y in p] for p in (palm, thumb))
+    palm = rot(palm, math.pi)
     data = glove(palm, notch(palm), thumb, seam_edge(thumb), chone)
     if data["thumb"]["lenA"] < data["palm"]["len"]:
         sys.exit("this Thumb is too short to reach both corners")

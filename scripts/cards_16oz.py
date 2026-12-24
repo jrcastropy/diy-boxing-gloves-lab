@@ -16,7 +16,7 @@ thumb: the outline of items/inside-thumb.dxf, the Thumb's 2 holes, and three 10 
             (there it is beside a third hole, which the 16 oz Thumb doesn't have).
   * strap   1 cm further along the edge.
 
-One card for both hands (turn it over). No lettering.
+Drawn for one hand. No lettering.
 
 Usage: python scripts/cards_16oz.py palm OUT.dxf OUT.png
        python scripts/cards_16oz.py thumb ITEM.dxf OUT.dxf OUT.png

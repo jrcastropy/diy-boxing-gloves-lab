@@ -229,6 +229,8 @@ The 14 oz cutting-file changes, made on the widened file:
 
 ## Left and right hands, `dxf/16oz/` (2026-12-13)
 
+**Changed 2026-12-24:** the palm and Inside Thumb changed hands, so the notch is now on the same side as the Chone's thumb. See [`../dxf/16oz/README.md`](../dxf/16oz/README.md).
+
 The user asked for the 16 oz to be laid out like the 14 oz: `dxf/` now has `14oz/` and `16oz/`, each with `left/`, `right/`, `latest/` and `cardboard_patterns/` (the 14 oz files moved unchanged from `dxf/left|right|latest|cardboard_patterns`). [`../dxf/16oz/README.md`](../dxf/16oz/README.md) says what each 16 oz file is a copy of.
 
 - **Hands, as on the 14 oz** (the user chose this): on every 14 oz hand sheet the Palm's thumb notch is on the opposite side to the Chone's thumb. The 16 oz sheet had the Palm and Inside Thumb mirrored to face the Chone (for the palm-over-Chone pictures), which is the mix the old 14 oz `+2cm` sheet had. The 16 oz Chone's thumb is on the left, as on the 14 oz right hand, so:
@@ -236,7 +238,7 @@ The user asked for the 16 oz to be laid out like the 14 oz: `dxf/` now has `14oz
   - left-hand sheet: that mirrored whole, lettering kept readable, `... - left hand.dxf` (`scripts/mirror_pieces_16oz.py ... sheet`).
 - **Mats:** the Chone-colour mat laid out earlier is the right hand's and the palm-colour mat the left hand's; both were renamed with their hand. The other two are those mirrored whole (`scripts/mirror_hand.py mat`; the gaps and the design box are unchanged).
 - **Items:** `scripts/split_items.py`, one piece per file.
-- **Card:** one card for both hands, as for the 14 oz: as it is for the left palm, turned over for the right.
+- **Card:** drawn for the left hand, as for the 14 oz.
 - The pictures that lay the Palm over the Chone (`16oz-palm-over-chone-*`, `16oz-leather-cut-palm-over-chone.png`) still use the widened file, with the Palm facing the Chone.
 
 ## Thumb seam, outer to outer (2026-12-13)

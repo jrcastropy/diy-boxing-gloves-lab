@@ -27,7 +27,8 @@ def main(src, palm_mat, dst):
     refuse(dst)
     layer = lambda f, n: next(mm(e) for e in ezdxf.readfile(f).modelspace() if e.dxf.layer == n)
     palm = layer(palm_mat, "front-palm")
-    assert notch_on_right(palm), "expected the left hand's palm, upside down on its mat"
+    if not notch_on_right(palm):  # upside down on its mat, the left hand's notch is on the left
+        palm = [(-x, y) for x, y in palm]
     palm = rot(palm, math.pi)
     n = notch(palm)
     cx, cy = min((n[0], n[-1]), key=lambda v: v[1])

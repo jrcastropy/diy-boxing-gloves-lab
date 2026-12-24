@@ -15,9 +15,9 @@ dxf/16oz/
   right/          (the same, for the right hand)
   latest/         copies of the six files above (not the items), in one folder
   cardboard_patterns/
-    palm-cardboard-pattern.dxf    cardboard marking template for the Palm, both hands
+    palm-cardboard-pattern.dxf    cardboard marking template for the Palm, left hand
     thumb-cardboard-pattern.dxf   the same for the Inside Thumb
-    mould-1-cardboard-pattern.dxf  the outline of foam Mould 1, both hands
+    mould-1-cardboard-pattern.dxf  the outline of foam Mould 1, left hand
 ```
 
 ## Sizes
@@ -32,16 +32,16 @@ Since 2026-12-21 the cut lines have no notches. The traced pattern had five smal
 
 ## Hands
 
-Each hand is laid out like the 14 oz. The Palm's thumb notch is on the opposite side to the Chone's thumb, and the Inside Thumb goes with the Palm. The Cuff, Outside Thumb and Thumb Panel go with the Chone.
+Each hand is laid out like the 14 oz: the palm's thumb notch is on the same side as the Chone's thumb: on the right in the left hand's files, on the left in the right hand's. The Inside Thumb goes with the Palm. Foam Mould 1's thumb is on that side too. When cutting leather, one of the two colours goes smooth side up and the other smooth side down, or the palm and the Chone won't match when sewn. The Cuff, Outside Thumb and Thumb Panel go with the Chone.
 
-- **Right hand:** the Chone, Cuff and Outside Thumb as drawn, with the Chone's thumb on the left, as on the 14 oz right hand. The Palm and Inside Thumb face the way the PDF drew them.
+- **Right hand:** the Chone, Cuff and Outside Thumb as drawn, with the Chone's thumb on the left, as on the 14 oz right hand.
 - **Left hand:** the right hand mirrored.
 
 ## Regular printer: `<hand>/regular-printer/<hand>-regular-printer.dxf`
 
 The full sheet for one hand: every piece (Palm, Cuff, Chone, Outside Thumb, Inside Thumb, Thumb Panel, Chone Lining, Palm Lining, Thumb Lining, foam Mould 1) with inner lines, holes and lettering.
 
-The Cuff follows the Chone's right side. The left hand is the mirror of the right.
+The left hand's leather pieces are the mirror of the right's.
 
 ## Cutting machine: `<hand>/cutting-machine/`
 
@@ -71,7 +71,7 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 
 ## Cardboard patterns: `cardboard_patterns/`
 
-The same marking lines as the 14 oz cards. One card for both hands: use it as it is for the left hand, and turn it over for the right. Slots are 2 mm wide and at least 3 mm from the edge. Left out: the inner seam line and all lettering. Made by `../../scripts/cards_16oz.py`.
+The same marking lines as the 14 oz cards. The cards are drawn for the left hand. There are no right-hand cards yet. Slots are 2 mm wide and at least 3 mm from the edge. Left out: the inner seam line and all lettering. Made by `../../scripts/cards_16oz.py`.
 
 ### `palm-cardboard-pattern.dxf`
 

@@ -16,7 +16,7 @@ through the slots and holes with a ballpoint pen.
     The straight lines stop with 3 mm of cardboard before the outer edge.
   * Holes: each palm hole, same size (0.113").
   * No lettering: the outline only lines up with the cut leather one way, so it shows
-    which face is up. One template serves both hands (turn it over for the other hand).
+    which face is up. Drawn for one hand; the other hand needs its own.
 
 The marks are moved from the printer sheet onto the items outline by the rotation
 (no mirroring, no scaling) that best matches the two outlines; the match is printed.

@@ -12,14 +12,14 @@ const root = fileURLToPath(new URL('..', import.meta.url)), tmp = mkdtempSync(jo
 writeFileSync(join(tmp, 'package.json'), '{"type":"module"}'); // the repo has no package.json, so Node needs telling these are modules
 for (const f of ['pattern', 'gloves', 'mould', 'sim', 'edit']) copyFileSync(join(process.env.SEWING_DIR || join(root, 'sewing-lab'), f + '.js'), join(tmp, f + '.js'));
 const load = f => import(pathToFileURL(join(tmp, f + '.js')));
-const { readOutline, makePiece, measureSeam, at, nearestU, endU, EASE } = await load('pattern'), { GLOVES, itemFile, usualSeams, layout } = await load('gloves'), { placeMould, shapeOutline, USUAL_BENDS } = await load('mould'), { createSim } = await load('sim'), pen = await load('edit');
+const { readOutline, makePiece, measureSeam, at, nearestU, endU, EASE } = await load('pattern'), { GLOVES, itemFile, mouldOutline, usualSeams, layout } = await load('gloves'), { placeMould, shapeOutline, USUAL_BENDS } = await load('mould'), { createSim } = await load('sim'), pen = await load('edit');
 const Delaunator = (await import(pathToFileURL(resolve(process.argv[2])))).default, secs = +(process.argv[4] || 6), thick = +(process.argv[6] || 10);
 let bad = 0; const shapes = {};
 const check = (good, text) => { if (!good) bad++; console.log(`${good ? 'ok  ' : 'FAIL'} ${text}`); };
 const KNOWN = { '14oz': [157.6, 162.5, 174.9, 163.3], '16oz': [161.8, 165.6, 176.2, 167.9] };
 for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (const hand of ['left', 'right']) {
-  const G = GLOVES[size], pieces = {};
-  for (const k of Object.keys(G.pieces)) { let p = readOutline(readFileSync(join(root, itemFile(size, hand, k)), 'utf8')); if (hand === 'right') { const b = makePiece(p).box; p = p.map(q => [b[0] + b[2] - q[0], q[1]]); } pieces[k] = makePiece(p); }
+  const G = GLOVES[size], pieces = {}, mir = {};
+  for (const k of Object.keys(G.pieces)) { let p = readOutline(readFileSync(join(root, itemFile(size, hand, k)), 'utf8')); if ((hand === 'right') !== G.front.includes(k)) { const b = makePiece(p).box, m = mir[k] = b[0] + b[2]; p = p.map(q => [m - q[0], q[1]]); } pieces[k] = makePiece(p); }
   const seams = usualSeams(size, pieces);
   for (const s of seams) {
     const m = measureSeam(pieces, s);
@@ -29,14 +29,14 @@ for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (
   if (hand === 'right') continue; // the same glove, mirrored
   // Edit pattern: untouched outlines come out as they are in the DXF, corners follow the leather, removing points undoes it
   for (const k in pieces) {
-    const text = readFileSync(join(root, itemFile(size, hand, k)), 'utf8'), P = pieces[k], base = pen.startFrom(pen.readCurves(text), P), off = (A, B) => { let d = 0; for (let u = 0; u < A.L; u += 3) d = Math.max(d, nearestU(B, at(A, u)).d); return d; };
+    const text = readFileSync(join(root, itemFile(size, hand, k)), 'utf8'), P = pieces[k], turn = q => k in mir ? [mir[k] - q[0], q[1]] : q, base = pen.startFrom(pen.readCurves(text).map(c => c.map(turn)), P), off = (A, B) => { let d = 0; for (let u = 0; u < A.L; u += 3) d = Math.max(d, nearestU(B, at(A, u)).d); return d; };
     let path = pen.freshPath(base); const same = off(P, pen.editedPiece(path, base)); for (const f of [.13, .3, .38, .62]) pen.addPoint(path, pen.nearest(path.segs, at(P, f * P.L))); const still = off(P, pen.editedPiece(path, base)), n = path.segs.length;
     const q = pen.pointAt(path, 1), moved = pen.dragPoint(path, 1)([q[0] + 6, q[1] + 4]), E = pen.editedPiece(moved, base), hit = Math.hypot(...pen.pointAt(moved, 1).map((v, i) => v - q[i] - [6, 4][i])), corners = Math.max(...P.corners.map((u, i) => Math.hypot(...at(E, E.corners[i]).map((v, j) => v - at(P, u)[j])))), end = at(E, endU(E, { f: .3 })), stays = Math.hypot(end[0] - q[0] - 6, end[1] - q[1] - 4);
-    const back = readOutline(pen.writeOutline(text, null, moved)), file = off(E, makePiece(back)); while (moved.on) pen.removePoint(moved, moved.segs.length - 1, base);
+    const back = readOutline(pen.writeOutline(text, null, moved, turn)).map(turn), file = off(E, makePiece(back)); while (moved.on) pen.removePoint(moved, moved.segs.length - 1, base);
     check(n === 4 && same < .05 && still < .05 && hit < 1e-6 && corners < 7.3 && stays < .5 && file < .1 && off(P, pen.editedPiece(moved, base)) < .05, `${size} edit ${G.pieces[k]}: unedited off by ${same.toFixed(3)}, seam end off by ${stays.toFixed(2)}, saved DXF off by ${file.toFixed(3)} mm`);
   }
   const lay = layout(size, pieces), t = seams.find(s => s.id === 'thumb'), notch = lay[t.a.piece].f(at(pieces[t.a.piece], pieces[t.a.piece].corners[t.a.from.c]));
-  const base = placeMould(readOutline(readFileSync(join(root, G.mould.file), 'utf8'), G.mould.handle), notch), outline = shapeOutline(base, {});
+  const base = placeMould(mouldOutline(readOutline(readFileSync(join(root, G.mould.file), 'utf8'), G.mould.handle), G.mould).pts, notch), outline = shapeOutline(base, {});
   const sim = createSim(Delaunator, { pieces, seams, lay, mould: { outline, thick, bends: USUAL_BENDS } }), t0 = Date.now(), N = secs * 60;
   const keep = tag => { shapes[`${size} ${tag}`] = { parts: sim.parts.map(p => ({ key: p.key, start: p.start, n: p.v.length, tris: p.tris })), pos: Array.from(sim.pos, x => +x.toFixed(2)), mould: { pos: Array.from(sim.mould.pos, x => +x.toFixed(2)), tris: sim.mould.tris } }; };
   keep('0 laid out');

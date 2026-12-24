@@ -13,7 +13,7 @@ as the 14 oz one (scripts/palm_template.py), on the 16 oz pattern's lines.
     line's slots (staggered), so the card between them stays in one piece. Every line
     stops with 3 mm of cardboard before the outer edge.
   * Holes: the 18 lace holes, at their own size.
-  * No lettering (it shows which face is up); one card for both hands, turned over.
+  * No lettering (it shows which face is up); drawn for one hand.
   * Placed for Silhouette Studio: top-left 10 mm in from the mat's top-left (y negative).
 
 Usage: python scripts/palm_template_16oz.py PATTERN.dxf OUT.dxf OUT.png [slot width mm] [slot length mm]

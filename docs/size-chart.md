@@ -1,6 +1,6 @@
 # Size chart
 
-Every current piece, measured from the DXFs on 2026-12-23. Width × height of the cut line, with the piece standing upright as in [`../images/`](../images/). Left and right hands are the same size.
+Every current piece, measured from the DXFs on 2026-12-24. Width × height of the cut line, with the piece standing upright as in [`../images/`](../images/). Left and right hands are the same size.
 
 These are the **cutting-machine sizes**, which are also the sizes of the prints in [`../print/`](../print/). On the 14 oz, the pieces on the regular-printer sheet are smaller.
 

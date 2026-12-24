@@ -14,8 +14,8 @@ through the holes with a ballpoint pen.
   * Left out: the inner seam line and the lettering.
 
 The holes are moved onto the items outline by the scale and rotation (no mirroring)
-that match the two outlines; the match is checked and printed. One card serves both
-hands (turn it over for the other hand).
+that match the two outlines; the match is checked and printed. Drawn for one hand;
+the other hand needs its own.
 
 Usage: python scripts/thumb_template.py <regular-printer.dxf> <items/thumb.dxf> <out.dxf> <out.png> [--marks]
 Refuses to overwrite.
