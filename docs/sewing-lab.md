@@ -24,7 +24,17 @@ It reads the cutting-machine pieces in `dxf/<size>/<hand>/cutting-machine/items/
 If two pieces come together twisted, use **Reverse direction**. **Usual seams** brings back the ready-made ones. Their gathers start 90 mm above the Cuff on the lace side: that's a guess, so move it to match the real glove.
 
 **Edit pattern tab:** the Chone Fit Lab's pen tool, for every leather piece and Mould 1.
-1. Choose a piece, then click its outline to add points. Adding points doesn't change the shape. With a point either side, the rest of the outline stays still. Each piece lies in its place on the glove, as in the Mould tab, with the other pieces dashed behind it (Mould 1 in gold).
+**Draw a line** is the quick way, like the pen tool in Illustrator:
+1. Choose a piece and click its outline where the new line starts.
+2. Click for a straight line, or click and drag for a curve, as many times as you need. A curve pulled nearly along the outline snaps to it, so it joins without a kink.
+3. Click the outline again to finish. The edge between the two spots is replaced by your line; the green shape shows the result first. Hold ⌥ to put a point next to the outline without finishing. Esc cancels, ⌘Z takes back the last point.
+
+The points and handles stay after you finish: click a point to see its handles, then drag them to change the curve. Handles of a line you're still drawing can be dragged too. Click a chosen point again to start a line from it.
+
+A corner in the replaced part moves to the nearest sharp point of your line, so its seams still end at it.
+
+**Move points** is for small changes:
+1. Click the outline to add points. Adding points doesn't change the shape. With a point either side, the rest of the outline stays still. Each piece lies in its place on the glove, as in the Mould tab, with the other pieces dashed behind it (Mould 1 in gold).
 2. Drag a point, one of its handles, or the line between two points. **Make corner** (or ⌥/⌘-click the point) lets its two handles move separately.
 3. The panel shows the size in mm and what the edit does to that piece's seams.
 

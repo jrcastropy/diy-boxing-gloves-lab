@@ -2,8 +2,8 @@
 // The outline is a closed chain of cubic curves taken exactly from the DXF, so what isn't touched stays exact and can be
 // saved back as curves. No DOM here, so scripts/test_sewing.mjs can run it.
 //   curve  { p: [start, handle, handle, end], f: [from, to] }: f says which part of the DXF outline it was (0..1 round it)
-//   path   { on, segs: [{ bz: [curves], corner, moved }] }: segs[k] runs from point k to the next; on = points were added
-// f never changes when a curve is moved, so corners and seam ends stay attached to the same spots of the leather.
+//   path   { on, segs: [{ bz: [curves], corner, moved, drawn }] }: segs[k] runs from point k to the next; on = points were added
+// f doesn't change when a curve is moved (only redraw() shares it out again), so corners and seam ends stay attached to the same spots of the leather.
 import { dxfEntities, makePiece, at } from './pattern.js';
 
 export const FIT = .5, MOVE_REACH = 50, HANDLE_REACH = 75; // mm
@@ -92,6 +92,43 @@ export function removePoint(path, k, base) {
   run = seg.bz; run[0].p[0] = [...S]; run.at(-1).p[3] = [...E]; path.segs[pi] = seg; path.segs.splice(k, 1);
 }
 
+// ------------------------------------------------------------------ drawing a new line from edge to edge
+/* anchors: [{ q, h }], the first and last on the outline. h is the handle pulled out of the point (the one before it mirrors
+   it), or null for a plain click. */
+export const drawnCurves = as => as.slice(1).map((b, i) => { const a = as[i], A = a.h && add(a.q, a.h), B = b.h && sub(b.q, b.h); return [a.q, A || lerp(a.q, B || b.q, 1 / 3), B || lerp(b.q, A || a.q, 1 / 3), b.q].map(q => [...q]); });
+// h turned to run along the outline at a spot on it, if it's nearly doing so already, so the new line joins without a kink
+export function alongEdge(path, q, h) {
+  const l = nearest(path.segs, q), all = path.segs.flatMap(s => s.bz), i = all.indexOf(path.segs[l.s].bz[l.b]), near = [split(all[i], Math.max(.001, Math.min(.999, l.t)))].flatMap(([a, b]) => [in1([a]), out0([b])]);
+  if (l.t < 1e-6) near.push(in1([all[(i - 1 + all.length) % all.length]])); if (l.t > 1 - 1e-6) near.push(out0([all[(i + 1) % all.length]]));
+  let best = h, c = .97; for (const n of near) for (const d of [n, mul(n, -1)]) { const k = (d[0] * h[0] + d[1] * h[1]) / (len(h) || 1); if (k > c) { c = k; best = mul(d, len(h)); } } return best;
+}
+/* The path with the drawn line in place of the stretch of outline it's closest to (the least area between the two), or null.
+   The piece's corners and seam ends inside that stretch move to the new line: a corner to the nearest sharp point, if
+   there's one within 60 mm, otherwise straight across to the line. */
+export function redraw(path, base, anchors) {
+  const from = anchors[0].q, to = anchors.at(-1).q; path = clonePath(path); for (const q of [from, to]) addPoint(path, nearest(path.segs, q));
+  const n = path.segs.length, which = q => path.segs.reduce((b, _, k) => len(sub(pointAt(path, k), q)) < len(sub(pointAt(path, b), q)) ? k : b, 0), i = which(from), j = which(to); if (i === j) return null;
+  const run = (a, b) => { const o = []; for (let k = a; k !== b; k = (k + 1) % n) o.push(path.segs[k]); return o; }, rev = ps => [...ps].reverse().map(p => [...p].reverse()), flat = R => R.flatMap(s => s.bz);
+  let D = drawnCurves(anchors); const one = run(i, j), two = run(j, i), gap = (R, d) => Math.abs(area([...d, ...rev(flat(R).map(b => b.p))])), back = gap(two, rev(D)) < gap(one, D), [gone, kept] = back ? [two, one] : [one, two]; if (back) D = rev(D);
+  D = D.map(p => p.map(q => [...q])); D[0][0] = [...gone[0].bz[0].p[0]]; D.at(-1)[3] = [...kept[0].bz[0].p[0]];
+  // f without the jump from 1 back to 0
+  const unroll = (bz, first) => { let o = first == null ? 0 : Math.round(first - bz[0].f[0]), was = null; return bz.map(b => { if (was != null && b.f[0] < was - .5) o++; was = b.f[1]; return [b.f[0] + o, b.f[1] + o]; }); };
+  const G = flat(gone), K = flat(kept), gf = unroll(G), a = gf[0][0], b = gf.at(-1)[1], kf = unroll(K, b), z = kf.at(-1)[1], m = D.length, inside = (lo, hi) => [...new Set(base.corners)].flatMap(f => [f, f + 1, f + 2]).filter(f => f > lo + 1e-9 && f < hi - 1e-9).sort((x, y) => x - y), isCorner = f => base.corners.some(c => Math.abs(((f - c) % 1 + 1.5) % 1 - .5) < 1e-9);
+  const sharp = (p, q) => { const x = in1([{ p }]), y = out0([{ p: q }]); return x[0] * y[0] + x[1] * y[1] > -.97; }, kinks = Array.from({ length: m + 1 }, (_, v) => sharp(v ? D[v - 1] : K.at(-1).p, v < m ? D[v] : K[0].p)), spot = v => v < m ? D[v][0] : D[m - 1][3];
+  const cs = inside(a, b).map(f => { const k = gf.findIndex(g => f <= g[1] + 1e-9); return { f, q: bezier(G[k].p, (f - gf[k][0]) / (gf[k][1] - gf[k][0] || 1)), g: null }; }), free = kinks.map((s, v) => s && !(v === 0 && isCorner(a)) && !(v === m && isCorner(b)));
+  const pairs = cs.flatMap((c, k) => free.map((ok, v) => ({ c, k, v, d: len(sub(spot(v), c.q)) })).filter(x => free[x.v] && x.d < 60)).sort((x, y) => x.d - y.d);
+  for (const { c, k, v } of pairs) if (c.g == null && free[v] && !(v === 0 && k) && !(v === m && k < cs.length - 1) && cs.every((o, l) => o.g == null || (l < k ? o.g < v : o.g > v))) { c.g = v; free[v] = false; }
+  cs.forEach((c, k) => { if (c.g != null) return; const lo = k ? cs[k - 1].g : 0, next = cs.slice(k + 1), hi = next.find(o => o.g != null)?.g ?? m, room = (hi - lo) / (next.length + 2), A = lo + room * .2, B = hi - room * .2 * (next.length + 1); let d = Infinity; for (let s = 0; s <= 200; s++) { const g = A + (B - A) * s / 200, v = Math.min(m - 1, Math.floor(g)), e = len(sub(bezier(D[v], g - v), c.q)); if (e < d) { d = e; c.g = g; } } });
+  // share f out along the new line, and along the kept edge either side when its end has become the piece's corner
+  const a1 = cs[0]?.g === 0 ? cs[0].f : a, b1 = cs.length && cs.at(-1).g === m ? cs.at(-1).f : b, map = pts => x => { for (const [p, q] of pts) if (Math.abs(x - p) < 1e-10) return q; const k = Math.max(1, pts.findIndex(p => p[0] > x)), [p, q] = pts[k - 1], [r, s] = pts[k]; return q + (x - p) / (r - p) * (s - q); };
+  const sizes = D.map(size), start = sizes.map((_, v) => sizes.slice(0, v).reduce((x, y) => x + y, 0)), far = g => { const v = Math.min(m - 1, Math.floor(g)); return start[v] + (g - v) * sizes[v]; };
+  const onNew = map([[0, a1], ...cs.filter(c => c.g > 0 && c.g < m).map(c => [far(c.g), c.f]), [far(m), b1]]), onKept = map([[b, b1], ...inside(b, z).map(f => [f, f]), [z, a1 + 1]]);
+  const fold = ({ p, f: [x, y] }) => { const o = Math.floor(x + 1e-9); if (y > o + 1 + 1e-9) return split({ p, f: [x, y] }, (o + 1 - x) / (y - x)).flatMap((c, k) => { c.f[k ? 0 : 1] = o + 1; return fold(c); }); x -= o; y -= o; return [{ p, f: [Math.abs(x) < 1e-9 ? 0 : x, Math.abs(y - 1) < 1e-9 ? 1 : y] }]; };
+  const fresh = D.map((p, v) => { const cuts = [v, ...cs.map(c => c.g).filter(g => g > v + 1e-9 && g < v + 1 - 1e-9), v + 1], bz = []; let rest = { p, f: [0, 0] }; for (let k = 1; k < cuts.length; k++) { let c = rest; if (k < cuts.length - 1) [c, rest] = split(rest, (cuts[k] - cuts[k - 1]) / (v + 1 - cuts[k - 1])); bz.push(...fold({ p: c.p, f: [onNew(far(cuts[k - 1])), onNew(far(cuts[k]))] })); } return { bz, corner: kinks[v], moved: true, drawn: true }; });
+  let c = 0; const rest = kept.map((s, k) => ({ ...s, corner: k ? s.corner : kinks[m], bz: s.bz.flatMap(q => { const [x, y] = kf[c++]; return fold({ p: q.p, f: [onKept(x), onKept(y)] }); }) }));
+  return { on: true, segs: [...fresh, ...rest] };
+}
+
 // ------------------------------------------------------------------ reshaping: every curve point moves by its own weight
 const fade = (x, R) => x >= R ? 0 : .5 + .5 * Math.cos(Math.PI * x / R), total = bz => bz.reduce((s, b) => s + size(b.p), 0);
 // Handles are weighed by where they really are, not at thirds: otherwise neighbouring curves stop lining up and the edge ripples.
@@ -114,7 +151,7 @@ function fitOne(bz) { // the single curve closest to a run of curves, keeping it
 function sideOf(path, si, start) {
   const bz = path.segs[si].bz, L = total(bz), a = start ? bz[0].p[0] : bz.at(-1).p[3], dir = start ? out0(bz) : in1(bz), along = x => start ? x : L - x;
   if (path.segs.length === 1) { const R = Math.min(L, MOVE_REACH), r = R / 3; return { si, a, pt: add(a, mul(dir, r)), W: weights(bz, x => { const s = along(x); return s < R ? s / r * (1 - s / R) ** 2 : 0; }) }; }
-  const f = fitOne(bz), q = start ? f.p[1] : f.p[2], R = Math.min(L, HANDLE_REACH);
+  const f = fitOne(bz), q = start ? f.p[1] : f.p[2], R = path.segs[si].drawn ? L : Math.min(L, HANDLE_REACH); // a drawn line bends as a whole, as in Illustrator
   return { si, a, pt: f.err <= FIT ? q : add(a, mul(dir, Math.min(len(sub(q, a)), L / 3, 25))), W: weights(bz, x => { const v = along(x) / R; return v < 1 ? 3 * (1 - v) ** 2 * v : 0; }) };
 }
 export const handles = (path, k) => { const n = path.segs.length; return [sideOf(path, k, true), sideOf(path, (k - 1 + n) % n, false)]; }; // [after the point, before it]
@@ -122,7 +159,7 @@ export const handles = (path, k) => { const n = path.segs.length; return [sideOf
 // Each of these starts a drag and returns move(q): the path with the spot dragged to q.
 export function dragPoint(path, k) {
   path = refined(path);
-  const n = path.segs.length, p0 = pointAt(path, k), prev = (k - 1 + n) % n, W = new Map(), side = (si, start) => { const bz = path.segs[si].bz, L = total(bz), R = Math.min(L, MOVE_REACH); return weights(bz, x => fade(start ? x : L - x, R)); };
+  const n = path.segs.length, p0 = pointAt(path, k), prev = (k - 1 + n) % n, W = new Map(), side = (si, start) => { const bz = path.segs[si].bz, L = total(bz), R = path.segs[si].drawn ? L : Math.min(L, MOVE_REACH); return weights(bz, x => fade(start ? x : L - x, R)); };
   W.set(k, side(k, true)); const w = side(prev, false); W.set(prev, prev === k ? W.get(k).map((r, i) => r.map((x, j) => Math.max(x, w[i][j]))) : w);
   return q => { const o = clonePath(path); for (const [si, w] of W) nudge(o.segs[si], w, q[0] - p0[0], q[1] - p0[1]); return o; };
 }

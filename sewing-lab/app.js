@@ -37,7 +37,7 @@ async function openGlove() {
     const usual = usualSeams(size, own), lay = layout(size, own), t = usual.find(s => s.id === 'thumb'), P = own[t.a.piece];
     if (!S.gloves[size]) S.gloves[size] = { seams: clone(usual), mould: usualMould() };
     G = { def, own, files, bases: {}, pieces: { ...own }, usual, lay, notch: lay[t.a.piece].f(at(P, P.corners[t.a.from.c])), ownMould: foam.pts };
-    picked = []; start = null; chosen = -1; chosenBend = 0; point = -1; if (item !== 'mould' && !own[item]) item = usual.find(s => s.id === 'thumb').a.piece; arrangeBoard(); refreshPieces(); refreshMouldBase(); fitBoard(); panel(); sewNow(); save();
+    picked = []; start = null; chosen = -1; chosenBend = 0; point = -1; dropDrawn(); if (item !== 'mould' && !own[item]) item = usual.find(s => s.id === 'thumb').a.piece; arrangeBoard(); refreshPieces(); refreshMouldBase(); fitBoard(); panel(); sewNow(); save();
   } catch (e) { if (no === loadNo) say(`Can't open the ${size} ${hand} glove: ${e.message}. Start the page with "python3 sewing-lab/serve_viewer.py".`); }
 }
 // ---- edited outlines, by piece (and 'mould'). Kept for the left hand, so one edit serves both hands.
@@ -223,9 +223,10 @@ function drawEdit(cInk, cSoft, cRed, cPanel) {
   const m = mapOf(item), path = pathOf(item), edge = item === 'mould' ? '#a67c14' : cInk; if (item !== 'mould') { line(G.outline, true); ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2; ctx.strokeStyle = '#a67c14'; ctx.stroke(); ctx.setLineDash([]); } leatherBehind(cSoft, item);
   line(pen.outlinePts(path).map(m.to), true); ctx.fillStyle = item === 'mould' ? '#d8b04a55' : LEATHER[item] + '38'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = edge; ctx.stroke();
   if ($('showOwn').checked && sameDXF(item)) { line(pen.outlinePts(pen.freshPath(baseOf(item))).map(m.to), true); ctx.setLineDash([5, 5]); ctx.lineWidth = 1.3; ctx.strokeStyle = item === 'mould' ? edge : cRed; ctx.stroke(); ctx.setLineDash([]); }
+  if (drawn.length) { drawPen(m, cRed, cPanel); return; }
   if (point >= 0 && point < path.segs.length && path.on) pen.handles(path, point).forEach((h, i) => { const p = m.to(drag?.kind === 'handle' && drag.which === i && drag.at ? drag.at : h.pt); line([m.to(h.a), p]); ctx.lineWidth = 1.5; ctx.strokeStyle = cRed; ctx.stroke(); dot(p, 5, cPanel, cRed); });
   if (path.on) path.segs.forEach((s, i) => { const on = i === point, p = m.to(pen.pointAt(path, i)); if (s.corner) { const [x, y] = toS(p), r = on ? 7 : 5.5; ctx.beginPath(); ctx.rect(x - r, y - r, 2 * r, 2 * r); ctx.fillStyle = on ? cRed : cPanel; ctx.fill(); ctx.strokeStyle = on ? cPanel : cRed; ctx.lineWidth = 2; ctx.stroke(); } else dot(p, on ? 8 : 6, on ? cRed : cPanel, on ? cPanel : cRed); });
-  if (hover?.add) dot(m.to(hover.add), 5, cRed);
+  if (hover?.add) dot(m.to(hover.add), 5, cRed); if (drawing()) drawPen(m, cRed, cPanel);
 }
 function editHit(x, y) {
   const m = mapOf(item), path = pathOf(item);
@@ -233,6 +234,30 @@ function editHit(x, y) {
   const l = pen.nearest(path.segs, m.from(fromS(x, y))); if (!close(m.to(l.pt), x, y, 9)) return null;
   if (l.d >= 0) for (const f of baseOf(item).corners) path.segs.forEach((s, si) => s.bz.forEach((b, bi) => { if (Math.abs(b.f[0] - f) < 1e-9 && close(m.to(b.p[0]), x, y, 9)) Object.assign(l, { s: si, b: bi, t: 0, pt: b.p[0] }); })); // a click by a corner lands on it
   return { kind: 'line', l };
+}
+// ---- the pen: a new line drawn from edge to edge
+let tool = 'draw', drawn = []; // drawn: [{ q, h, end }], what's been clicked so far
+const drawing = () => tab === 'edit' && tool === 'draw', dropDrawn = () => { drawn = []; hover = null; };
+function onEdge(x, y) { const h = editHit(x, y); return !h || h.kind === 'handle' ? null : h.kind === 'point' ? pen.pointAt(pathOf(item), h.k) : h.l.pt; }
+function penDown(x, y, free) { // free: Option held, to put a point by the edge without finishing there
+  point = -1; const m = mapOf(item), e = free && drawn.length ? null : onEdge(x, y); if (!drawn.length && !e) return false;
+  const end = !!e && drawn.length > 0 && hyp(e[0] - drawn[0].q[0], e[1] - drawn[0].q[1]) > 3; drawn.push({ q: e || m.from(fromS(x, y)), h: null, edge: !!e, end }); hover = null; return true;
+}
+function penGrab(x, y) { // a handle of the line being drawn, or one of its points to pull a new handle out of
+  const m = mapOf(item); for (const a of [...drawn].reverse()) { if (a.h) for (const k of [1, -1]) if (close(m.to([a.q[0] + k * a.h[0], a.q[1] + k * a.h[1]]), x, y, 9)) return { a, k }; if (close(m.to(a.q), x, y, 9)) return { a, k: 1 }; } return null;
+}
+function penPull(x, y) { const { a, k } = drag.pull || { a: drawn.at(-1), k: 1 }, q = mapOf(item).from(fromS(x, y)), h = [k * (q[0] - a.q[0]), k * (q[1] - a.q[1])]; a.h = a.edge ? pen.alongEdge(pathOf(item), a.q, h) : h; }
+function penUp() {
+  if (!drawn.at(-1)?.end) { editPanel(); drawBoard(); return; }
+  const p = pen.redraw(pathOf(item), baseOf(item), drawn), at = drawn[Math.floor(drawn.length / 2)].q; dropDrawn(); if (!p) { panel(); drawBoard(); return; } remember(); setPath(item, p);
+  point = p.segs.reduce((b, _, k) => hyp(...pen.pointAt(p, k).map((v, i) => v - at[i])) < hyp(...pen.pointAt(p, b).map((v, i) => v - at[i])) ? k : b, 0); editDone(); // its handles are there straight away
+}
+function drawPen(m, cRed, cPanel) {
+  const last = drawn.at(-1), all = !drawn.length ? [] : hover?.aim && !last.end ? [...drawn, { q: hover.end || hover.aim, h: null, end: !!hover.end }] : drawn;
+  if (all.length > 1 && all.at(-1).end) { const p = pen.redraw(pathOf(item), baseOf(item), all); if (p) { line(pen.outlinePts(p, 2).map(m.to), true); ctx.fillStyle = '#7fd08a40'; ctx.fill(); } } // what you'd get
+  if (all.length > 1) { const pts = pen.drawnCurves(all).flatMap(c => Array.from({ length: 25 }, (_, i) => { const t = i / 24, u = 1 - t; return [0, 1].map(j => u * u * u * c[0][j] + 3 * u * u * t * c[1][j] + 3 * u * t * t * c[2][j] + t * t * t * c[3][j]); })); line(pts.map(m.to)); ctx.lineWidth = 2.5; ctx.strokeStyle = cRed; ctx.stroke(); }
+  for (const a of drawn) if (a.h) { const e = [1, -1].map(k => m.to([a.q[0] + k * a.h[0], a.q[1] + k * a.h[1]])); line(e); ctx.lineWidth = 1.5; ctx.strokeStyle = cRed; ctx.stroke(); for (const p of e) dot(p, 4.5, cPanel, cRed); }
+  for (const a of drawn) dot(m.to(a.q), 6, cRed, cPanel); if (hover?.end) dot(m.to(hover.end), 7, cPanel, cRed);
 }
 let lastDrawn = 0;
 function editMove(q, apart) { // the outline follows the pointer; the leather's lengths follow a few times a second
@@ -252,11 +277,15 @@ function between(piece, a, b) { const e = { piece, from: a, to: b }, P = G.piece
 function choosePicked(e) { if (picked.length && picked[0].piece === e.piece) { picked = [e]; } else picked.push(e); hover = null; if (picked.length === 2) { remember(); const [a, b] = picked, s = { a, b, type: 'edge', d: 5, stitch: 'straight' }; mine().seams.push(s); picked = []; chosen = mine().seams.length - 1; seamsChanged(); } else { panel(); drawBoard(); } }
 const mouseAt = e => { const b = board.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, close = (p, x, y, r = 12) => { const [a, b] = toS(p); return hyp(a - x, b - y) < r; };
 board.addEventListener('pointerdown', e => { if (!G) return; const [x, y] = mouseAt(e); board.setPointerCapture(e.pointerId); drag = { x, y, vx: view.x, vy: view.y, moved: false, kind: 'pan' };
+  if (drawing()) { const g = drawn.length ? penGrab(x, y) : null, h = drawn.length ? null : editHit(x, y);
+    if (g) { drag.kind = 'pen'; drag.pull = g; return; }
+    if (h && h.kind !== 'line') drag.again = h.kind === 'point' && h.k === point; // points and handles move as in Move points; a second click on a point starts a line there
+    else { if (penDown(x, y, e.altKey)) { drag.kind = 'pen'; panel(); drawBoard(); } return; } }
   if (tab === 'edit') { const h = editHit(x, y); if (!h) return; Object.assign(drag, h, { q0: mapOf(item).from(fromS(x, y)), apart: e.altKey || e.metaKey }); if (h.kind === 'point') { point = h.k; hover = null; panel(); drawBoard(); } return; }
   if (tab === 'mould') { const m = mine().mould; for (const [i, b] of m.bends.entries()) for (const w of ['a', 'b']) if (close(toMM(G.bendBox, b[w]), x, y)) { chosenBend = i; drag.kind = 'bend'; drag.end = w; panel(); drawBoard(); return; } return; }
   const s = mine().seams[chosen]; if (s && !picked.length && !start) for (const n of [s.a, s.b]) for (const w of ['from', 'to']) { const P = G.pieces[n.piece]; if (close(slots[n.piece].to(at(P, endU(P, n[w]))), x, y)) { drag.kind = 'end'; drag.edge = n; drag.end = w; return; } } });
 board.addEventListener('pointermove', e => { if (!G) return; const [x, y] = mouseAt(e);
-  if (drag) { if (!drag.moved && hyp(x - drag.x, y - drag.y) < 4) return; if (tab === 'edit' && drag.kind !== 'pan' && !drag.moved) {
+  if (drag) { if (!drag.moved && hyp(x - drag.x, y - drag.y) < 4) return; if (drag.kind === 'pen') { drag.moved = true; if (drawn.length) penPull(x, y); drawBoard(); return; } if (tab === 'edit' && drag.kind !== 'pan' && !drag.moved) {
       const path = pathOf(item); if (drag.kind === 'line' && !path.on) { drag.kind = 'none'; $('editMsg').textContent = 'Click the outline to add a point first.'; } else { remember(); const p = pen.clonePath(path); drag.from = drag.kind === 'point' ? pen.pointAt(p, drag.k) : drag.kind === 'line' ? drag.l.pt : pen.handles(p, point)[drag.which].pt; drag.move = drag.kind === 'point' ? pen.dragPoint(p, drag.k) : drag.kind === 'line' ? pen.dragLine(p, drag.l) : pen.dragHandle(p, point, drag.which); if (drag.kind === 'line') point = -1; setPath(item, p); hover = null; }
     } else if (!drag.moved && drag.kind !== 'pan') remember(); drag.moved = true; const q = fromS(x, y), m = mine().mould;
     if (drag.kind === 'pan') { view.x = drag.vx - (x - drag.x) / view.z * flipX(); view.y = drag.vy + (y - drag.y) / view.z; }
@@ -265,9 +294,11 @@ board.addEventListener('pointermove', e => { if (!G) return; const [x, y] = mous
     else if (drag.move) { const p = mapOf(item).from(q); editMove([drag.from[0] + p[0] - drag.q0[0], drag.from[1] + p[1] - drag.q0[1]], drag.apart ||= drag.kind === 'handle' && (e.altKey || e.metaKey)); }
     drawBoard(); return; }
   if (tab === 'mould') { board.style.cursor = 'grab'; return; }
+  if (drawing() && !drawn.length) { const h = editHit(x, y); if (h && h.kind !== 'line') { board.style.cursor = 'move'; hover = null; drawBoard(); return; } }
+  if (drawing()) { const q = onEdge(x, y), far = q && (!drawn.length || hyp(q[0] - drawn[0].q[0], q[1] - drawn[0].q[1]) > 3); board.style.cursor = drawn.length || q ? 'crosshair' : 'grab'; hover = { aim: mapOf(item).from(fromS(x, y)), end: far && !(e.altKey && drawn.length) ? q : null }; drawBoard(); return; }
   if (tab === 'edit') { const h = editHit(x, y); board.style.cursor = !h ? 'grab' : h.kind === 'line' ? 'copy' : 'move'; hover = h?.kind === 'line' ? { add: h.l.pt } : null; drawBoard(); return; }
   const n = nearPiece(x, y); board.style.cursor = n ? 'pointer' : 'grab'; hover = !n ? null : pickMode === 'edge' ? { edge: edgeAt(n) } : { spot: { piece: n.piece, end: snapEnd(n.piece, n.u) }, edge: start && start.piece === n.piece ? between(n.piece, start.end, snapEnd(n.piece, n.u)) : null }; drawBoard(); });
-board.addEventListener('pointerup', e => { if (!drag) return; const was = drag, [x, y] = mouseAt(e); drag = null;
+board.addEventListener('pointerup', e => { if (!drag) return; const was = drag, [x, y] = mouseAt(e); drag = null; if (was.kind === 'pen') { if (was.pull) drawBoard(); else penUp(); return; } if (was.again && !was.moved && !was.apart) { penDown(x, y, false); panel(); drawBoard(); return; }
   if (was.moved) { if (was.kind === 'end') seamsChanged(); else if (was.kind === 'bend') { save(); changed(); } else if (was.move) editDone(); return; }
   if (tab === 'mould') return;
   if (tab === 'edit') { // a click: add a point, or switch a point between smooth and corner with Option or Command
@@ -284,16 +315,17 @@ function toast(t) { $('toast').textContent = t; $('toast').hidden = false; } fun
 const about = (s, m) => s.stitch === 'gather' ? `Gathered, ${m.ratio.toFixed(2)} to 1` : m.open ? `Straight, ${m.open.toFixed(1)} mm left over` : 'Straight';
 function panel() {
   if (!G) return; press('size', S.size); press('hand', S.hand); press('pick', pickMode); for (const [t, id] of [['sew', 'tabSew'], ['edit', 'tabEdit'], ['mould', 'tabMould']]) { $(t + 'Pane').hidden = tab !== t; $(id).setAttribute('aria-selected', tab === t); }
-  $('help').textContent = tab === 'sew' ? 'Click an edge to sew it. Drag to move around, scroll to zoom.' : tab === 'edit' ? 'Click the outline to add a point. Drag points, handles or the line.' : 'Drag a bend line by its ends. Dashed lines are the leather.';
+  $('help').textContent = tab === 'sew' ? 'Click an edge to sew it. Drag to move around, scroll to zoom.' : tab === 'edit' ? tool === 'draw' ? 'Draw from edge to edge. Click for straight, drag for a curve.' : 'Click the outline to add a point. Drag points, handles or the line.' : 'Drag a bend line by its ends. Dashed lines are the leather.';
   $('step').textContent = start ? 'Now click where this edge ends.' : picked.length ? `${pieceName(picked[0].piece)} chosen. Now ${pickMode === 'edge' ? 'click the edge' : 'click the start of the edge'} it gets sewn to. Esc cancels.` : pickMode === 'edge' ? 'Click an edge on the flat pattern. It selects from corner to corner.' : 'Click where the edge starts, then where it ends.';
   const ul = $('seams'); ul.replaceChildren(...mine().seams.map((s, i) => { const li = document.createElement('li'), b = document.createElement('button'), dotEl = document.createElement('i'), t = document.createElement('span'), l = document.createElement('small'), m = measured(s); dotEl.style.background = THREAD[i % THREAD.length]; t.textContent = `${pieceName(s.a.piece)} to ${pieceName(s.b.piece)}`; l.textContent = m.bad ? 'Too short to sew' : about(s, m); b.append(dotEl, t, document.createElement('span'), l); b.setAttribute('aria-pressed', i === chosen); b.onclick = () => { chosen = i === chosen ? -1 : i; panel(); drawBoard(); }; li.append(b); return li; }));
   detail(); editPanel(); mouldPanel();
 }
 function editPanel() {
-  const ks = [...Object.keys(G.pieces), 'mould'], box = $('items'); if (box.children.length !== ks.length || box.dataset.size !== S.size) { box.dataset.size = S.size; box.replaceChildren(...ks.map(k => { const b = document.createElement('button'); b.dataset.v = k; b.onclick = () => { item = k; point = -1; hover = null; panel(); fitBoard(); }; return b; })); }
+  const ks = [...Object.keys(G.pieces), 'mould'], box = $('items'); if (box.children.length !== ks.length || box.dataset.size !== S.size) { box.dataset.size = S.size; box.replaceChildren(...ks.map(k => { const b = document.createElement('button'); b.dataset.v = k; b.onclick = () => { item = k; point = -1; dropDrawn(); panel(); fitBoard(); }; return b; })); }
   for (const b of box.children) { b.textContent = pieceName(b.dataset.v) + (sameDXF(b.dataset.v) ? ' *' : ''); } press('items', item);
   const path = pathOf(item), on = point >= 0 && path.on, now = item === 'mould' ? G.mouldPiece : G.pieces[item], was = item === 'mould' ? makePiece(shapeOutline(placeMould(mine().mould.raw || G.ownMould, G.notch), mine().mould)) : G.own[item], wh = P => `${(P.box[2] - P.box[0]).toFixed(1)} × ${(P.box[3] - P.box[1]).toFixed(1)} mm`;
-  $('editMsg').textContent = !path.on ? 'Click the outline to add a point, then drag it. Add one either side first to keep the rest still.' : on ? path.segs[point].corner ? 'Corner point: its two handles move separately.' : 'Smooth point: its two handles move together.' : 'Choose a point to see its handles, or drag the line between two points.';
+  press('tool', tool); $('pointTools').hidden = tool === 'draw' && !on;
+  $('editMsg').textContent = tool === 'draw' ? drawn.length ? 'Click for a straight line, or click and drag for a curve. Drag a handle to change the curve. Finish on the outline. Esc cancels, ⌘Z takes back the last point.' : on ? 'Drag the round handles to change the curve, or drag the point. Click another point for its handles. Click the outline to draw another line.' : 'Click the outline where the new line starts. Draw to another spot on the outline, and the edge between them follows your line.' : !path.on ? 'Click the outline to add a point, then drag it. Add one either side first to keep the rest still.' : on ? path.segs[point].corner ? 'Corner point: its two handles move separately.' : 'Smooth point: its two handles move together.' : 'Choose a point to see its handles, or drag the line between two points.';
   $('delPoint').disabled = $('corner').disabled = !on; $('corner').textContent = on && path.segs[point].corner ? 'Make smooth' : 'Make corner'; $('resetItem').disabled = !sameDXF(item);
   const dl = $('editSize'), rows = [['Size now', wh(now)]]; if (sameDXF(item)) rows.push(['In the DXF', wh(was)]); dl.replaceChildren(...rows.flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d]; }));
   const ss = mine().seams.map((s, i) => [s, i]).filter(([s]) => s.a.piece === item || s.b.piece === item); $('editSeams').hidden = !ss.length;
@@ -324,7 +356,7 @@ for (const b of $('size').children) b.onclick = () => { if (S.size !== b.dataset
 for (const b of $('hand').children) b.onclick = () => { if (S.hand !== b.dataset.v) { S.hand = b.dataset.v; openGlove().then(() => look(lookNow)); } };
 for (const b of $('look').children) b.onclick = () => look(b.dataset.v);
 for (const b of $('pick').children) b.onclick = () => { pickMode = b.dataset.v; picked = []; start = null; panel(); drawBoard(); };
-for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => { tab = b.dataset.tab; point = -1; picked = []; start = hover = null; panel(); fitBoard(); };
+for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => { tab = b.dataset.tab; point = -1; drawn = []; picked = []; start = hover = null; panel(); fitBoard(); };
 for (const id of ['showLeather', 'showMould', 'glass']) $(id).onchange = looks;
 $('fit').onclick = fitBoard; $('sew').onclick = () => { if (!G) return; say('Sewing…'); $('sew').disabled = true; setTimeout(() => { sewNow(); $('sew').disabled = false; }, 30); }; // shows the press before the work starts
 $('usual').onclick = () => { remember(); mine().seams = clone(G.usual); chosen = -1; seamsChanged(); };
@@ -342,15 +374,16 @@ function thumbLeft(pts) {
 }
 const mouldDXF = () => { const b = G.mouldPiece.box, p = G.outline.map(q => [(S.hand === 'left' ? b[2] - q[0] : q[0] - b[0]) / 25.4, (q[1] - b[1]) / 25.4]); give(`${S.size}-${S.hand}-mould-1-sewing-lab.dxf`, ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1015', '9', '$INSUNITS', '70', '1', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES', '0', 'LWPOLYLINE', '5', '30', '100', 'AcDbEntity', '8', 'mould-1', '100', 'AcDbPolyline', '90', p.length, '70', '1', ...p.flatMap(q => ['10', q[0].toFixed(5), '20', q[1].toFixed(5)]), '0', 'ENDSEC', '0', 'EOF', ''].join('\n'), 'application/dxf'); };
 $('dxf').onclick = mouldDXF; $('editMould').onclick = () => { item = 'mould'; $('tabEdit').click(); };
+for (const b of $('tool').children) b.onclick = () => { tool = b.dataset.v; point = -1; dropDrawn(); panel(); drawBoard(); };
 $('delPoint').onclick = dropPoint; $('corner').onclick = flipCorner; $('showOwn').onchange = drawBoard;
-$('resetItem').onclick = () => { remember(); delete edits()[item]; point = -1; if (item === 'mould') refreshMouldBase(); else G.pieces[item] = G.own[item]; save(); panel(); fitBoard(); changed(); };
+$('resetItem').onclick = () => { remember(); dropDrawn(); delete edits()[item]; point = -1; if (item === 'mould') refreshMouldBase(); else G.pieces[item] = G.own[item]; save(); panel(); fitBoard(); changed(); };
 $('itemDXF').onclick = () => { if (item === 'mould') { mouldDXF(); return; } const f = G.files[item]; give(`${S.size}-${S.hand}-${item}-edited.dxf`, sameDXF(item) ? pen.writeOutline(f.text, null, pathOf(item), q => f.mir == null ? q : [f.mir - q[0], q[1]]) : f.text, 'application/dxf'); };
 $('saveFile').onclick = () => give(`sewing-lab-${S.size}.json`, JSON.stringify({ app: 'sewing-lab', ...S }, null, 1), 'application/json');
 $('loadFile').onclick = () => $('file').click();
 $('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const s = JSON.parse(await f.text()); if (s.app !== 'sewing-lab' || !valid(s)) throw new Error('it isn\'t a Sewing Lab file'); remember(); delete s.app; S = s; await openGlove(); look(lookNow); } catch (x) { toast(`Couldn't open ${f.name}: ${x.message}.`); } };
-async function undo() { if (!past.length) return; dropFound(); const s = JSON.parse(past.pop()), same = s.size === S.size && s.hand === S.hand; lastKey = ''; $('undo').disabled = !past.length; S = s; if (!same || !G) { await openGlove(); return; } picked = []; start = null; chosen = Math.min(chosen, mine().seams.length - 1); point = -1; chosenBend = 0; refreshPieces(); refreshMouldBase(); save(); panel(); drawBoard(); changed(); }
+async function undo() { if (drawn.length) { drawn.pop(); hover = null; panel(); drawBoard(); return; } if (!past.length) return; dropFound(); const s = JSON.parse(past.pop()), same = s.size === S.size && s.hand === S.hand; lastKey = ''; $('undo').disabled = !past.length; S = s; if (!same || !G) { await openGlove(); return; } picked = []; start = null; chosen = Math.min(chosen, mine().seams.length - 1); point = -1; chosenBend = 0; refreshPieces(); refreshMouldBase(); save(); panel(); drawBoard(); changed(); }
 $('undo').onclick = undo;
-addEventListener('keydown', e => { const typing = e.target.matches?.('input[type=number], input[type=text], select'); if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !typing) { e.preventDefault(); undo(); } else if (e.key === 'Escape') { picked = []; start = null; point = -1; hideToast(); if (G) { panel(); drawBoard(); } } else if ((e.key === 'Delete' || e.key === 'Backspace') && !typing && G) { if (tab === 'edit') { e.preventDefault(); dropPoint(); } else if (tab === 'sew' && chosen >= 0) { remember(); mine().seams.splice(chosen, 1); chosen = -1; seamsChanged(); } } });
+addEventListener('keydown', e => { const typing = e.target.matches?.('input[type=number], input[type=text], select'); if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !typing) { e.preventDefault(); undo(); } else if (e.key === 'Escape') { drawn = []; picked = []; start = null; point = -1; hideToast(); if (G) { panel(); drawBoard(); } } else if ((e.key === 'Delete' || e.key === 'Backspace') && !typing && G) { if (tab === 'edit') { e.preventDefault(); if (drawn.length) undo(); else dropPoint(); } else if (tab === 'sew' && chosen >= 0) { remember(); mine().seams.splice(chosen, 1); chosen = -1; seamsChanged(); } } });
 new ResizeObserver(() => { const b = $('view').parentElement; cam.aspect = b.clientWidth / Math.max(1, b.clientHeight); cam.updateProjectionMatrix(); R.setSize(b.clientWidth, b.clientHeight, false); redraw = true; }).observe($('view').parentElement); new ResizeObserver(() => fitBoard()).observe(board.parentElement);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawBoard);
 window.lab = { get sim() { return sim; }, get state() { return S; }, get glove() { return G; }, get running() { return running; }, slots: () => slots, toS, mapOf, pathOf, pen };

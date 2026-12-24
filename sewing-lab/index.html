@@ -41,8 +41,9 @@
     </div>
     <div id="editPane" hidden>
       <div class="chips" id="items" role="group" aria-label="Which piece to edit"></div>
+      <div class="seg wide" id="tool" role="group" aria-label="How to edit" style="margin-top:12px"><button data-v="draw">Draw a line</button><button data-v="points">Move points</button></div>
       <p class="note" id="editMsg" role="status"></p>
-      <div class="row2"><button id="delPoint">Delete point</button><button id="corner">Make corner</button></div>
+      <div class="row2" id="pointTools"><button id="delPoint">Delete point</button><button id="corner">Make corner</button></div>
       <dl id="editSize"></dl>
       <label class="tick"><input type="checkbox" id="showOwn" checked> Show the DXF outline (dashed)</label>
       <div id="editSeams"><h2>Its seams, at the stitches</h2><ul id="editSeamList" class="plain"></ul></div>

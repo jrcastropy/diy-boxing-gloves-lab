@@ -35,6 +35,13 @@ for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (
     const back = readOutline(pen.writeOutline(text, null, moved, turn)).map(turn), file = off(E, makePiece(back)); while (moved.on) pen.removePoint(moved, moved.segs.length - 1, base);
     check(n === 4 && same < .05 && still < .05 && hit < 1e-6 && corners < 7.3 && stays < .5 && file < .1 && off(P, pen.editedPiece(moved, base)) < .05, `${size} edit ${G.pieces[k]}: unedited off by ${same.toFixed(3)}, seam end off by ${stays.toFixed(2)}, saved DXF off by ${file.toFixed(3)} mm`);
   }
+  // the pen: cut 12 mm off the side of every piece with one line, there and back; corners, seams and the saved DXF still work
+  for (const k in pieces) {
+    const text = readFileSync(join(root, itemFile(size, hand, k)), 'utf8'), P = pieces[k], turn = q => k in mir ? [mir[k] - q[0], q[1]] : q, base = pen.startFrom(pen.readCurves(text).map(c => c.map(turn)), P); let worst = 0, ok = true, n = 0;
+    for (const s of [.03, .2, .45, .7, .9]) for (const gone of [.12, .3]) { const A = at(P, s * P.L), B = at(P, (s + gone) * P.L), mid = at(P, (s + gone / 2) * P.L), c = [(P.box[0] + P.box[2]) / 2, (P.box[1] + P.box[3]) / 2], l = Math.hypot(c[0] - mid[0], c[1] - mid[1]) || 1, M = mid.map((v, i) => v + (c[i] - v) / l * 6);
+      for (const as of [[A, M, B], [B, M, A]]) { const p = pen.redraw(pen.freshPath(base), base, as.map(q => ({ q, h: null }))); if (!p) { ok = false; continue; } n++; const E = pen.editedPiece(p, base), fs = pen.chainOf(p).map(b => b.f), chain = fs[0][0] === 0 && fs.at(-1)[1] === 1 && fs.every((f, i) => f[1] >= f[0] && (!i || Math.abs(f[0] - fs[i - 1][1]) < 1e-9)), order = E.corners.every((u, i) => !i || u > E.corners[i - 1]), on = nearestU(E, M).d, back = makePiece(readOutline(pen.writeOutline(text, null, p, turn)).map(turn)); let d = 0; for (let u = 0; u < E.L; u += 5) d = Math.max(d, nearestU(back, at(E, u)).d); worst = Math.max(worst, on, d); ok &&= chain && order; } }
+    check(ok && worst < .1, `${size} pen ${G.pieces[k]}: ${n} drawn lines, off by ${worst.toFixed(3)} mm at most`);
+  }
   const lay = layout(size, pieces), t = seams.find(s => s.id === 'thumb'), notch = lay[t.a.piece].f(at(pieces[t.a.piece], pieces[t.a.piece].corners[t.a.from.c]));
   const base = placeMould(mouldOutline(readOutline(readFileSync(join(root, G.mould.file), 'utf8'), G.mould.handle), G.mould).pts, notch), outline = shapeOutline(base, {});
   const sim = createSim(Delaunator, { pieces, seams, lay, mould: { outline, thick, bends: USUAL_BENDS, firm } }), t0 = Date.now(), N = secs * 60;
