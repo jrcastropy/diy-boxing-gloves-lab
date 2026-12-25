@@ -33,14 +33,14 @@ const JOINS = {
     { id: 'thumbs', a: ['thumb', [112, -34], [112, -181]], b: ['chone-thumb', [159, -11], [128, -150]], stitch: 'gather' },
   ],
   '16oz': [
-    { id: 'thumb', a: ['palm', [92, -181], [189, -182]], b: ['inside-thumb', [10, -37], [131, -105]], stitch: 'straight' },
-    { id: 'cthumb', a: ['outside-thumb', [31, -54], [10, -176]], b: ['chone', [188, -414], [222, -293]], stitch: 'straight' },
-    { id: 'cuff', a: ['cuff', [116, -185], [115, -10]], b: ['chone', [12, -419], [188, -414]], stitch: 'straight' },
-    { id: 'cuffthumb', a: ['palm', [189, -182], [295, -173]], b: ['cuff', [10, -179], [116, -185, -5]], stitch: 'straight' },
-    { id: 'cufflace', a: ['palm', [294, -14], [294, -14, 100]], b: ['cuff', [115, -10, 5], [10, -10]], stitch: 'straight' },
-    { id: 'lace', a: ['palm', [294, -14, 100], [294, -14, 100 + SIDE]], b: ['chone', [12, -419, -5 - SIDE], [12, -419, -5]], stitch: 'straight' },
-    { id: 'top', a: ['palm', [294, -14, 100 + SIDE], [92, -181]], b: ['chone', [222, -293], [12, -419, -5 - SIDE]], stitch: 'gather' },
-    { id: 'thumbs', a: ['inside-thumb', [131, -105], [10, -37]], b: ['outside-thumb', [10, -176, 5], [31, -54]], stitch: 'gather' },
+    { id: 'thumb', a: ['palm', [11, -93], [10, -191]], b: ['inside-thumb', [37, -205], [106, -82]], stitch: 'straight' },
+    { id: 'cthumb', a: ['outside-thumb', [29, -56], [10, -180]], b: ['chone', [190, -419], [225, -297]], stitch: 'straight' },
+    { id: 'cuff', a: ['cuff', [117, -187], [116, -10]], b: ['chone', [12, -424], [190, -419]], stitch: 'straight' },
+    { id: 'cuffthumb', a: ['palm', [10, -191], [16, -299]], b: ['cuff', [10, -181], [117, -187, -5]], stitch: 'straight' },
+    { id: 'cufflace', a: ['palm', [183, -298], [183, -298, 101]], b: ['cuff', [116, -10, 5], [10, -10]], stitch: 'straight' },
+    { id: 'lace', a: ['palm', [183, -298, 101], [183, -298, 101 + SIDE]], b: ['chone', [12, -424, -5 - SIDE], [12, -424, -5]], stitch: 'straight' },
+    { id: 'top', a: ['palm', [183, -298, 101 + SIDE], [11, -93]], b: ['chone', [225, -297], [12, -424, -5 - SIDE]], stitch: 'gather' },
+    { id: 'thumbs', a: ['inside-thumb', [106, -82], [37, -205]], b: ['outside-thumb', [10, -180, 5], [29, -56]], stitch: 'gather' },
   ],
 };
 export function usualSeams(size, pieces) {

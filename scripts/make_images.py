@@ -36,10 +36,10 @@ from compare_palm_over_chone import CUR, STRIP, glove14, layers, longest, move, 
 from leather_cut import PIECE_COLOURS
 from thumb_stitched_3d import mm, rot
 
-# degrees each piece or card is turned from its place on the mat, so it stands upright
-TURN = {"14oz": {"palm": 180}, "16oz": {"palm": 90, "cuff": 90, "inside-thumb": -90}}
+# degrees each left-hand piece or card is turned from its place on the mat, so it stands upright
+TURN = {"14oz": {"palm": 180}, "16oz": {"cuff": 90, "outside-thumb": -1}}
 CARD_TURN = {"14oz": {"palm": 180, "thumb": 0, "mould-1": 0}, "16oz": {"palm": 0, "thumb": -90, "mould-1": 0}}
-STRIP16 = 5.05  # mm, the 16 oz join strip
+STRIP16 = 5.12  # mm, the 16 oz join strip
 COLOURS = {"14oz": ("chone-body", "chone-thumb-and-cuff", "palm"), "16oz": ("chone", "palm")}
 
 
@@ -87,10 +87,11 @@ def glove16():
     palm = flip(piece("palm"))
     cuff = flip(piece("cuff"))
     cuff = move(cuff, -min(x for x, _ in cuff), -max(y for _, y in cuff))
-    # the palm's bottom is level with the Cuff's; its lower notch corner is the leftmost point below the notch
+    # the palm's bottom is level with the Cuff's; its lower notch corner is the leftmost point below the notch,
+    # the highest one, as the edge runs straight down from there
     foot = min(y for _, y in palm)
     palm = move(palm, -min(x for x, y in palm if y < foot + 130), min(y for _, y in cuff) - foot)
-    corner = min((v for v in palm if v[1] < min(y for _, y in palm) + 130), key=lambda v: v[0])
+    corner = max((v for v in palm if v[0] < 0.06 and v[1] < min(y for _, y in palm) + 130), key=lambda v: v[1])
     assert abs(corner[1]) < 2, f"the 16 oz palm's notch corner is {corner[1]:.1f} mm off the join"
     body = flip(piece("chone"))
     low = min(y for _, y in body)

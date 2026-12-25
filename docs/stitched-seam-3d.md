@@ -34,8 +34,8 @@ The pages load three.js 0.128.0 and delaunator 5.0.1 from a CDN, so they need in
 
 | 16 oz | Cut edge | Stitch line, 5 mm in |
 | --- | --- | --- |
-| Palm notch | 161.8 mm | 165.6 mm |
-| Inside Thumb | 176.2 mm | 167.9 mm: reaches, 2 mm spare |
+| Palm notch | 164.0 mm | 167.8 mm |
+| Inside Thumb | 178.6 mm | 170.4 mm: reaches, 2.6 mm spare |
 
 ## How it works
 

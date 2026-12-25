@@ -33,7 +33,7 @@ from print_free import A4, CUT_LW, as_polys, draw_region, mini_map, search, snap
 from print_tiled import MARGIN, margin_rulers
 from thumb_stitched_3d import MM, mm, rot
 
-PAD = 0.1  # inches kept clear around a piece; print_tiled's 0.15 makes the 16 oz palm a hair too wide for a page
+PAD = 0.05  # inches kept clear around a piece; with more, the 16 oz palm is a hair too wide for a page
 # the pieces printed from their cardboard pattern
 CARDS = {"14oz": {"palm": "palm", "thumb": "thumb"}, "16oz": {"palm": "palm", "inside-thumb": "thumb"}}
 

@@ -44,7 +44,7 @@ OLD = [NOW + c + "-colour.dxf" for c in ("chone", "palm")]
 SHEET16 = "archives/dxf/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf"
 CUT16 = "archives/dxf/Laces Boxing 16OZ - leather cut - outer line only, 5mm join strips, cuff trimmed to palm.dxf"
 MATS16 = ["dxf/16oz/left/cutting-machine/left-cutting-machine-%s-colour.dxf" % c for c in ("chone", "palm")]
-SIZE16 = 1.010648  # brings the archived 16 oz sheet and leather cut to the current size
+SIZE16 = 1.024156  # brings the archived 16 oz sheet and leather cut to the current size
 STRIP_OLD, STRIP = 5, 5.15  # mm, the 14 oz join strip before the upscale and now
 
 
@@ -145,10 +145,18 @@ def glove16(size=SIZE16):
     """The current 16 oz pieces; size=1 gives them as they were before everything was scaled up."""
     cut = {k: close_notches(v)[0] for k, v in layers(CUT16).items()}  # the mats have none since 2026-12-21
     mats = {k: v for f in MATS16 for k, v in layers(f).items()}
-    for k, v in cut.items():  # the mats' pieces are these, only moved, turned or mirrored
+    for k, v in list(cut.items()):  # the mats' pieces are these, only moved, turned or mirrored
         if k == "inside-thumb":  # bigger on the mats since 2026-12-21
             continue
         if k == "thumb-panel":  # not cut any more
+            continue
+        if k == "palm":  # its sides were changed on the mats on 2026-12-25: use the mats' one, lying as on the cut
+            q = mats[k] if notch_on_right(v) else [(-x, y) for x, y in mats[k]]
+            m0, c0 = Polygon(q).bounds, Polygon(v).bounds
+            q = [((x - m0[0]) / SIZE16 + c0[0], (y - m0[1]) / SIZE16 + c0[1]) for x, y in q]
+            off = Polygon(q).buffer(0).symmetric_difference(Polygon(v).buffer(0)).area
+            assert off < 600, off  # mm2; the two sides only
+            cut[k] = q
             continue
         a, b = Polygon([(x * SIZE16, y * SIZE16) for x, y in v]), Polygon(mats[k])
         assert abs(a.area - b.area) < 0.5 and abs(a.length - b.length) < 0.5, (k, a.area, b.area)

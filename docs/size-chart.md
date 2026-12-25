@@ -19,12 +19,12 @@ These are the **cutting-machine sizes**, which are also the sizes of the prints 
 
 | Piece | File in `items/` | Leather colour | mm | inches |
 | --- | --- | --- | --- | --- |
-| Palm | `palm.dxf` | palm | 172.1 × 284.7 | 6.77 × 11.21 |
-| Thumb, palm side | `inside-thumb.dxf` | palm | 96.2 × 192.5 | 3.79 × 7.58 |
-| Thumb strap | `thumb-strap.dxf` | palm | 10.0 × 60.0 | 0.39 × 2.36 |
-| Chone body | `chone.dxf` | Chone | 248.7 × 409.1 | 9.79 × 16.11 |
-| Chone thumb | `outside-thumb.dxf` | Chone | 167.6 × 166.9 | 6.60 × 6.57 |
-| Cuff | `cuff.dxf` | Chone | 175.5 × 105.5 | 6.91 × 4.15 |
+| Palm | `palm.dxf` | palm | 174.3 × 288.6 | 6.86 × 11.36 |
+| Thumb, palm side | `inside-thumb.dxf` | palm | 97.5 × 195.1 | 3.84 × 7.68 |
+| Thumb strap | `thumb-strap.dxf` | palm | 10.1 × 60.8 | 0.40 × 2.39 |
+| Chone body | `chone.dxf` | Chone | 252.1 × 414.6 | 9.92 × 16.32 |
+| Chone thumb | `outside-thumb.dxf` | Chone | 169.8 × 169.2 | 6.69 × 6.66 |
+| Cuff | `cuff.dxf` | Chone | 177.8 × 106.9 | 7.00 × 4.21 |
 
 ## 14 oz against 16 oz
 
@@ -32,10 +32,10 @@ How much bigger the 14 oz piece is, in mm. A minus means the 16 oz is bigger.
 
 | Piece | Width | Height |
 | --- | --- | --- |
-| Palm | −4.7 | +3.9 |
-| Chone body | −24.6 | −1.7 |
-| Cuff | −12.9 | +12.8 |
-| Thumb strap | −0.6 | −22.4 |
+| Palm | −6.9 | 0 |
+| Chone body | −28.0 | −7.2 |
+| Cuff | −15.2 | +11.4 |
+| Thumb strap | −0.7 | −23.2 |
 
 The Thumb and Chone thumb are left out: they're drawn at different angles in the two sizes, so their width and height don't compare. [`../images/14oz-vs-16oz.png`](../images/14oz-vs-16oz.png) shows them lined up.
 
@@ -46,9 +46,9 @@ The Thumb and Chone thumb are left out: they're drawn at different angles in the
 | 14 oz palm | 167.4 × 288.6 | 6.59 × 11.36 |
 | 14 oz thumb | 105.5 × 171.4 | 4.16 × 6.75 |
 | 14 oz mould 1 | 286.3 × 315.6 | 11.27 × 12.43 |
-| 16 oz palm | 172.1 × 284.7 | 6.77 × 11.21 |
-| 16 oz thumb | 96.2 × 192.5 | 3.79 × 7.58 |
-| 16 oz mould 1 | 311.5 × 321.7 | 12.26 × 12.66 |
+| 16 oz palm | 174.3 × 288.6 | 6.86 × 11.36 |
+| 16 oz thumb | 97.5 × 195.1 | 3.84 × 7.68 |
+| 16 oz mould 1 | 315.6 × 326.0 | 12.43 × 12.83 |
 
 ## Foam moulds
 
@@ -59,7 +59,7 @@ Sized to go with the cutting-machine leather. The 16 oz has only Mould 1.
 | 14 oz Mould 1 | 286.3 × 315.6 | 11.27 × 12.43 |
 | 14 oz Mould 2 | 241.2 × 299.5 | 9.50 × 11.79 |
 | 14 oz Cuff Mould | 140.7 × 109.6 | 5.54 × 4.31 |
-| 16 oz Mould 1 | 311.5 × 321.7 | 12.26 × 12.66 |
+| 16 oz Mould 1 | 315.6 × 326.0 | 12.43 × 12.83 |
 
 ## Remaking this chart
 

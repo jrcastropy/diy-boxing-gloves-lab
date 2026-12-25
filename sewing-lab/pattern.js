@@ -95,10 +95,10 @@ function turnAt(P, u, w) {
   const a = at(P, u - w), b = at(P, u), c = at(P, u + w), t = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
   return Math.atan2(Math.sin(t), Math.cos(t));
 }
-function findCorners(P) { // spots where the cut line turns more than 28 degrees within 8 mm, at most one every 6 mm
+function findCorners(P) { // spots where the cut line turns more than 26 degrees within 8 mm, at most one every 6 mm
   const n = Math.round(P.L * 2), T = Array.from({ length: n }, (_, i) => Math.abs(turnAt(P, i * P.L / n, 4))), out = [];
   for (let i = 0; i < n; i++) {
-    if (T[i] < 28 * Math.PI / 180) continue;
+    if (T[i] < 26 * Math.PI / 180) continue;
     let top = true;
     for (let k = -12; k <= 12 && top; k++) { const v = T[(i + k + n) % n]; if (v > T[i] || v === T[i] && k < 0) top = false; }
     if (!top) continue;

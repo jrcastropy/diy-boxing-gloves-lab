@@ -22,9 +22,9 @@ dxf/16oz/
 
 ## Sizes
 
-The regular printer and the cutting machine use the same sizes. The size of every piece is in [`../../docs/size-chart.md`](../../docs/size-chart.md).
+The regular printer and the cutting machine use the same sizes. Since 2026-12-25 the Palm is as tall as the 14 oz cutting-machine Palm, 288.6 mm. The size of every piece is in [`../../docs/size-chart.md`](../../docs/size-chart.md).
 
-The Inside Thumb is made to reach both corners of the Palm's thumb notch when sewn 5 mm from the edge: at that line the Thumb is 167.9 mm and the notch 165.6 mm.
+The Inside Thumb is made to reach both corners of the Palm's thumb notch when sewn 5 mm from the edge: at that line the Thumb is 170.4 mm and the notch 167.8 mm.
 
 ## No notches
 
@@ -50,10 +50,10 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | File | Pieces |
 | --- | --- |
 | `<hand>-cutting-machine-chone-colour.dxf` | Chone (upright), Outside Thumb, Cuff (no Thumb Panel) |
-| `<hand>-cutting-machine-palm-colour.dxf` | Palm (turned 90°), Inside Thumb (turned 270°), thumb strap (1 × 6 cm) |
+| `<hand>-cutting-machine-palm-colour.dxf` | Palm and Inside Thumb (both upright), thumb strap (10.1 × 60.8 mm) |
 
 - **How they join:** the Cuff's top meets the Chone's bottom outer line to outer line, and the Outside Thumb's straight edge meets the Chone's lower-left edge the same way. Each side has a 5 mm strip for the seam.
-- **Cuff:** its bottom lines up with the Palm's bottom edge.
+- **Cuff:** its bottom lines up with the Palm's bottom edge. On the thumb side the Palm follows the Cuff's edge below the notch. On the lace side the Palm stays 3.7 mm inside the Cuff and Chone, from the bottom to about 21 cm up.
 - **Pictures:** [`../../images/16oz/`](../../images/16oz/)
 
 ### `items/`: one piece per file
@@ -62,20 +62,20 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 
 | Item | W × H (in Studio, ⌘A) |
 | --- | --- |
-| `chone.dxf` | 9.793 × 16.106 in |
-| `outside-thumb.dxf` | 6.598 × 6.572 in |
-| `cuff.dxf` | 4.155 × 6.909 in |
-| `palm.dxf` | 11.210 × 6.774 in |
-| `inside-thumb.dxf` | 7.578 × 3.789 in |
-| `thumb-strap.dxf` | 0.394 × 2.362 in |
+| `chone.dxf` | 9.924 × 16.321 in |
+| `outside-thumb.dxf` | 6.596 × 6.744 in |
+| `cuff.dxf` | 4.210 × 7.001 in |
+| `palm.dxf` | 6.864 × 11.360 in |
+| `inside-thumb.dxf` | 3.840 × 7.679 in |
+| `thumb-strap.dxf` | 0.399 × 2.394 in |
 
 ## Cardboard patterns: `cardboard_patterns/`
 
-The same marking lines as the 14 oz cards. The cards are drawn for the left hand. There are no right-hand cards yet. Slots are 2 mm wide and at least 3 mm from the edge. Left out: the inner seam line and all lettering. Made by `../../scripts/cards_16oz.py`.
+The same marking lines as the 14 oz cards. The cards are drawn for the left hand. There are no right-hand cards yet. Slots are 2 mm wide and at least 3 mm from the edge. Left out: the inner seam line and all lettering. Made by `../../scripts/cards_16oz.py`, then scaled with the glove.
 
 ### `palm-cardboard-pattern.dxf`
 
-The Palm's outer cut line, the 18 lace holes, and slots for: the thumb strap (10 mm, 3 cm up the left edge from the top grip line), the grip lines (the two inner ones 23.1 mm apart), the U, the curved line from the thumb crotch to the right side, and a 2 cm centre line at the top. Double rows have 5 mm of card between them.
+The Palm's outer cut line, the 18 lace holes, and slots for: the thumb strap (10 mm, 3 cm up the left edge from the top grip line), the grip lines (the two inner ones 23.4 mm apart), the U, the curved line from the thumb crotch to the right side, and a 2 cm centre line at the top. Double rows have 5 mm of card between them.
 
 ### `thumb-cardboard-pattern.dxf`
 
@@ -83,7 +83,7 @@ The outline of `items/inside-thumb.dxf`, the Thumb's 2 holes, and three 10 mm sl
 
 ### `mould-1-cardboard-pattern.dxf`
 
-The outline of foam Mould 1, 311.5 × 321.7 mm, to draw round on the foam. No slots or holes. It is wider than the 12" mat, so cut it by hand from the print, `../../print/16oz/mould-1.pdf`. Made by `../../scripts/add_mould_16oz.py`.
+The outline of foam Mould 1, 315.6 × 326.0 mm, to draw round on the foam. No slots or holes. It is wider than the 12" mat, so cut it by hand from the print, `../../print/16oz/mould-1.pdf`. Made by `../../scripts/add_mould_16oz.py`.
 
 Mould 1 is the only 16 oz foam mould. It isn't in the cutting-machine files.
 

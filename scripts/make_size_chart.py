@@ -42,7 +42,7 @@ def measure(f, turn=0):
 
 
 def item(oz, name):
-    a, b = (measure(f"dxf/{oz}/{hand}/cutting-machine/items/{name}.dxf", TURN[oz].get(name, 0)) for hand in ("left", "right"))
+    a, b = (measure(f"dxf/{oz}/{hand}/cutting-machine/items/{name}.dxf", s * TURN[oz].get(name, 0)) for hand, s in (("left", 1), ("right", -1)))
     assert max(abs(u - v) for u, v in zip(a, b)) < 0.05, f"{oz} {name}: left {a} and right {b} differ"
     return a
 
