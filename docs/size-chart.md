@@ -11,6 +11,7 @@ These are the **cutting-machine sizes**, which are also the sizes of the prints 
 | Palm | `palm.dxf` | palm | 167.4 × 288.6 | 6.59 × 11.36 |
 | Thumb, palm side | `thumb.dxf` | palm | 105.5 × 171.4 | 4.16 × 6.75 |
 | Thumb strap | `thumb-strap.dxf` | palm | 9.4 × 37.6 | 0.37 × 1.48 |
+| Finger pad | `finger-pad.dxf` | palm | 60.0 × 30.0 | 2.36 × 1.18 |
 | Chone body | `chone-body.dxf` | Chone body | 224.1 × 407.4 | 8.82 × 16.04 |
 | Chone thumb | `chone-thumb.dxf` | Chone thumb and Cuff | 148.9 × 159.4 | 5.86 × 6.27 |
 | Cuff | `chone-cuff.dxf` | Chone thumb and Cuff | 162.6 × 118.3 | 6.40 × 4.66 |
@@ -22,6 +23,7 @@ These are the **cutting-machine sizes**, which are also the sizes of the prints 
 | Palm | `palm.dxf` | palm | 174.3 × 288.6 | 6.86 × 11.36 |
 | Thumb, palm side | `inside-thumb.dxf` | palm | 97.5 × 195.1 | 3.84 × 7.68 |
 | Thumb strap | `thumb-strap.dxf` | palm | 10.1 × 60.8 | 0.40 × 2.39 |
+| Finger pad | `finger-pad.dxf` | palm | 60.0 × 30.0 | 2.36 × 1.18 |
 | Chone body | `chone.dxf` | Chone | 252.1 × 414.6 | 9.92 × 16.32 |
 | Chone thumb | `outside-thumb.dxf` | Chone | 169.8 × 169.2 | 6.69 × 6.66 |
 | Cuff | `cuff.dxf` | Chone | 177.8 × 106.9 | 7.00 × 4.21 |

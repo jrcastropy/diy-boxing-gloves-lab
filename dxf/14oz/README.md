@@ -12,7 +12,7 @@ dxf/14oz/
       left-cutting-machine-chone-thumb-and-cuff-colour.dxf
       left-cutting-machine-palm-colour.dxf
       items/
-        palm.dxf  thumb.dxf  thumb-strap.dxf  chone-body.dxf  chone-thumb.dxf  chone-cuff.dxf
+        palm.dxf  thumb.dxf  thumb-strap.dxf  finger-pad.dxf  chone-body.dxf  chone-thumb.dxf  chone-cuff.dxf
   right/          (the same, for the right hand)
   latest/         copies of the eight files above (not the items), in one folder
   cardboard_patterns/
@@ -43,23 +43,25 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | --- | --- |
 | `<hand>-cutting-machine-chone-body-colour.dxf` | Chone body (upright) |
 | `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` | Chone thumb, Chone Cuff |
-| `<hand>-cutting-machine-palm-colour.dxf` | Front Palm (upright), Thumb (beside the palm), thumb strap (above the Thumb) |
+| `<hand>-cutting-machine-palm-colour.dxf` | Front Palm (upright), Thumb (beside the palm), thumb strap and finger pad (above the Thumb) |
 
 - **Hands:** the palm's thumb notch is on the same side as the Chone's thumb: on the right in the left hand's files, on the left in the right hand's. The Thumb goes with the palm. The foam moulds' and linings' thumb sides are on that side too. When cutting leather, one of the two colours goes smooth side up and the other smooth side down, or the palm and the Chone won't match when sewn.
 - **How they join:** the outer (cut) edges of the Cuff's top and of the Chone thumb's straight side sit on the Chone body's inner line, one join strip (5.15 mm) in from the body's cut edge.
 - **Cuff:** level with the Front Palm at the bottom and on the lace side. Its top edge is the same length as the Chone body's line it joins (162.6 mm), and the Chone body's lace side runs into the Cuff's in one smooth line.
+- **Finger pad:** a half circle of 3 cm radius, 60 × 30 mm, that the four fingers rest on inside the glove. The same for both hands and both sizes. Made by `../../scripts/add_finger_pad.py`.
 - **Pictures:** [`../../images/14oz/`](../../images/14oz/)
 - **Foam moulds** to go with this leather: `foam_moulds/<hand>-foam-moulds.dxf`, printed in `../../print/14oz/mould-1.pdf`, `mould-2.pdf` and `cuff-mould.pdf`. The ones on the regular-printer sheets are too small for it.
 
 ### `items/`: one piece per file
 
-`palm.dxf`, `thumb.dxf`, `thumb-strap.dxf` (palm colour), `chone-body.dxf` (its own colour) and `chone-thumb.dxf`, `chone-cuff.dxf` (the third colour), for cutting a single piece. Each is that piece from the hand's mat, unchanged and turned as on the mat, moved so its top-left is 10 mm in from the mat's top-left (x = 10 mm, y = −10 mm). Made by `scripts/split_items.py`.
+`palm.dxf`, `thumb.dxf`, `thumb-strap.dxf`, `finger-pad.dxf` (palm colour), `chone-body.dxf` (its own colour) and `chone-thumb.dxf`, `chone-cuff.dxf` (the third colour), for cutting a single piece. Each is that piece from the hand's mat, unchanged and turned as on the mat, moved so its top-left is 10 mm in from the mat's top-left (x = 10 mm, y = −10 mm). Made by `scripts/split_items.py`.
 
 | Item | W × H (in Studio, ⌘A) |
 | --- | --- |
 | `palm.dxf` | 6.589 × 11.360 in |
 | `thumb.dxf` | 4.155 × 6.749 in |
 | `thumb-strap.dxf` | 0.370 × 1.480 in |
+| `finger-pad.dxf` | 2.362 × 1.181 in |
 | `chone-body.dxf` | 8.822 × 16.040 in |
 | `chone-thumb.dxf` | 5.863 × 6.274 in |
 | `chone-cuff.dxf` | 6.400 × 4.656 in |

@@ -25,6 +25,7 @@ MOULDS = Path("dxf/14oz/foam_moulds/left-foam-moulds.dxf")
 ROWS = [("Palm", "palm", "palm", "palm; palm"),
         ("Thumb, palm side", "thumb", "inside-thumb", "palm; palm"),
         ("Thumb strap", "thumb-strap", "thumb-strap", "palm; palm"),
+        ("Finger pad", "finger-pad", "finger-pad", "palm; palm"),
         ("Chone body", "chone-body", "chone", "Chone body; Chone"),
         ("Chone thumb", "chone-thumb", "outside-thumb", "Chone thumb and Cuff; Chone"),
         ("Cuff", "chone-cuff", "cuff", "Chone thumb and Cuff; Chone")]

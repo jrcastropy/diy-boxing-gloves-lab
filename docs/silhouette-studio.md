@@ -6,14 +6,14 @@ When the user says "import it on the app" (or "open it in Silhouette"), it means
 
 ## Which file to open
 
-The ready-to-cut files are in `dxf/14oz/left/cutting-machine/` and `dxf/14oz/right/cutting-machine/` (copies of the whole mats are also in `dxf/14oz/latest/`). Each hand has one 12" × 24" mat per leather colour, and an `items/` folder with each piece on its own. [`../dxf/14oz/README.md`](../dxf/14oz/README.md) says what each one is a copy of. They have the outer cut line only (no holes); the pieces are bigger than on the printer sheets, and the palm-colour mat also has the thumb strap.
+The ready-to-cut files are in `dxf/14oz/left/cutting-machine/` and `dxf/14oz/right/cutting-machine/` (copies of the whole mats are also in `dxf/14oz/latest/`). Each hand has one 12" × 24" mat per leather colour, and an `items/` folder with each piece on its own. [`../dxf/14oz/README.md`](../dxf/14oz/README.md) says what each one is a copy of. They have the outer cut line only (no holes); the pieces are bigger than on the printer sheets, and the palm-colour mat also has the thumb strap and the finger pad.
 
 | Leather | Mat loaded | File to open |
 | --- | --- | --- |
 | Chone body colour (Chone body) | 12" × 24" | `<hand>-cutting-machine-chone-body-colour.dxf` |
 | Chone thumb and cuff colour (Chone thumb, Chone Cuff) | 12" × 24" | `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` |
-| Palm colour (Front Palm, Thumb, thumb strap) | 12" × 24" | `<hand>-cutting-machine-palm-colour.dxf` |
-| One piece only | any it fits | `items/<piece>.dxf` (`palm`, `thumb`, `thumb-strap`, `chone-body`, `chone-thumb`, `chone-cuff`) |
+| Palm colour (Front Palm, Thumb, thumb strap, finger pad) | 12" × 24" | `<hand>-cutting-machine-palm-colour.dxf` |
+| One piece only | any it fits | `items/<piece>.dxf` (`palm`, `thumb`, `thumb-strap`, `finger-pad`, `chone-body`, `chone-thumb`, `chone-cuff`) |
 
 ## Opening the app
 

@@ -11,7 +11,7 @@ dxf/16oz/
       left-cutting-machine-chone-colour.dxf
       left-cutting-machine-palm-colour.dxf
       items/
-        chone.dxf  outside-thumb.dxf  cuff.dxf  palm.dxf  inside-thumb.dxf  thumb-strap.dxf
+        chone.dxf  outside-thumb.dxf  cuff.dxf  palm.dxf  inside-thumb.dxf  thumb-strap.dxf  finger-pad.dxf
   right/          (the same, for the right hand)
   latest/         copies of the six files above (not the items), in one folder
   cardboard_patterns/
@@ -50,15 +50,16 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | File | Pieces |
 | --- | --- |
 | `<hand>-cutting-machine-chone-colour.dxf` | Chone (upright), Outside Thumb, Cuff (no Thumb Panel) |
-| `<hand>-cutting-machine-palm-colour.dxf` | Palm and Inside Thumb (both upright), thumb strap (10.1 × 60.8 mm) |
+| `<hand>-cutting-machine-palm-colour.dxf` | Palm and Inside Thumb (both upright), thumb strap (10.1 × 60.8 mm), finger pad |
 
 - **How they join:** the Cuff's top meets the Chone's bottom outer line to outer line, and the Outside Thumb's straight edge meets the Chone's lower-left edge the same way. Each side has a 5 mm strip for the seam.
 - **Cuff:** its bottom lines up with the Palm's bottom edge. On the thumb side the Palm follows the Cuff's edge below the notch. On the lace side the Palm stays 3.7 mm inside the Cuff and Chone, from the bottom to about 21 cm up.
+- **Finger pad:** a half circle of 3 cm radius, 60 × 30 mm, that the four fingers rest on inside the glove. The same for both hands and both sizes. Made by `../../scripts/add_finger_pad.py`.
 - **Pictures:** [`../../images/16oz/`](../../images/16oz/)
 
 ### `items/`: one piece per file
 
-`chone.dxf`, `outside-thumb.dxf`, `cuff.dxf` (Chone colour) and `palm.dxf`, `inside-thumb.dxf`, `thumb-strap.dxf` (palm colour), for cutting a single piece. Each is that piece from the hand's mat, unchanged and turned as on the mat, moved so its top-left is 10 mm in from the mat's top-left. Made by `../../scripts/split_items.py`.
+`chone.dxf`, `outside-thumb.dxf`, `cuff.dxf` (Chone colour) and `palm.dxf`, `inside-thumb.dxf`, `thumb-strap.dxf`, `finger-pad.dxf` (palm colour), for cutting a single piece. Each is that piece from the hand's mat, unchanged and turned as on the mat, moved so its top-left is 10 mm in from the mat's top-left. Made by `../../scripts/split_items.py`.
 
 | Item | W × H (in Studio, ⌘A) |
 | --- | --- |
@@ -68,6 +69,7 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | `palm.dxf` | 6.864 × 11.360 in |
 | `inside-thumb.dxf` | 3.840 × 7.679 in |
 | `thumb-strap.dxf` | 0.399 × 2.394 in |
+| `finger-pad.dxf` | 2.362 × 1.181 in |
 
 ## Cardboard patterns: `cardboard_patterns/`
 
