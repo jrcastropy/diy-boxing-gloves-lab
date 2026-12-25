@@ -5,13 +5,14 @@ import { makePiece, insetLine, meshPiece, at } from './pattern.js';
 
 const hyp = Math.hypot, RAD = Math.PI / 180;
 
-// Mould 1 in the glove's frame: moved, never turned, so the bottom of its thumb crotch is on the palm's upper notch corner.
+// Mould 1 in the glove's frame: moved, never turned, so the bottom of its thumb crotch is on the palm's upper notch corner,
+// or `shift` mm away from there ([towards the lace side, towards the fingertips]).
 // edited: its outline after Edit pattern. It's placed by the untouched one, so editing never makes the mould jump.
-export function placeMould(raw, notch, edited = null) {
+export function placeMould(raw, notch, edited = null, shift = [0, 0]) {
   const P = makePiece(raw), [x0, y0] = P.box; let c = [-Infinity, 0];
   for (let u = 0; u < P.L; u += .2) { const q = at(P, u); if (q[0] > x0 + 80 && q[0] < x0 + 180 && q[1] > y0 + 60 && q[1] < y0 + 150 && q[0] > c[0]) c = q; }
   if (!Number.isFinite(c[0])) c = [(P.box[0] + P.box[2]) / 2, (P.box[1] + P.box[3]) / 2];
-  const move = [notch[0] - c[0], notch[1] - c[1]]; return { pts: (edited || P.pts).map(q => [q[0] + move[0], q[1] + move[1]]), pivot: notch, move, box: P.box.map((v, i) => v + move[i % 2]) };
+  const pivot = [notch[0] + shift[0], notch[1] + shift[1]], move = [pivot[0] - c[0], pivot[1] - c[1]]; return { pts: (edited || P.pts).map(q => [q[0] + move[0], q[1] + move[1]]), pivot, move, box: P.box.map((v, i) => v + move[i % 2]) };
 }
 /* The mould's outline with your changes. spec: { length, width: %, pulls: [{ f, dx, dy }] }
    Pulls are how the mould was reshaped before Edit pattern; saved setups may still have them.
