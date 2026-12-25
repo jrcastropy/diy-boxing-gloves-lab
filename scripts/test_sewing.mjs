@@ -52,10 +52,10 @@ for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (
     check(both === '#111111 #222222 #999999' && undone === cols(one) && !none && dye.validColours(two) && off < .01 && moved < 1, `${size} colours ${G.pieces[k]}: ${both}; after an edit its line's end is ${moved.toFixed(2)} mm from its spot`);
   }
   const lay = layout(size, pieces), t = seams.find(s => s.id === 'thumb'), notch = lay[t.a.piece].f(at(pieces[t.a.piece], pieces[t.a.piece].corners[t.a.from.c]));
-  { // the Cuff Mould lies inside the Cuff, 5 mm in from its top and thumb side (14 oz: all round), and can be edited
+  { // the Cuff Mould lies inside the Cuff, 5 mm in from its top and thumb side, and can be edited
     const M = makePiece(mouldOutline(readOutline(readFileSync(join(root, G.cuffMould.file), 'utf8')), G.cuffMould).pts), put = cuffMouldPlace(M, pieces[G.cuff], lay[G.cuff].f), C = makePiece(pieces[G.cuff].pts.map(lay[G.cuff].f)), gaps = []; for (let u = 0; u < M.L; u += 3) gaps.push(nearestU(C, put(at(M, u))).d);
     const b = pen.startFrom(pen.lines(M.pts), M), path = pen.freshPath(b); let off = 0; for (let u = 0; u < M.L; u += 3) off = Math.max(off, nearestU(pen.editedPiece(path, b), at(M, u)).d);
-    check(Math.min(...gaps) > 4.5 && (size === '16oz' ? Math.abs(M.box[2] - M.box[0] - 136.8) < .1 && Math.abs(M.box[3] - M.box[1] - 87) < .1 : Math.max(...gaps) < 5.5) && M.corners.length === 4 && off < .05, `${size} Cuff Mould: ${Math.min(...gaps).toFixed(1)} to ${Math.max(...gaps).toFixed(1)} mm inside the Cuff, ${M.corners.length} corners`);
+    check(Math.min(...gaps) > 4.5 && (size === '16oz' ? [136.8, 87] : [130.4, 101.8]).every((v, i) => Math.abs(M.box[i + 2] - M.box[i] - v) < .1) && M.corners.length === 4 && off < .05, `${size} Cuff Mould: ${Math.min(...gaps).toFixed(1)} to ${Math.max(...gaps).toFixed(1)} mm inside the Cuff, ${M.corners.length} corners`);
   }
   const base = placeMould(mouldOutline(readOutline(readFileSync(join(root, G.mould.file), 'utf8'), G.mould.handle), G.mould).pts, notch), outline = shapeOutline(base, {});
   { // turning Mould 1 turns its outline and its bend lines together
@@ -73,7 +73,8 @@ for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (
   const st = sim.stats(), over = sim.tooBig(), says = over.length ? 'too big, ' + over.map(o => `${seams[o.id].id} ${o.open.toFixed(1)} mm open`).join(', ') : 'fits';
   if (sim.cuff) { // the Cuff Mould stays in the cuff, whole, clear of the leather
     const { spot, middle, turn } = sim.cuff, by = [spot[0] - middle[0], spot[1] - middle[1]], tilt = Math.acos(Math.min(1, turn[8])) * 180 / Math.PI;
-    check(Math.hypot(...by) < 25 && tilt < 35 && st.cuffSunk <= sim.count * .003, `${size} Cuff Mould in the glove: moved ${by.map(v => v.toFixed(1))} mm, ${spot[2].toFixed(1)} mm behind the middle, tilted ${tilt.toFixed(0)} degrees, ${st.cuffSunk} points too deep`);
+    if (sim.joint) { const j = sim.joint.apart(); check(j.points > 5 && j.most < .1, `${size} Cuff Mould glued to Mould 1: ${j.points} points along the edge, at most ${j.most.toFixed(2)} mm apart`); }
+    check((sim.joint || Math.hypot(...by) < 25) && tilt < 35 && st.cuffSunk <= sim.count * .003, `${size} Cuff Mould in the glove: moved ${by.map(v => v.toFixed(1))} mm, ${spot[2].toFixed(1)} mm behind the middle, tilted ${tilt.toFixed(0)} degrees, ${st.cuffSunk} points too deep`);
   }
   if (thick <= 10 || thick >= 50) check(thick <= 10 ? !over.length : over.length > 0, `${size} with ${thick} mm foam: ${says}`); else console.log(`     ${size} with ${thick} mm foam: ${says}`);
   if (thick <= 10) check(st.stretch < 2, `${size} with ${thick} mm foam: leather sides ${st.stretch.toFixed(2)}% over their length on average`); check(st.sunk < sim.count * .002, `${size} with ${thick} mm foam: ${st.sunk} of ${sim.count} points pressed further than the foam can squash, the deepest ${st.deep.toFixed(1)} mm`);

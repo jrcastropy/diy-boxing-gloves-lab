@@ -16,7 +16,7 @@
   <div class="seg" id="size" role="group" aria-label="Glove size"><button data-v="14oz">14 oz</button><button data-v="16oz">16 oz</button></div>
   <div class="seg" id="hand" role="group" aria-label="Hand"><button data-v="left">Left</button><button data-v="right">Right</button></div>
   <span class="grow"></span>
-  <button id="undo" disabled>Undo</button><button id="saveFile">Save</button><button id="loadFile">Open</button><input type="file" id="file" accept=".json" hidden>
+  <button id="undo" disabled>Undo</button><button id="saveFile" title="Everything, 14 oz and 16 oz, in one file">Save all</button><button id="loadFile">Open</button><input type="file" id="file" accept=".json" hidden>
 </header>
 <main>
   <section class="stage" aria-label="3D glove">
@@ -52,8 +52,8 @@
       <dl id="editSize"></dl>
       <label class="tick"><input type="checkbox" id="showOwn" checked> Show the DXF outline (dashed)</label>
       <div id="editSeams"><h2>Its seams, at the stitches</h2><ul id="editSeamList" class="plain"></ul></div>
-      <div class="row2"><button id="itemDXF">Save as DXF</button><button id="resetItem">Reset this piece</button></div>
-      <p class="note">Edits apply to both hands. Your pattern files aren't changed: Save as DXF downloads a new file.</p>
+      <div class="row2"><button id="itemDXF">Save all as DXF</button><button id="resetItem">Reset this piece</button></div>
+      <p class="note">Edits apply to both hands. Your pattern files aren't changed: Save all as DXF downloads every piece, left and right, in one zip.</p>
       </div>
     </div>
     <div id="mouldPane" hidden>
@@ -67,7 +67,7 @@
       <div id="bends"></div>
       <button id="addBend">Add a bend line</button>
       <h2>Outline</h2>
-      <div class="row2"><button id="editMould">Edit outline</button><button id="resetMould">Reset mould</button><button id="openMould">Use another DXF</button><button id="dxf">Save as DXF</button></div><input type="file" id="mouldFile" accept=".dxf" hidden>
+      <div class="row2"><button id="editMould">Edit outline</button><button id="resetMould">Reset mould</button><button id="openMould">Use another DXF</button><button id="dxf">Save all as DXF</button></div><input type="file" id="mouldFile" accept=".dxf" hidden>
       <h2>Cuff Mould</h2>
       <label class="tick"><input type="checkbox" id="cuffOn"> In the glove</label>
       <div id="cuffDims"></div>

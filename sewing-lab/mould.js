@@ -50,9 +50,34 @@ export const USUAL_BENDS = [ // Mould 1 as bent in the Chone Fit Lab; positive c
 ];
 const STILL = [.68, .22]; // the spot that never moves: the middle of the back of the hand
 
+// ---- the Cuff Mould's top edge is glued to Mould 1's bottom edge
+// A piece's lowest (side -1) or highest (side 1) straight edge between two corners, or null: { u0, u1, a, b }, anticlockwise.
+function flatEdge(P, side) {
+  let best = null; P.corners.forEach((u0, i) => { const u1 = P.corners[(i + 1) % P.corners.length], a = at(P, u0), b = at(P, u1), l = hyp(b[0] - a[0], b[1] - a[1]), arc = ((u1 - u0) % P.L + P.L) % P.L, y = (a[1] + b[1]) / 2 * side;
+    if (l > 30 && arc < l * 1.05 && Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]) && (b[0] - a[0]) * side < 0 && (!best || y > best.y)) best = { u0, u1, a, b, y }; });
+  return best;
+}
+/* Where the Cuff Mould goes so the two edges are one line. Only its sideways place is its own; it turns and moves up or down
+   with Mould 1. mould, cuff: outlines in the glove's frame. side: mm from the middle of Mould 1's edge; without it, where the cuff is now. Returns { to: where a spot of the cuff goes, a, b: the ends of
+   the glued line, dir: along it, up: from the cuff into Mould 1 }, or null if either has no straight edge there. */
+export function glueCuff(mould, cuff, side = null) {
+  const M = flatEdge(makePiece(mould), -1), C = flatEdge(makePiece(cuff), 1); if (!M || !C) return null;
+  const mid = e => [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2], len = e => hyp(e.b[0] - e.a[0], e.b[1] - e.a[1]), lm = len(M), lc = len(C), m = mid(M), c = mid(C), dir = [(M.b[0] - M.a[0]) / lm, (M.b[1] - M.a[1]) / lm], up = [-dir[1], dir[0]], e = [(C.a[0] - C.b[0]) / lc, (C.a[1] - C.b[1]) / lc];
+  const most = (lm + lc) / 2 - 20, t = Math.max(-most, Math.min(most, side ?? (c[0] - m[0]) / dir[0])), co = e[0] * dir[0] + e[1] * dir[1], si = e[0] * dir[1] - e[1] * dir[0], on = s => [m[0] + dir[0] * s, m[1] + dir[1] * s], o = on(t);
+  return { to: ([x, y]) => [o[0] + co * (x - c[0]) - si * (y - c[1]), o[1] + si * (x - c[0]) + co * (y - c[1])], a: on(Math.max(-lm / 2, t - lc / 2)), b: on(Math.min(lm / 2, t + lc / 2)), dir, up };
+}
+// The outline with its glued stretch moved out by half the thickness. The middle sheet is drawn in by as much, so it then ends right on the glued line.
+function glued(P, { a, b }, side, half) {
+  const E = flatEdge(P, side); if (!E) return P; const l = hyp(E.b[0] - E.a[0], E.b[1] - E.a[1]), d = [(E.b[0] - E.a[0]) / l, (E.b[1] - E.a[1]) / l], out = [d[1] * half, -d[0] * half], along = q => (q[0] - E.a[0]) * d[0] + (q[1] - E.a[1]) * d[1];
+  let [s, e] = [along(a), along(b)].sort((x, y) => x - y); if (s < half) s = 0; if (e > l - half) e = l; const on = s => [E.a[0] + d[0] * s, E.a[1] + d[1] * s], off = q => [q[0] + out[0], q[1] + out[1]], rest = [], n = P.pts.length, arc = ((E.u1 - E.u0) % P.L + P.L) % P.L;
+  let k0 = 0; while (k0 < n && P.cum[k0] <= E.u1 + 1e-6) k0++; for (let k = 0; k < n; k++) { const i = (k0 + k) % n, w = ((P.cum[i] - E.u0) % P.L + P.L) % P.L; if (w > arc + .01 && w < P.L - .01) rest.push(P.pts[i]); }
+  return makePiece([E.b, ...rest, E.a, ...(s ? [on(s)] : []), off(on(s)), off(on(e)), ...(e < l ? [on(e)] : [])]);
+}
+
 // box: from bendBox; without it, the outline's own. turn: degrees, the outline and its bends together
-export function createMould(Delaunator, outline, thick, bends, box = null, turn = 0) {
-  const B = box || makePiece(outline).box, face = turner(B, turn).to, P = makePiece(outline.map(face)), half = thick / 2, ring = insetLine(P, [0, P.L], half, true).pts;
+// glue: { a, b, side }: the ends of the line where it's glued to other foam, and whether that's its top (1) or bottom (-1)
+export function createMould(Delaunator, outline, thick, bends, box = null, turn = 0, glue = null) {
+  const B = box || makePiece(outline).box, face = turner(B, turn).to, P = makePiece(outline.map(face)), half = thick / 2, full = glue ? glued(P, glue, glue.side, half) : P, ring = insetLine(full, [0, full.L], half, true).pts;
   if (ring.length < 20) throw new Error('the mould is too narrow for this thickness');
   const M = makePiece(ring), mesh = meshPiece(Delaunator, M, 7, [], []), n = mesh.v.length, T = mesh.tris;
   const still = face(toMM(B, STILL)), adj = Array.from({ length: n }, () => new Set());
@@ -142,11 +167,11 @@ export function createSoft(mould, firm = FIRM) {
   return soft;
 }
 
-// ------------------------------------------------------------------ a loose piece of foam: the Cuff Mould
-/* Flat, and free to move and turn as a whole. Its own shape stays put in its
+// ------------------------------------------------------------------ a second piece of foam: the Cuff Mould
+/* Flat. Glued to Mould 1 (hold), or, if they can't be glued, free to move and turn as a whole (carry). Its own shape stays put in its
    own frame; turn (3 x 3, by rows) and spot place that frame in the glove, turned about its middle o. */
-export function createLoose(Delaunator, { outline, thick, firm }) {
-  const mould = createMould(Delaunator, outline, thick, []), soft = createSoft(mould, firm), grid = createGrid(3, thick / 2 + 12), Z = mould.pos, n = Z.length / 3, o = [0, 0, 0], sh = [0, 0, 0], I = [0, 0, 0];
+export function createLoose(Delaunator, { outline, thick, firm, glue }) {
+  const mould = createMould(Delaunator, outline, thick, [], null, 0, glue), soft = createSoft(mould, firm), grid = createGrid(3, thick / 2 + 12), Z = mould.pos, n = Z.length / 3, o = [0, 0, 0], sh = [0, 0, 0], I = [0, 0, 0];
   for (let i = 0; i < n * 3; i++) o[i % 3] += Z[i] / n;
   for (let i = 0; i < n * 3; i += 3) { const x = Z[i] - o[0], y = Z[i + 1] - o[1]; I[0] += y * y; I[1] += x * x; I[2] += x * x + y * y; }
   grid.build(Z, mould.tris); soft.rest(); let R = [1, 0, 0, 0, 1, 0, 0, 0, 1], W = [...o];
@@ -160,6 +185,7 @@ export function createLoose(Delaunator, { outline, thick, firm }) {
       x -= W[0]; y -= W[1]; z -= W[2]; const a = R[0] * x + R[3] * y + R[6] * z + o[0], b = R[1] * x + R[4] * y + R[7] * z + o[1], c = R[2] * x + R[5] * y + R[8] * z + o[2];
       self.tri = grid.nearest(a, b, c); if (self.tri < 0) return Infinity; soft.shift(self.tri, sh); return grid.sample(a - sh[0], b - sh[1], c - sh[2], g);
     },
+    place(r, w) { R = r; W = w; }, // turn and spot, when it's glued
     carry() { // once a picture frame: the part of the push that moves or turns the whole piece does so, the rest stays as bending
       const m = soft.move, d = [0, 0, 0], w = [0, 0, 0]; for (let i = 0; i < n * 3; i++) d[i % 3] += m[i] / n;
       for (let i = 0; i < n * 3; i += 3) { const x = Z[i] - o[0], y = Z[i + 1] - o[1]; w[0] += y * m[i + 2]; w[1] -= x * m[i + 2]; w[2] += x * m[i + 1] - y * m[i]; }

@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import Delaunator from 'delaunator';
 import { readOutline, makePiece, at, nearestU, endU, fracAt, spanOf, measureSeam, inside } from './pattern.js';
-import { GLOVES, itemFile, mouldOutline, usualSeams, layout, cuffMouldPlace } from './gloves.js';
-import { placeMould, shapeOutline, bendBox, toMM, toFrac, turner, USUAL_BENDS, FIRM } from './mould.js';
+import { zip } from './zip.js';
+import { GLOVES, ALSO, itemFile, mouldOutline, usualSeams, layout, cuffMouldPlace } from './gloves.js';
+import { placeMould, shapeOutline, bendBox, toMM, toFrac, turner, glueCuff, USUAL_BENDS, FIRM } from './mould.js';
 import { createSim, SEWN } from './sim.js';
 import * as pen from './edit.js';
 import { biggestMould } from './suggest.js';
@@ -43,15 +44,19 @@ async function openGlove() {
     const usual = usualSeams(size, own), lay = layout(size, own), t = usual.find(s => s.id === 'thumb'), P = own[t.a.piece], ownCuffMould = makePiece(cuffPts.pts);
     if (!S.gloves[size]) S.gloves[size] = { seams: clone(usual), mould: usualMould() };
     G = { def, own, files, bases: {}, pieces: { ...own }, usual, lay, notch: lay[t.a.piece].f(at(P, P.corners[t.a.from.c])), ownMould: foam.pts, ownCuffMould, cuffMould: ownCuffMould, cuffPlace: cuffMouldPlace(ownCuffMould, own[def.cuff], lay[def.cuff].f) };
-    { const c = cuffFoam(), L = ownCuffMould.L; if (Math.abs((c.L ?? def.cuffMould.before ?? L) - L) > 1) { c.shift = [0, 0]; c.turn = 0; } c.L = L; } // a new Cuff Mould DXF starts in its usual place (before: how long round the 16 oz one was when L wasn't kept yet)
+    { const c = cuffFoam(); if (!c.glued) { c.shift = [0, 0]; c.turn = 0; c.glued = true; delete c.L; } } // saved before it was glued: its place was measured from the leather Cuff, now it's from the middle of Mould 1's edge
     picked = []; start = null; chosen = -1; chosenBend = 0; point = chosenLine = -1; dropDrawn(); if (!isFoam(item) && !own[item]) item = usual.find(s => s.id === 'thumb').a.piece; arrangeBoard(); refreshPieces(); refreshMouldBase(); fitBoard(); panel(); sewNow(); save();
   } catch (e) { if (no === loadNo) say(`Can't open the ${size} ${hand} glove: ${e.message}. Start the page with "python3 sewing-lab/serve_viewer.py".`); }
 }
 // ---- edited outlines, by piece (and 'mould'). Kept for the left hand, so one edit serves both hands.
 const ownOf = k => k === 'cuff-mould' ? G.ownCuffMould : G.own[k], pieceOf = k => k === 'mould' ? G.mouldPiece : k === 'cuff-mould' ? G.cuffMould : G.pieces[k];
 function putPiece(k, P) { if (k === 'cuff-mould') G.cuffMould = P; else G.pieces[k] = P; }
-const cuffBox = () => { const b = G.ownCuffMould.box; return [...G.cuffPlace([b[0], b[1]]), ...G.cuffPlace([b[2], b[3]])]; }; // where it usually lies, untouched
-const usualCuff = () => ({ on: true, thick: usualMould().thick, shift: [0, 0], turn: 0, L: G.ownCuffMould.L }), cuffFoam = () => (mine().cuffFoam ??= usualCuff()), cuffSpot = q => { const p = turner(cuffBox(), turnOf(cuffFoam())).to(G.cuffPlace(q)), s = shiftOf(cuffFoam()); return [p[0] + s[0], p[1] + s[1]]; }; // cuffSpot: where it lies in the glove, moved as you set it
+let stuck = null; // how the Cuff Mould lies, glued to Mould 1's bottom edge. Worked out again when either changes, but not during a drag in Edit pattern, or the piece would slip away under the mouse
+function cuffLies() {
+  const [dx, dy] = shiftOf(cuffFoam()), key = [G.outline, G.turn, G.cuffMould, dx, dy]; if (stuck && (key.every((v, i) => v === stuck.key[i]) || drag && tab === 'edit' && stuck.key[1] === G.turn)) return stuck.to;
+  const put = q => { const p = G.cuffPlace(q); return [p[0] + dx, p[1] + dy]; }, glue = glueCuff(G.outline.map(G.turn.to), G.cuffMould.pts.map(put), dx); stuck = { key, to: glue ? q => glue.to(put(q)) : put }; return stuck.to;
+}
+const usualCuff = () => ({ on: true, thick: usualMould().thick, shift: [0, 0], turn: 0, glued: true }), cuffFoam = () => (mine().cuffFoam ??= usualCuff()), cuffSpot = q => cuffLies()(q);
 const cuffSpec = () => cuffFoam().on ? { outline: G.cuffMould.pts.map(cuffSpot), thick: cuffFoam().thick, firm: mine().mould.firm ?? FIRM } : null;
 const edits = () => (mine().edits ??= {}), sameDXF = k => { const e = edits()[k]; return e && Math.abs(e.L - baseOf(k).L) < 1; };
 function baseOf(k) { // the untouched outline, as curves
@@ -346,11 +351,11 @@ function edgeAt(n) { const P = G.pieces[n.piece], c = P.corners; if (c.length < 
 function between(piece, a, b) { const e = { piece, from: a, to: b }, P = G.pieces[piece], [x, y] = spanOf(P, e); return y - x <= P.L / 2 ? e : { piece, from: b, to: a }; } // the shorter way round
 function choosePicked(e) { if (picked.length && picked[0].piece === e.piece) { picked = [e]; } else picked.push(e); hover = null; if (picked.length === 2) { remember(); const [a, b] = picked, s = { a, b, type: 'edge', d: 5, stitch: 'straight' }; mine().seams.push(s); picked = []; chosen = mine().seams.length - 1; seamsChanged(); } else { panel(); drawBoard(); } }
 const foamUnder = (x, y) => cuffFoam().on && inside(G.cuffMould, mapOf('cuff-mould').from(fromS(x, y))) ? cuffFoam() : inside(G.mouldPiece, G.turn.from(fromS(x, y))) ? mine().mould : null; // the foam a press would move
-// Each foam's round handle for turning it: past the fingertips on Mould 1, past the wrist on the Cuff Mould.
-const foamsOn = () => cuffFoam().on ? [mine().mould, cuffFoam()] : [mine().mould];
+// Mould 1's round handle for turning it, past the fingertips. The Cuff Mould is glued to it, so it turns along.
+const foamsOn = () => [mine().mould];
 function turnGrip(f) {
-  const own = f === mine().mould, s = shiftOf(f), b = own ? G.bendBox : cuffBox().map((v, i) => v + s[i % 2]), mid = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], [x, y] = own ? G.outline.reduce((t, q) => q[1] > t[1] ? q : t) : [mid[0], b[1]], { to } = turner(b, turnOf(f));
-  return { mid, edge: to([x, y]), end: to([x, y + (own ? 26 : -26) / view.z]) };
+  const b = G.bendBox, mid = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], [x, y] = G.outline.reduce((t, q) => q[1] > t[1] ? q : t), { to } = turner(b, turnOf(f));
+  return { mid, edge: to([x, y]), end: to([x, y + 26 / view.z]) };
 }
 const gripUnder = (x, y) => foamsOn().find(f => close(turnGrip(f).end, x, y)), angleFrom = (f, q) => { const { mid } = turnGrip(f); return Math.atan2(q[1] - mid[1], q[0] - mid[0]) * 180 / Math.PI; };
 const mouseAt = e => { const b = board.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, close = (p, x, y, r = 12) => { const [a, b] = toS(p); return hyp(a - x, b - y) < r; };
@@ -371,7 +376,7 @@ board.addEventListener('pointermove', e => { if (!G) return; const [x, y] = mous
     else if (drag.kind === 'end') { const r = nearestU(G.pieces[drag.edge.piece], slots[drag.edge.piece].from(q)); drag.edge[drag.end] = snapEnd(drag.edge.piece, r.u, drag.edge[drag.end]); detail(); changed(); }
     else if (drag.kind === 'bend') { m.bends[chosenBend][drag.end] = toFrac(G.bendBox, G.turn.from(q)); }
     else if (drag.kind === 'turn') { const a = ((angleFrom(drag.foam, q) - drag.off + 540) % 360 + 360) % 360 - 180; drag.foam.turn = Math.abs(a) < 1 ? 0 : clampTurn(a); refreshMouldBase(); mouldPanel(); }
-    else if (drag.kind === 'mould') { drag.foam.shift = [0, 1].map(j => clampShift(drag.from[j] + q[j] - drag.q0[j])); refreshMouldBase(); mouldPanel(); }
+    else if (drag.kind === 'mould') { drag.foam.shift = [0, 1].map(j => drag.foam !== mine().mould && j ? drag.from[j] : clampShift(drag.from[j] + q[j] - drag.q0[j])); refreshMouldBase(); mouldPanel(); }
     else if (drag.move) { const p = mapOf(item).from(q); editMove([drag.from[0] + p[0] - drag.q0[0], drag.from[1] + p[1] - drag.q0[1]], drag.apart ||= drag.kind === 'handle' && (e.altKey || e.metaKey)); }
     drawBoard(); return; }
   if (tab === 'mould') { board.style.cursor = mine().mould.bends.some(b => [b.a, b.b].some(p => close(bendMM(p), x, y))) || gripUnder(x, y) ? 'pointer' : foamUnder(x, y) ? 'move' : 'grab'; return; }
@@ -441,7 +446,7 @@ function mouldPanel() {
     const d = slider('Turn, degrees', v0, -TILT, TILT, .5, v => { remember(m === mine().mould ? 'turn' : 'cuffTurn'); m.turn = clampTurn(v * c); refreshMouldBase(); say(v); drawBoard(); save(); changed(); }), word = inMM(d); say(v0); return d; };
   const places = f => [away(f, 1, 1, 'to the fingertips', 'to the wrist'), away(f, 0, k, k > 0 ? lace : thumb, k > 0 ? thumb : lace), turning(f)];
   $('place').replaceChildren(...places(m));
-  $('cuffOn').checked = cuffFoam().on; $('cuffDims').replaceChildren(...(cuffFoam().on ? [slider('Thickness, mm', cuffFoam().thick, 4, 50, .1, v => { remember('cuffThick'); cuffFoam().thick = v; foamNow(); }), ...places(cuffFoam())] : []));
+  $('cuffOn').checked = cuffFoam().on; $('cuffDims').replaceChildren(...(cuffFoam().on ? [slider('Thickness, mm', cuffFoam().thick, 4, 50, .1, v => { remember('cuffThick'); cuffFoam().thick = v; foamNow(); }), places(cuffFoam())[1]] : []));
   $('bends').replaceChildren(...m.bends.map((b, i) => { const d = document.createElement('div'), h = document.createElement('header'), t = document.createElement('span'), x = document.createElement('button'); d.className = 'bend' + (i === chosenBend ? ' on' : ''); t.textContent = b.name; x.textContent = 'Remove'; x.onclick = () => { remember(); m.bends.splice(i, 1); chosenBend = 0; save(); panel(); drawBoard(); changed(); }; h.append(t, x); d.onpointerdown = () => { if (chosenBend !== i) { chosenBend = i; [...$('bends').children].forEach((c, j) => c.classList.toggle('on', j === i)); drawBoard(); } };
     d.append(h, slider('Angle, degrees', b.angle, -170, 170, 1, v => { remember('angle' + i); b.angle = v; save(); drawBoard(); changed(); }), slider('Radius, mm', b.radius, 0, 120, 1, v => { remember('radius' + i); b.radius = v; foamNow(); })); return d; }));
 }
@@ -466,17 +471,37 @@ function thumbLeft(pts) {
   const P = makePiece(pts), O = makePiece(G.ownMould), way = m => { let d = 0; for (let i = 0; i < 200; i++) { const q = at(P, i / 200 * P.L), x = (q[0] - P.box[0]) / (P.box[2] - P.box[0]), y = (q[1] - P.box[1]) / (P.box[3] - P.box[1]), t = toMM(O.box, [m ? 1 - x : x, y]); d += nearestU(O, t).d; } return d; };
   return way(true) < way(false) ? pts.map(q => [P.box[0] + P.box[2] - q[0], q[1]]) : pts;
 }
-const foamDXF = (name, { box: b, pts }) => { const p = pts.map(q => [(S.hand === 'left' ? b[2] - q[0] : q[0] - b[0]) / 25.4, (q[1] - b[1]) / 25.4]); give(`${S.size}-${S.hand}-${name}-sewing-lab.dxf`, ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1015', '9', '$INSUNITS', '70', '1', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES', '0', 'LWPOLYLINE', '5', '30', '100', 'AcDbEntity', '8', name, '100', 'AcDbPolyline', '90', p.length, '70', '1', ...p.flatMap(q => ['10', q[0].toFixed(5), '20', q[1].toFixed(5)]), '0', 'ENDSEC', '0', 'EOF', ''].join('\n'), 'application/dxf'); };
-const mouldDXF = () => foamDXF('mould-1', { box: G.mouldPiece.box, pts: G.outline });
-$('dxf').onclick = mouldDXF; $('cuffOn').onchange = () => { remember(); cuffFoam().on = $('cuffOn').checked; save(); panel(); changed(); }; $('resetCuffMould').onclick = () => { remember(); mine().cuffFoam = usualCuff(); delete edits()['cuff-mould']; G.cuffMould = G.ownCuffMould; point = -1; save(); panel(); fitBoard(); changed(); };
+const foamDXF = (hand, name, { box: b, pts }) => { const p = pts.map(q => [(hand === 'left' ? b[2] - q[0] : q[0] - b[0]) / 25.4, (q[1] - b[1]) / 25.4]); return ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1015', '9', '$INSUNITS', '70', '1', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES', '0', 'LWPOLYLINE', '5', '30', '100', 'AcDbEntity', '8', name, '100', 'AcDbPolyline', '90', p.length, '70', '1', ...p.flatMap(q => ['10', q[0].toFixed(5), '20', q[1].toFixed(5)]), '0', 'ENDSEC', '0', 'EOF', ''].join('\n'); };
+// Every piece of this size, for both hands, edited or not, in one zip. All of it is taken as it is at the click, before waiting for the files.
+async function saveAll() {
+  if (!G) return; const { size } = S, def = G.def, keys = Object.keys(def.pieces), paths = Object.fromEntries(keys.filter(sameDXF).map(k => [k, pen.clonePath(pathOf(k))])), name = `${size}-all-pieces`;
+  const foams = { 'mould-1': { box: G.mouldPiece.box, pts: G.outline }, 'cuff-mould': { box: G.cuffMould.box, pts: pen.outlinePts(pathOf('cuff-mould')) } };
+  try {
+    const files = await Promise.all(['left', 'right'].flatMap(hand => [
+      ...[...keys, ...ALSO].map(async k => {
+        const text = await getText(itemFile(size, hand, k)); let put; if (!paths[k]) return [`${name}/${hand}/${k}.dxf`, text];
+        if ((hand === 'right') !== def.front.includes(k)) { const b = makePiece(readOutline(text)).box; put = q => [b[0] + b[2] - q[0], q[1]]; } // mirrored back, as openGlove mirrored it on the way in
+        return [`${name}/${hand}/${k}.dxf`, pen.writeOutline(text, null, paths[k], put)]; }),
+      ...Object.entries(foams).map(([k, f]) => [`${name}/${hand}/${k}.dxf`, foamDXF(hand, k, f)])]));
+    give(`${name}.zip`, zip(files), 'application/zip'); toast(`Saved all ${files.length} DXFs, left and right, in ${name}.zip.`);
+  } catch (x) { toast(`Couldn't save the DXFs: ${x.message}.`); }
+}
+$('dxf').onclick = $('itemDXF').onclick = saveAll; $('cuffOn').onchange = () => { remember(); cuffFoam().on = $('cuffOn').checked; save(); panel(); changed(); }; $('resetCuffMould').onclick = () => { remember(); mine().cuffFoam = usualCuff(); delete edits()['cuff-mould']; G.cuffMould = G.ownCuffMould; point = -1; save(); panel(); fitBoard(); changed(); };
 $('editCuffMould').onclick = () => { item = 'cuff-mould'; $('tabEdit').click(); };
 $('editMould').onclick = () => { item = 'mould'; $('tabEdit').click(); };
 for (const b of $('tool').children) b.onclick = () => { tool = b.dataset.v; point = chosenLine = -1; dropDrawn(); panel(); drawBoard(); };
 $('delLine').onclick = removeColour; $('resetColours').onclick = () => { remember(); chosenLine = -1; dropDrawn(); recolour(item, null); panel(); drawBoard(); };
 $('delPoint').onclick = dropPoint; $('corner').onclick = flipCorner; $('showOwn').onchange = drawBoard;
 $('resetItem').onclick = () => { remember(); dropDrawn(); delete edits()[item]; point = -1; if (item === 'mould') refreshMouldBase(); else putPiece(item, ownOf(item)); save(); panel(); fitBoard(); changed(); };
-$('itemDXF').onclick = () => { if (item === 'mould') { mouldDXF(); return; } if (item === 'cuff-mould') { foamDXF('cuff-mould', { box: G.cuffMould.box, pts: pen.outlinePts(pathOf(item)) }); return; } const f = G.files[item]; give(`${S.size}-${S.hand}-${item}-edited.dxf`, sameDXF(item) ? pen.writeOutline(f.text, null, pathOf(item), q => f.mir == null ? q : [f.mir - q[0], q[1]]) : f.text, 'application/dxf'); };
-$('saveFile').onclick = () => give(`sewing-lab-${S.size}.json`, JSON.stringify({ app: 'sewing-lab', ...S }, null, 1), 'application/json');
+// Save: the whole setup, always both sizes. A size you haven't opened yet goes in as it would open, with its usual seams and mould.
+async function usualGlove(size) {
+  const def = GLOVES[size], own = {}; await Promise.all(Object.keys(def.pieces).map(async k => { let p = readOutline(await getText(itemFile(size, 'left', k))); if (def.front.includes(k)) { const b = makePiece(p).box; p = p.map(q => [b[0] + b[2] - q[0], q[1]]); } own[k] = makePiece(p); })); // the left hand's, turned as in openGlove
+  return { seams: clone(usualSeams(size, own)), mould: usualMould() };
+}
+$('saveFile').onclick = async () => {
+  const all = clone(S);
+  try { for (const size of Object.keys(GLOVES)) all.gloves[size] ??= await usualGlove(size); give('sewing-lab-all.json', JSON.stringify({ app: 'sewing-lab', ...all }, null, 1), 'application/json'); toast('Saved everything, 14 oz and 16 oz, in sewing-lab-all.json.'); } catch (x) { toast(`Couldn't save: ${x.message}.`); }
+};
 $('loadFile').onclick = () => $('file').click();
 $('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const s = JSON.parse(await f.text()); if (s.app !== 'sewing-lab' || !valid(s)) throw new Error('it isn\'t a Sewing Lab file'); remember(); delete s.app; S = s; await openGlove(); look(lookNow); } catch (x) { toast(`Couldn't open ${f.name}: ${x.message}.`); } };
 async function undo() { if (drawn.length) { drawn.pop(); hover = null; panel(); drawBoard(); return; } if (!past.length) return; dropFound(); const s = JSON.parse(past.pop()), same = s.size === S.size && s.hand === S.hand, plain = x => JSON.stringify(x, (k, v) => k === 'colours' ? undefined : v), looksOnly = plain(s) === plain(S); lastKey = ''; $('undo').disabled = !past.length; S = s; if (!same || !G) { await openGlove(); return; } picked = []; start = null; chosen = Math.min(chosen, mine().seams.length - 1); point = chosenLine = -1; Object.keys(dyed).forEach(dyeSkin); if (looksOnly) { save(); panel(); drawBoard(); return; } chosenBend = 0; refreshPieces(); refreshMouldBase(); save(); panel(); drawBoard(); changed(); }

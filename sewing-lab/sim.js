@@ -2,8 +2,8 @@
 // ruffles but doesn't stretch. Seams pull matching spots together. The foam is soft: leather squashes and bends it, but can't go through it.
 // Order of work: lay the leather round the flat mould, fold both to the mould's bends in one go, close the seams, then
 // draw up the gathers. Changing a bend later moves the sewn glove along with the foam.
-import { measureSeam, pairing, sampler, meshPiece, locate, at, nearestU, inside } from './pattern.js';
-import { createMould, createGrid, createSoft, createLoose, SQUASH } from './mould.js';
+import { makePiece, measureSeam, pairing, sampler, meshPiece, locate, at, nearestU, inside } from './pattern.js';
+import { createMould, createGrid, createSoft, createLoose, glueCuff, turner, SQUASH } from './mould.js';
 
 const hyp = Math.hypot;
 export const SEWN = 5; // seconds of sewing before judging whether the mould fits
@@ -21,11 +21,31 @@ const TURN = 2.5; // degrees a bend may move at a time
 export function createSim(Delaunator, setup) {
   const { pieces, lay, h = 6 } = setup, keys = Object.keys(pieces), parts = [], by = {};
   const live = setup.seams.map((s, id) => ({ s, id, m: measureSeam(pieces, s) })).filter(x => !x.m.bad);
-  const mould = createMould(Delaunator, setup.mould.outline, setup.mould.thick, setup.mould.bends, setup.mould.box, setup.mould.turn);
+  const glue = setup.cuff && glueCuff(setup.mould.outline.map(turner(setup.mould.box || makePiece(setup.mould.outline).box, setup.mould.turn).to), setup.cuff.outline);
+  const mould = createMould(Delaunator, setup.mould.outline, setup.mould.thick, setup.mould.bends, setup.mould.box, setup.mould.turn, glue && { ...glue, side: -1 });
   let goal = setup.mould.bends.map(b => b.angle);
   const grid = createGrid(), soft = createSoft(mould, setup.mould.firm), sh = [0, 0, 0];
-  const cuff = setup.cuff ? createLoose(Delaunator, setup.cuff) : null, cuffAt = !cuff ? 0 : (() => { // how far behind Mould 1's middle it starts: against the Cuff, or behind Mould 1 if they overlap
+  const cuff = setup.cuff ? createLoose(Delaunator, glue ? { ...setup.cuff, outline: setup.cuff.outline.map(glue.to), glue: { ...glue, side: 1 } } : setup.cuff) : null, cuffAt = !cuff || glue ? 0 : (() => { // how far behind Mould 1's middle it starts: against the Cuff, or behind Mould 1 if they overlap
     const hc = cuff.mould.half, over = cuff.mould.P.pts.some(q => inside(mould.P, q)) || mould.P.pts.some(q => inside(cuff.mould.P, q)); return over ? -(mould.half + hc + .5) : Math.min(0, -(mould.half + 3.5 - hc)); })();
+  /* The glue: the Cuff Mould is held by the glued line and by the foam just above it, so it goes on straight from Mould 1.
+     Each point of its top edge is kept on the very spot of Mould 1 it's glued to, also where that edge is bent or squashed. */
+  const joint = glue && (() => {
+    const { a, b, up, dir } = glue, l = hyp(b[0] - a[0], b[1] - a[1]), spot = (s, h) => { const r = locate(mould.mesh, [a[0] + dir[0] * s + up[0] * h, a[1] + dir[1] * s + up[1] * h]); return { i: r.i, w: r.w }; }, C = cuff.mould, rows = [], ends = [];
+    const now = (r, o) => { o[0] = o[1] = o[2] = 0; for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) o[j] += r.w[k] * (mould.pos[r.i[k] * 3 + j] + soft.move[r.i[k] * 3 + j]); return o; };
+    for (let k = 0; k <= 8; k++) { const s = mould.half + (l - 2 * mould.half) * k / 8; rows.push({ s: s - l / 2, on: spot(s, 0), above: spot(s, 14) }); }
+    for (let k = 0; k < C.ring; k++) { const [x, y] = C.mesh.v[k], s = (x - a[0]) * dir[0] + (y - a[1]) * dir[1]; if (Math.abs((x - a[0]) * up[0] + (y - a[1]) * up[1]) < .5) ends.push({ k: k * 3, at: spot(s, 0) }); }
+    const p = [0, 0, 0], q = [0, 0, 0], unit = v => { const m = hyp(...v) || 1; return v.map(x => x / m); }, F = [[dir[0], dir[1], 0], [up[0], up[1], 0], [0, 0, 1]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0];
+    return {
+      hold() { // the whole piece: along the glued line, and straight on from the foam above it
+        const c = [0, 0, 0], x = [0, 0, 0], y = [0, 0, 0]; let ss = 0; for (const r of rows) { now(r.on, p); now(r.above, q); ss += r.s * r.s; for (let j = 0; j < 3; j++) { c[j] += p[j] / rows.length; x[j] += p[j] * r.s; y[j] += q[j] - p[j]; } }
+        const X = unit(x), d = X[0] * y[0] + X[1] * y[1] + X[2] * y[2], Y = unit(y.map((v, j) => v - d * X[j])), G = [X, Y, [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]]], R = [];
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R.push(G[0][i] * F[0][j] + G[1][i] * F[1][j] + G[2][i] * F[2][j]);
+        const o = cuff.middle.map((v, j) => v - m[j]); cuff.place(R, c.map((v, i) => v + R[i * 3] * o[0] + R[i * 3 + 1] * o[1] + R[i * 3 + 2] * o[2]));
+      },
+      stick() { const { spot: W, middle: o } = cuff, U = cuff.soft.move, Z = C.pos; for (const e of ends) { now(e.at, p); for (let j = 0; j < 3; j++) p[j] -= W[j]; cuff.turnIn(p, q); for (let j = 0; j < 3; j++) U[e.k + j] = q[j] + o[j] - Z[e.k + j]; } },
+      apart() { let d = 0; for (const e of ends) { const i = e.k, Z = C.pos, U = cuff.soft.move; now(e.at, p); cuff.out(Z[i] + U[i], Z[i + 1] + U[i + 1], Z[i + 2] + U[i + 2], q); d = Math.max(d, hyp(p[0] - q[0], p[1] - q[1], p[2] - q[2])); } return { points: ends.length, most: d }; },
+    };
+  })();
   // distance to the foam's middle sheet where the leather has pushed it to; `tri` is the nearest bit of foam
   let tri = -1; const foamAt = (x, y, z, o) => { tri = grid.nearest(x, y, z); soft.shift(tri, sh); return grid.sample(x - sh[0], y - sh[1], z - sh[2], o); };
   let n = 0;
@@ -128,13 +148,13 @@ export function createSim(Delaunator, setup) {
   const p = [0, 0, 0], q = [0, 0, 0], u = [0, 0, 0], g = [0, 0, 0], ia = [0, 0, 0], ib = [0, 0, 0], mid = [0, 0, 0], out = [0, 0, 0];
   const sim = {
     parts, pos: X, normals: N, tris: T, strip, pairs, live, count: n, time: 0, frame: 0, moving: 1e9, bending: true, mouldChanged: true, grab: null,
-    mould, soft, cuff,
+    mould, soft, cuff, joint,
     start() { // lay everything out flat, front pieces in front of the mould and back ones behind it
       mould.bend(mould.angles.map(() => 0)); grid.build(mould.pos, mould.tris); soft.clear(); soft.rest();
       const gap = mould.half + 5;
       for (const M of parts) { const { f, front } = lay[M.key]; M.v.forEach((v, i) => { const [x, y, z] = wrap(f(v), front ? gap : -gap), k = (M.start + i) * 3; X[k] = x; X[k + 1] = y; X[k + 2] = !cuff || !inside(cuff.mould.P, [x, y]) ? z : front ? Math.max(z, cuffAt + cuff.mould.half + 1.5) : Math.min(z, cuffAt - cuff.mould.half - 1.5); }); } cuff?.start(cuffAt);
       hem.length = 0; let low = Infinity; for (let i = 0; i < n; i++) low = Math.min(low, X[i * 3 + 1]); if (low < mould.P.box[1] - 40) for (let i = 0; i < n; i++) if (X[i * 3 + 1] < low + 14) hem.push([i * 3, X[i * 3 + 2]]);
-      V.fill(0); bendOn(true); sim.time = 0; sim.frame = 0; sim.bending = true; sim.mouldChanged = true; normals();
+      V.fill(0); bendOn(true); if (joint) { joint.hold(); joint.stick(); } sim.time = 0; sim.frame = 0; sim.bending = true; sim.mouldChanged = true; normals();
     },
     setAngles(a) { goal = [...a]; sim.bending = true; },
     step(sub = 12) { // one picture frame, in `sub` small steps
@@ -170,11 +190,12 @@ export function createSim(Delaunator, setup) {
         for (let r = 0; r < 2; r++) { lengths(eI, eR, .7, false, true); lengths(eI, eR, .7, false, false); } // full strength with alternating order builds up shaking
         for (let i = 0; i < n * 3; i += 3) { const d = foamAt(X[i], X[i + 1], X[i + 2], g), w = strip[i / 3] ? need - 8 : need; if (d < w) { const k = soft.press(tri, w - d, g); if (it === sub - 1) soft.mark(tri, w - d, g); X[i] += g[0] * k; X[i + 1] += g[1] * k; X[i + 2] += g[2] * k;
           const mx = X[i] - Q[i], my = X[i + 1] - Q[i + 1], mz = X[i + 2] - Q[i + 2], o = mx * g[0] + my * g[1] + mz * g[2]; X[i] -= (mx - o * g[0]) * GRIP; X[i + 1] -= (my - o * g[1]) * GRIP; X[i + 2] -= (mz - o * g[2]) * GRIP; } }
-        if (cuff) { const need = cuff.mould.half + LEATHER / 2; for (let i = 0; i < n * 3; i += 3) { const d = cuff.at(X[i], X[i + 1], X[i + 2], g), w = strip[i / 3] ? need - 8 : need; if (d >= w) continue; const k = cuff.soft.press(cuff.tri, w - d, g); if (it === sub - 1) cuff.soft.mark(cuff.tri, w - d, g); cuff.turnOut(g, u); X[i] += u[0] * k; X[i + 1] += u[1] * k; X[i + 2] += u[2] * k; } cuff.soft.relax(); }
+        if (cuff) { const need = cuff.mould.half + LEATHER / 2; for (let i = 0; i < n * 3; i += 3) { const d = cuff.at(X[i], X[i + 1], X[i + 2], g), w = strip[i / 3] ? need - 8 : need; if (d >= w) continue; const k = cuff.soft.press(cuff.tri, w - d, g); if (it === sub - 1) cuff.soft.mark(cuff.tri, w - d, g); cuff.turnOut(g, u); X[i] += u[0] * k; X[i + 1] += u[1] * k; X[i + 2] += u[2] * k; } cuff.soft.relax(); joint?.stick(); }
         soft.relax();
         for (let k = 0; k < n * 3; k++) { let d = X[k] - Q[k]; V[k] = d > 1 ? 1 : d < -1 ? -1 : d; if (it === sub - 1) mv += V[k] * V[k]; }
       }
-      if (cuff) { // the two foams can't be in the same place: Mould 1 pushes the Cuff Mould away
+      if (joint) { joint.hold(); joint.stick(); cuff.soft.settle(); }
+      else if (cuff) { // the two foams can't be in the same place: Mould 1 pushes the Cuff Mould away
         const Z = cuff.mould.pos, m = cuff.soft.move, room = mould.half + cuff.mould.half; for (let i = 0; i < Z.length; i += 3) { cuff.out(Z[i] + m[i], Z[i + 1] + m[i + 1], Z[i + 2] + m[i + 2], p); const d = foamAt(p[0], p[1], p[2], g); if (d >= room) continue; const k = Math.min(1, (room - d) * .3); cuff.turnIn(g, u); for (let j = 0; j < 3; j++) m[i + j] += u[j] * k; }
         cuff.carry(); cuff.soft.settle(); }
       soft.settle(); sim.mouldChanged = true;

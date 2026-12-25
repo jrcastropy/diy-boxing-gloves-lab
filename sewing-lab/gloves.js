@@ -12,7 +12,7 @@ export const GLOVES = {
   '16oz': {
     pieces: { chone: 'Chone', 'outside-thumb': 'Chone thumb', cuff: 'Cuff', palm: 'Palm', 'inside-thumb': 'Thumb' },
     front: ['palm', 'inside-thumb'], mould: { file: 'dxf/16oz/cardboard_patterns/mould-1-cardboard-pattern.dxf', flip: true }, // drawn for the left hand, thumb on the right,
-    cuff: 'cuff', cuffMould: { file: 'dxf/16oz/foam_moulds/cuff-mould.dxf', flip: true, before: 523 },
+    cuff: 'cuff', cuffMould: { file: 'dxf/16oz/foam_moulds/cuff-mould.dxf', flip: true },
   },
 };
 // Mould 1's outline as the sums want it, thumb on the left: { pts, mir }, mir as for the leather pieces (app.js).
@@ -21,6 +21,7 @@ export function mouldOutline(pts, { flip }) { if (!flip) return { pts, mir: null
 export function cuffMouldPlace(mould, cuff, f) {
   let x = Infinity, y = -Infinity; for (const p of cuff.pts) { const q = f(p); x = Math.min(x, q[0]); y = Math.max(y, q[1]); } const b = mould.box, dx = x + 5 - b[0], dy = y - 5 - b[3]; return ([u, v]) => [u + dx, v + dy];
 }
+export const ALSO = ['thumb-strap', 'finger-pad']; // leather that isn't in the 3D glove, but is saved with the rest
 export const itemFile = (size, hand, key) => `dxf/${size}/${hand}/cutting-machine/items/${key}.dxf`;
 
 // The joins: [piece, first end, last end], anticlockwise. An end is a corner's place on the left-hand item file (mm) and

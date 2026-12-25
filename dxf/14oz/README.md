@@ -19,9 +19,10 @@ dxf/14oz/
     palm-cardboard-pattern.dxf    cardboard marking template for the Front Palm, left hand
     thumb-cardboard-pattern.dxf   cardboard marking template for the Thumb, left hand
     mould-1-cardboard-pattern.dxf  the outline of foam Mould 1, left hand
+    cuff-mould-cardboard-pattern.dxf  the outline of the foam Cuff Mould, left hand
   foam_moulds/
-    left-foam-moulds.dxf  right-foam-moulds.dxf    Mould 1, Mould 2 and an older Cuff Mould, to go with the cutting-machine leather
-    cuff-mould.dxf    Cuff Mould patterned on the Cuff, left hand: its outline moved in 5 mm all round, 152.4 × 108.3 mm
+    left-foam-moulds.dxf  right-foam-moulds.dxf    Mould 1, Mould 2 and the Cuff Mould, to go with the cutting-machine leather
+    cuff-mould.dxf    the Cuff Mould on its own, left hand, 130.4 × 101.8 mm
 ```
 
 The 16 oz glove has the same layout in [`../16oz/`](../16oz/README.md). Older and working DXFs of both are in `../../archives/dxf/`.
@@ -87,7 +88,11 @@ Only 1.2 mm of card is left between the bottom grip row and the three holes belo
 
 ### `mould-1-cardboard-pattern.dxf`
 
-The outline of foam Mould 1, 286.3 × 315.6 mm, to draw round on the foam. No slots or holes. The same outline as Mould 1 in `foam_moulds/left-foam-moulds.dxf`: remake it if that changes. Made by `../../scripts/add_mould_16oz.py card`.
+The outline of foam Mould 1, 277.2 × 314.5 mm, to draw round on the foam. No slots or holes. The same outline as Mould 1 in `foam_moulds/left-foam-moulds.dxf`: remake it if that changes. Made by `../../scripts/add_mould_16oz.py card`.
+
+### `cuff-mould-cardboard-pattern.dxf`
+
+The outline of the foam Cuff Mould, 130.4 × 101.8 mm, to draw round on the foam. No slots or holes. A copy of `foam_moulds/cuff-mould.dxf`: copy it again if that changes. Print: `../../print/14oz/cuff-mould.pdf`.
 
 ### `thumb-cardboard-pattern.dxf`
 

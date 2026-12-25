@@ -9,7 +9,7 @@ For each size, in images/<size>/:
                                 of its thumb crotch is on the palm's upper notch corner
 - full-layout.png               the whole left-hand regular-printer sheet
 - colours/<hand>-<colour>.png   each cutting-machine mat, both hands
-- cardboard/<card>.png          the cardboard patterns: palm, thumb and mould-1, and the 16 oz cuff-mould
+- cardboard/<card>.png          the cardboard patterns: palm, thumb, mould-1 and cuff-mould
 and images/14oz-vs-16oz.png, both sizes over each other.
 
 Redraws (overwrites) the images. Run it again after the current DXFs change.
@@ -40,7 +40,7 @@ from thumb_stitched_3d import mm, rot
 
 # degrees each left-hand piece or card is turned from its place on the mat, so it stands upright
 TURN = {"14oz": {"palm": 180, "mould-2": 180}, "16oz": {"cuff": 90, "outside-thumb": -1}}
-CARD_TURN = {"14oz": {"palm": 180, "thumb": 0, "mould-1": 0}, "16oz": {"palm": 0, "thumb": -90, "mould-1": 0, "cuff-mould": 0}}
+CARD_TURN = {"14oz": {"palm": 180, "thumb": 0, "mould-1": 0, "cuff-mould": 0}, "16oz": {"palm": 0, "thumb": -90, "mould-1": 0, "cuff-mould": 0}}
 # foam moulds drawn in items/: name -> file, and its handle where the file holds more than one mould
 FOAMS = {"14oz": {"mould-1": ("foam_moulds/left-foam-moulds.dxf", PIECES["Mould 1"][0]),
                   "mould-2": ("foam_moulds/left-foam-moulds.dxf", PIECES["Mould 2"][0]),

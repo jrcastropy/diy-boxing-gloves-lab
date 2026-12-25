@@ -26,6 +26,7 @@ dxf/
     cardboard_patterns/palm-cardboard-pattern.dxf       cardboard marking template for the palm (drawn for the left hand; no right-hand card yet)
     cardboard_patterns/thumb-cardboard-pattern.dxf      the same for the Thumb
     cardboard_patterns/mould-1-cardboard-pattern.dxf    outline of foam Mould 1
+    cardboard_patterns/cuff-mould-cardboard-pattern.dxf outline of the foam Cuff Mould, the same file as foam_moulds/cuff-mould.dxf
     foam_moulds/<hand>-foam-moulds.dxf                  foam moulds for the cutting-machine leather (14 oz only)
     foam_moulds/cuff-mould.dxf                          foam Cuff Mould, left hand (both sizes)
     README.md                                           the current 14 oz files and their sizes
@@ -53,7 +54,7 @@ The size of every current piece is in `docs/size-chart.md`, remade by `scripts/m
 - **16 oz Palm's sides** (2026-12-25, the user's choice): below the notch the Palm follows the Cuff's edge, and its lace side stays 3.7 mm inside the Cuff and Chone, from the bottom to about 21 cm up. Redo it (`archives/scripts/palm_sides_16oz.py`) if only the Palm, Cuff or Chone changes size.
 - **16 oz Thumb:** sewn 5 mm from the edge it is 170.4 mm against the notch's 167.8 mm. Both 16 oz cards were made by `scripts/cards_16oz.py`, then scaled with the glove.
 - **16 oz foam Mould 1:** 315.6 × 326.0 mm, on the regular-printer sheets, as a cardboard pattern and in `print/16oz/`. Not in the cutting-machine files: the user doesn't want it there. There is no 16 oz Mould 2.
-- **Cuff Mould** (2026-12-25), both sizes: `dxf/<size>/foam_moulds/cuff-mould.dxf`, drawn for the left hand. 14 oz: the Cuff's outline moved in 5 mm all round (`scripts/cuff_mould_from_cuff.py`). 16 oz, the user's measurements: top edge as long as Mould 1's bottom edge (136.8 mm), 87 mm high, right side following the Palm's right side 5 mm in (`scripts/cuff_mould_16oz.py`), also as `cardboard_patterns/cuff-mould-cardboard-pattern.dxf` (the same file) and in `print/16oz/`. The Sewing Lab reads it, for Edit pattern and the 3D glove. It starts at 25.4 mm thick there, like Mould 1, with its own slider. The 14 oz `<hand>-foam-moulds.dxf` and printer sheets still hold an older one. The 16 oz one is on the printer sheets (2026-12-25), not in the cutting-machine files.
+- **Cuff Mould** (2026-12-25), both sizes: `dxf/<size>/foam_moulds/cuff-mould.dxf`, drawn for the left hand. 14 oz: 130.4 × 101.8 mm, the user's size, the same Cuff Mould as in `<hand>-foam-moulds.dxf`. 16 oz, the user's measurements: top edge as long as Mould 1's bottom edge (136.8 mm), 87 mm high, right side following the Palm's right side 5 mm in (`scripts/cuff_mould_16oz.py`), also as `cardboard_patterns/cuff-mould-cardboard-pattern.dxf` (the same file) and in `print/16oz/`. The Sewing Lab reads it, for Edit pattern and the 3D glove. It starts at 25.4 mm thick there, like Mould 1, with its own slider. The 14 oz printer sheets still hold older, smaller moulds. The 16 oz one is on the printer sheets (2026-12-25), not in the cutting-machine files.
 - **16 oz leather cut** (`scripts/leather_cut_16oz.py`):
   - 5 mm strips at the Chone/Cuff and Chone/Outside Thumb joins.
   - No notches since 2026-12-21 (`scripts/remove_notches_16oz.py`): the sheets, mats and palm card have none. Remove them again if a file is rebuilt from the traced pattern.
