@@ -25,7 +25,7 @@ dxf/
     latest/                                             copies of the eight files above, all in one folder
     cardboard_patterns/palm-cardboard-pattern.dxf       cardboard marking template for the palm (drawn for the left hand; no right-hand card yet)
     cardboard_patterns/thumb-cardboard-pattern.dxf      the same for the Thumb
-    cardboard_patterns/mould-1-cardboard-pattern.dxf    outline of foam Mould 1 (16 oz only)
+    cardboard_patterns/mould-1-cardboard-pattern.dxf    outline of foam Mould 1
     foam_moulds/<hand>-foam-moulds.dxf                  foam moulds for the cutting-machine leather (14 oz only)
     README.md                                           the current 14 oz files and their sizes
   16oz/                                                 the same, for the 16 oz glove, but with one chone-colour mat per hand (six files)
@@ -49,7 +49,7 @@ The size of every current piece is in `docs/size-chart.md`, remade by `scripts/m
 - **14 oz:** the cutting-machine pieces are bigger than the regular-printer ones; don't mix the two. The Thumb is sized so both its tips reach the palm's corners sewn 5 mm from the edge, with no stretch in the leather: 5 mm inside the cut line it is 163.3 mm against the notch's 162.5 mm. At the cut line its seam edge is longer than the notch, on purpose. Never count on leather stretching. The Cuff is cut level with the palm at the bottom and on the lace side (`trim_cuff_to_palm.py`, `cuff_side_to_palm.py`); redo that if only the palm, Chone or Cuff changes size. The Chone body's lace side runs into the Cuff's in one smooth line, with no step: keep it that way. Join: the Cuff's and the Chone thumb's outer (cut) edges go on the Chone body's inner line, one 5.15 mm strip in. The palm-colour mat also has a 9.4 × 37.6 mm thumb strap (`scripts/add_strap.py`). The linings aren't needed.
 - **16 oz:** the same sizes on both machines. The Palm is 284.7 mm long. No Thumb Panel on the cutting machine: the user doesn't need it.
 - **16 oz Thumb:** sewn 5 mm from the edge it is 167.9 mm against the notch's 165.6 mm. Both 16 oz cards come from `scripts/cards_16oz.py`.
-- **16 oz foam Mould 1:** 301.4 × 316.6 mm, on the regular-printer sheets, as a cardboard pattern and in `print/16oz/`. Not in the cutting-machine files: the user doesn't want it there. There is no 16 oz Mould 2 or Cuff Mould.
+- **16 oz foam Mould 1:** 311.5 × 321.7 mm, on the regular-printer sheets, as a cardboard pattern and in `print/16oz/`. Not in the cutting-machine files: the user doesn't want it there. There is no 16 oz Mould 2 or Cuff Mould.
 - **16 oz leather cut** (`scripts/leather_cut_16oz.py`):
   - 5 mm strips at the Chone/Cuff and Chone/Outside Thumb joins.
   - No notches since 2026-12-21 (`scripts/remove_notches_16oz.py`): the sheets, mats and palm card have none. Remove them again if a file is rebuilt from the traced pattern.

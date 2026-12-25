@@ -46,7 +46,7 @@ A corner in the replaced part moves to the nearest sharp point of your line, so 
 
 **Find the biggest that fits** (Mould tab) suggests the largest thickness, length and width together, in about a minute. It keeps your mould's proportions, firmness, bends and outline, scales it as far as the seams still close, then raises each size until none can go further. **Use this size** applies it. It uses the same rule as the "too big" message, so it's no more exact than that.
 
-If the leather can't close, a message says the mould is too big. **Save** and **Open** keep a setup as a file; the last one is also remembered in the browser. Setups kept in the project are in `sewing-lab/setups/`: load one with **Open**. ⌘Z undoes. Shift-drag in the 3D view pulls the leather, or the foam where it shows (untick **Leather** to get at it).
+If the leather can't close, a message says the mould is too big. **Save** and **Open** keep a setup as a file; the last one is also remembered in the browser. Setups kept in the project are in `sewing-lab/setups/`: load one with **Open**, or add its name to the address, as in `http://localhost:8000/sewing-lab/?setup=16oz-left`. ⌘Z undoes. Shift-drag in the 3D view pulls the leather, or the foam where it shows (untick **Leather** to get at it).
 
 ## How it works
 

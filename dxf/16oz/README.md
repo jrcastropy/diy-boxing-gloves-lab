@@ -83,7 +83,7 @@ The outline of `items/inside-thumb.dxf`, the Thumb's 2 holes, and three 10 mm sl
 
 ### `mould-1-cardboard-pattern.dxf`
 
-The outline of foam Mould 1, 301.4 × 316.6 mm, to draw round on the foam. No slots or holes. It is too wide to sit 10 mm in from both sides of the 12" mat, so cut it by hand from the print, `../../print/16oz/mould-1.pdf`. Made by `../../scripts/add_mould_16oz.py`.
+The outline of foam Mould 1, 311.5 × 321.7 mm, to draw round on the foam. No slots or holes. It is wider than the 12" mat, so cut it by hand from the print, `../../print/16oz/mould-1.pdf`. Made by `../../scripts/add_mould_16oz.py`.
 
 Mould 1 is the only 16 oz foam mould. It isn't in the cutting-machine files.
 

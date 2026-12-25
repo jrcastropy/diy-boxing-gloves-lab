@@ -3,10 +3,13 @@
 MOULD.dxf is the left-hand mould (its outline is the entity HANDLE).
   sheet  adds it below the other pieces of a 16 oz regular-printer sheet, with its label;
          `right` mirrors it. Nothing already on the sheet changes.
+  replace  puts it in place of the mould a sheet already has: same middle, same top edge.
+         The label and everything else stay as they are. `right` mirrors it.
   card   the outline alone, its top-left 10 mm in from the mat's top-left like the other cards.
-         Drawn for the left hand.
+         Drawn for the left hand. Works for the 14 oz too (dxf/14oz/foam_moulds/left-foam-moulds.dxf, 320).
 
 Usage: python scripts/add_mould_16oz.py sheet left|right MOULD.dxf HANDLE SHEET.dxf OUT.dxf
+       python scripts/add_mould_16oz.py replace left|right MOULD.dxf HANDLE SHEET.dxf OUT.dxf
        python scripts/add_mould_16oz.py card MOULD.dxf HANDLE OUT.dxf
 Needs ezdxf. Refuses to overwrite.
 """
@@ -52,6 +55,23 @@ def sheet(hand, mould, handle, src, out):
     doc.saveas(out)
 
 
+def replace(hand, mould, handle, src, out):
+    assert hand in ("left", "right")
+    doc = ezdxf.readfile(src)
+    msp = doc.modelspace()
+    (label,) = [t for t in msp.query("MTEXT") if "MOULD 1" in t.text]
+    x, y, _ = label.dxf.insert
+    box = {e: bbox.extents([e]) for e in msp.query("SPLINE")}
+    (old,) = [e for e, b in box.items() if b.extmin.x < x < b.extmax.x and b.extmin.y < y < b.extmax.y]
+    others = [b for e, b in box.items() if e is not old]
+    b = box[old]
+    new = place(msp, outline(mould, handle), old.dxf.layer, b.center.x, b.extmax.y, hand == "right")
+    new.dxf.color, new.dxf.lineweight = old.dxf.color, old.dxf.lineweight
+    assert not any(bbox.extents([new]).has_overlap(o) for o in others), "it runs into another piece"
+    msp.delete_entity(old)
+    doc.saveas(out)
+
+
 def card(mould, handle, out):
     doc = ezdxf.new("R2018", setup=False)
     doc.header["$INSUNITS"] = 1
@@ -64,4 +84,4 @@ if __name__ == "__main__":
     cmd, *args = sys.argv[1:]
     if Path(args[-1]).exists():
         sys.exit(f"{args[-1]} exists, not overwriting")
-    {"sheet": sheet, "card": card}[cmd](*args)
+    {"sheet": sheet, "replace": replace, "card": card}[cmd](*args)

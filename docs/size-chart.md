@@ -1,6 +1,6 @@
 # Size chart
 
-Every current piece, measured from the DXFs on 2026-12-24. Width × height of the cut line, with the piece standing upright as in [`../images/`](../images/). Left and right hands are the same size.
+Every current piece, measured from the DXFs on 2026-12-25. Width × height of the cut line, with the piece standing upright as in [`../images/`](../images/). Left and right hands are the same size.
 
 These are the **cutting-machine sizes**, which are also the sizes of the prints in [`../print/`](../print/). On the 14 oz, the pieces on the regular-printer sheet are smaller.
 
@@ -45,9 +45,10 @@ The Thumb and Chone thumb are left out: they're drawn at different angles in the
 | --- | --- | --- |
 | 14 oz palm | 167.4 × 288.6 | 6.59 × 11.36 |
 | 14 oz thumb | 105.5 × 171.4 | 4.16 × 6.75 |
+| 14 oz mould 1 | 286.3 × 315.6 | 11.27 × 12.43 |
 | 16 oz palm | 172.1 × 284.7 | 6.77 × 11.21 |
 | 16 oz thumb | 96.2 × 192.5 | 3.79 × 7.58 |
-| 16 oz mould 1 | 301.4 × 316.6 | 11.87 × 12.47 |
+| 16 oz mould 1 | 311.5 × 321.7 | 12.26 × 12.66 |
 
 ## Foam moulds
 
@@ -58,7 +59,7 @@ Sized to go with the cutting-machine leather. The 16 oz has only Mould 1.
 | 14 oz Mould 1 | 286.3 × 315.6 | 11.27 × 12.43 |
 | 14 oz Mould 2 | 241.2 × 299.5 | 9.50 × 11.79 |
 | 14 oz Cuff Mould | 140.7 × 109.6 | 5.54 × 4.31 |
-| 16 oz Mould 1 | 301.4 × 316.6 | 11.87 × 12.47 |
+| 16 oz Mould 1 | 311.5 × 321.7 | 12.26 × 12.66 |
 
 ## Remaking this chart
 

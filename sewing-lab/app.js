@@ -395,4 +395,10 @@ addEventListener('keydown', e => { const typing = e.target.matches?.('input[type
 new ResizeObserver(() => { const b = $('view').parentElement; cam.aspect = b.clientWidth / Math.max(1, b.clientHeight); cam.updateProjectionMatrix(); R.setSize(b.clientWidth, b.clientHeight, false); redraw = true; }).observe($('view').parentElement); new ResizeObserver(() => fitBoard()).observe(board.parentElement);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawBoard);
 window.lab = { get sim() { return sim; }, get state() { return S; }, get glove() { return G; }, get running() { return running; }, slots: () => slots, toS, mapOf, pathOf, pen };
+// ?setup=name in the address opens sewing-lab/setups/name.json, once: Undo goes back to what was there, and a reload keeps what you do next
+const wanted = new URLSearchParams(location.search).get('setup');
+if (wanted) {
+  try { if (!/^[\w-]+$/.test(wanted)) throw new Error('that isn\'t a setup\'s name'); const { app, ...s } = JSON.parse(await getText(`sewing-lab/setups/${wanted}.json`)); if (app !== 'sewing-lab' || !valid(s)) throw new Error('it isn\'t a Sewing Lab file'); remember(); S = s; save(); history.replaceState(null, '', location.pathname); }
+  catch (x) { setTimeout(() => toast(`Couldn't open the setup ${wanted}: ${x.message}.`), 1500); }
+}
 look('palm'); openGlove(); frame();

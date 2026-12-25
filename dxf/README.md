@@ -13,7 +13,7 @@ dxf/
       cutting-machine/items/<piece>.dxf                      one piece per file
     right/        the same, for the right hand
     latest/       copies of the sheets and mats above, in one folder
-    cardboard_patterns/palm-cardboard-pattern.dxf            palm marking card, left hand (also thumb; 16 oz: mould-1)
+    cardboard_patterns/palm-cardboard-pattern.dxf            palm marking card, left hand (also thumb and mould-1)
 ```
 
 - Every older and working DXF of both sizes is in `../archives/dxf/`, which is gitignored (only on the computer it was made on).

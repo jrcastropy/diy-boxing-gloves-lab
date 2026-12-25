@@ -8,7 +8,7 @@ For each size, in images/<size>/:
                                 of its thumb crotch is on the palm's upper notch corner
 - full-layout.png               the whole left-hand regular-printer sheet
 - colours/<hand>-<colour>.png   each cutting-machine mat, both hands
-- cardboard/<palm|thumb>.png    the cardboard patterns (16 oz: mould-1 too)
+- cardboard/<card>.png          the cardboard patterns: palm, thumb and mould-1
 and images/14oz-vs-16oz.png, both sizes over each other.
 
 Redraws (overwrites) the images. Run it again after the current DXFs change.
@@ -38,7 +38,7 @@ from thumb_stitched_3d import mm, rot
 
 # degrees each piece or card is turned from its place on the mat, so it stands upright
 TURN = {"14oz": {"palm": 180}, "16oz": {"palm": 90, "cuff": 90, "inside-thumb": -90}}
-CARD_TURN = {"14oz": {"palm": 180, "thumb": 0}, "16oz": {"palm": 0, "thumb": -90, "mould-1": 0}}
+CARD_TURN = {"14oz": {"palm": 180, "thumb": 0, "mould-1": 0}, "16oz": {"palm": 0, "thumb": -90, "mould-1": 0}}
 STRIP16 = 5.05  # mm, the 16 oz join strip
 COLOURS = {"14oz": ("chone-body", "chone-thumb-and-cuff", "palm"), "16oz": ("chone", "palm")}
 

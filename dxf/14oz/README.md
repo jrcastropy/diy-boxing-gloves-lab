@@ -18,6 +18,7 @@ dxf/14oz/
   cardboard_patterns/
     palm-cardboard-pattern.dxf    cardboard marking template for the Front Palm, left hand
     thumb-cardboard-pattern.dxf   cardboard marking template for the Thumb, left hand
+    mould-1-cardboard-pattern.dxf  the outline of foam Mould 1, left hand
   foam_moulds/
     left-foam-moulds.dxf  right-foam-moulds.dxf    Mould 1, Mould 2 and Cuff Mould, to go with the cutting-machine leather
 ```
@@ -80,6 +81,10 @@ The Front Palm's outer cut line, the same as `items/palm.dxf`, with slots 2.04 m
 - centre line: 1.9 cm long, through the top hole.
 
 Only 1.2 mm of card is left between the bottom grip row and the three holes below it. Made by `../../scripts/palm_card_lines.py`.
+
+### `mould-1-cardboard-pattern.dxf`
+
+The outline of foam Mould 1, 286.3 × 315.6 mm, to draw round on the foam. No slots or holes. The same outline as Mould 1 in `foam_moulds/left-foam-moulds.dxf`: remake it if that changes. Made by `../../scripts/add_mould_16oz.py card`.
 
 ### `thumb-cardboard-pattern.dxf`
 
