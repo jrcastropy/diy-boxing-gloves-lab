@@ -13,7 +13,7 @@ All are for the left hand. There are no right-hand prints yet. The leather piece
 | `chone-cuff.pdf` | `cuff.pdf` | 1 |
 | `thumb-strap.pdf` | `thumb-strap.pdf` | 1 |
 | `finger-pad.pdf` | `finger-pad.pdf` | 1 |
-| `mould-1.pdf` (3 pages), `mould-2.pdf` (2), `cuff-mould.pdf` (1): the foam moulds | `mould-1.pdf` (3 pages): foam Mould 1 only | |
+| `mould-1.pdf` (3 pages), `mould-2.pdf` (2), `cuff-mould.pdf` (1): the foam moulds | `mould-1.pdf` (3 pages), `cuff-mould.pdf` (1): the foam moulds | |
 
 The palm and thumb are printed from the cardboard patterns, which have the same outline as the leather pieces.
 

@@ -7,14 +7,20 @@ export const GLOVES = {
   '14oz': {
     pieces: { 'chone-body': 'Chone', 'chone-thumb': 'Chone thumb', 'chone-cuff': 'Cuff', palm: 'Palm', thumb: 'Thumb' },
     front: ['palm', 'thumb'], mould: { file: 'dxf/14oz/foam_moulds/right-foam-moulds.dxf', handle: '320' }, // thumb on the left, as the sums want it,
+    cuff: 'chone-cuff', cuffMould: { file: 'dxf/14oz/foam_moulds/cuff-mould.dxf', flip: true },
   },
   '16oz': {
     pieces: { chone: 'Chone', 'outside-thumb': 'Chone thumb', cuff: 'Cuff', palm: 'Palm', 'inside-thumb': 'Thumb' },
     front: ['palm', 'inside-thumb'], mould: { file: 'dxf/16oz/cardboard_patterns/mould-1-cardboard-pattern.dxf', flip: true }, // drawn for the left hand, thumb on the right,
+    cuff: 'cuff', cuffMould: { file: 'dxf/16oz/foam_moulds/cuff-mould.dxf', flip: true, before: 523 },
   },
 };
 // Mould 1's outline as the sums want it, thumb on the left: { pts, mir }, mir as for the leather pieces (app.js).
 export function mouldOutline(pts, { flip }) { if (!flip) return { pts, mir: null }; const x = pts.map(q => q[0]), mir = Math.min(...x) + Math.max(...x); return { pts: pts.map(q => [mir - q[0], q[1]]), mir }; }
+// Where the Cuff Mould lies: upright like its file, its top corner on the thumb side 5 mm in from the Cuff's.
+export function cuffMouldPlace(mould, cuff, f) {
+  let x = Infinity, y = -Infinity; for (const p of cuff.pts) { const q = f(p); x = Math.min(x, q[0]); y = Math.max(y, q[1]); } const b = mould.box, dx = x + 5 - b[0], dy = y - 5 - b[3]; return ([u, v]) => [u + dx, v + dy];
+}
 export const itemFile = (size, hand, key) => `dxf/${size}/${hand}/cutting-machine/items/${key}.dxf`;
 
 // The joins: [piece, first end, last end], anticlockwise. An end is a corner's place on the left-hand item file (mm) and

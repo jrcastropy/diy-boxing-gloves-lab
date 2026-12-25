@@ -80,12 +80,14 @@ These are the **cutting-machine sizes**, which are also the sizes of the prints 
     for oz in got:
         for c in CARD_TURN[oz]:
             out.append(f"| {oz[:2]} oz {c.replace('-', ' ')} | {cells(measure(f'dxf/{oz}/cardboard_patterns/{c}-cardboard-pattern.dxf', CARD_TURN[oz][c]))} |")
-    out += ["\n## Foam moulds\n", "Sized to go with the cutting-machine leather. The 16 oz has only Mould 1.\n"]
+    out += ["\n## Foam moulds\n", "Sized to go with the cutting-machine leather. The 14 oz `cuff-mould.dxf` is the Cuff's outline moved in 5 mm all round. The 16 oz one's top edge is as long as Mould 1's bottom edge.\n"]
     db = ezdxf.readfile(MOULDS).entitydb
     out += ["| Mould | mm | inches |", "| --- | --- | --- |"]
     for n in ("Mould 1", "Mould 2", "Cuff Mould"):
-        out.append(f"| 14 oz {n} | {cells(size([[(x * MM, y * MM) for x, y in poly(db[PIECES[n][0]])]]))} |")
+        label = "Cuff Mould, older one in `left-foam-moulds.dxf`" if n == "Cuff Mould" else n
+        out.append(f"| 14 oz {label} | {cells(size([[(x * MM, y * MM) for x, y in poly(db[PIECES[n][0]])]]))} |")
     out.append(f"| 16 oz Mould 1 | {cells(measure('dxf/16oz/cardboard_patterns/mould-1-cardboard-pattern.dxf'))} |")
+    out += [f"| {oz[:2]} oz Cuff Mould, `cuff-mould.dxf` | {cells(measure(f'dxf/{oz}/foam_moulds/cuff-mould.dxf'))} |" for oz in got]
     out += ["\n## Remaking this chart\n", "After the current DXFs change, from the repo's root:\n", "```",
             "uv run --with ezdxf --with shapely --with matplotlib python scripts/make_size_chart.py", "```", ""]
     Path("docs/size-chart.md").write_text("\n".join(out))

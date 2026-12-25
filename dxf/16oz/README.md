@@ -18,6 +18,9 @@ dxf/16oz/
     palm-cardboard-pattern.dxf    cardboard marking template for the Palm, left hand
     thumb-cardboard-pattern.dxf   the same for the Inside Thumb
     mould-1-cardboard-pattern.dxf  the outline of foam Mould 1, left hand
+    cuff-mould-cardboard-pattern.dxf  the outline of the foam Cuff Mould, left hand
+  foam_moulds/
+    cuff-mould.dxf                foam Cuff Mould, left hand: top edge 136.8 mm, the same as Mould 1's bottom edge; 87 mm high; its right side follows the Palm's, 5 mm in. Made by `../../scripts/cuff_mould_16oz.py`
 ```
 
 ## Sizes
@@ -39,7 +42,7 @@ Each hand is laid out like the 14 oz: the palm's thumb notch is on the same side
 
 ## Regular printer: `<hand>/regular-printer/<hand>-regular-printer.dxf`
 
-The full sheet for one hand: every piece (Palm, Cuff, Chone, Outside Thumb, Inside Thumb, Thumb Panel, Chone Lining, Palm Lining, Thumb Lining, foam Mould 1) with inner lines, holes and lettering.
+The full sheet for one hand: every piece (Palm, Cuff, Chone, Outside Thumb, Inside Thumb, Thumb Panel, Chone Lining, Palm Lining, Thumb Lining, foam Mould 1, foam Cuff Mould) with inner lines, holes and lettering.
 
 The left hand's leather pieces are the mirror of the right's.
 
@@ -87,7 +90,11 @@ The outline of `items/inside-thumb.dxf`, the Thumb's 2 holes, and three 10 mm sl
 
 The outline of foam Mould 1, 315.6 × 326.0 mm, to draw round on the foam. No slots or holes. It is wider than the 12" mat, so cut it by hand from the print, `../../print/16oz/mould-1.pdf`. Made by `../../scripts/add_mould_16oz.py`.
 
-Mould 1 is the only 16 oz foam mould. It isn't in the cutting-machine files.
+### `cuff-mould-cardboard-pattern.dxf`
+
+The outline of the foam Cuff Mould, 136.8 × 87.0 mm, to draw round on the foam. No slots or holes. A copy of `foam_moulds/cuff-mould.dxf`: copy it again if that changes. Print: `../../print/16oz/cuff-mould.pdf`.
+
+There is no 16 oz Mould 2. Mould 1 isn't in the cutting-machine files.
 
 ## `latest/`
 

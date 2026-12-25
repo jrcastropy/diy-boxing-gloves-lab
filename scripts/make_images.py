@@ -2,13 +2,14 @@
 
 For each size, in images/<size>/:
 - items/<piece>.png             each leather piece on its own, left hand, as cut (cutting machine)
+- items/<mould>.png             each foam mould on its own, left hand: mould-1 and cuff-mould, and the 14 oz mould-2
 - palm-over-chone-with-cuff.png the palm over the joined Chone, Chone thumb and Cuff, left hand
 - chone-body-thumb-and-cuff.png the joined Chone, Chone thumb and Cuff without the palm, left hand
 - mould-1-palm-over-chone.png   foam Mould 1 between the joined back and the palm, left hand, only moved: the bottom
                                 of its thumb crotch is on the palm's upper notch corner
 - full-layout.png               the whole left-hand regular-printer sheet
 - colours/<hand>-<colour>.png   each cutting-machine mat, both hands
-- cardboard/<card>.png          the cardboard patterns: palm, thumb and mould-1
+- cardboard/<card>.png          the cardboard patterns: palm, thumb and mould-1, and the 16 oz cuff-mould
 and images/14oz-vs-16oz.png, both sizes over each other.
 
 Redraws (overwrites) the images. Run it again after the current DXFs change.
@@ -34,11 +35,18 @@ from shapely.geometry import Polygon
 import render_mat
 from compare_palm_over_chone import CUR, STRIP, glove14, layers, longest, move, thumb_alone
 from leather_cut import PIECE_COLOURS
+from print_tiled import PIECES
 from thumb_stitched_3d import mm, rot
 
 # degrees each left-hand piece or card is turned from its place on the mat, so it stands upright
-TURN = {"14oz": {"palm": 180}, "16oz": {"cuff": 90, "outside-thumb": -1}}
-CARD_TURN = {"14oz": {"palm": 180, "thumb": 0, "mould-1": 0}, "16oz": {"palm": 0, "thumb": -90, "mould-1": 0}}
+TURN = {"14oz": {"palm": 180, "mould-2": 180}, "16oz": {"cuff": 90, "outside-thumb": -1}}
+CARD_TURN = {"14oz": {"palm": 180, "thumb": 0, "mould-1": 0}, "16oz": {"palm": 0, "thumb": -90, "mould-1": 0, "cuff-mould": 0}}
+# foam moulds drawn in items/: name -> file, and its handle where the file holds more than one mould
+FOAMS = {"14oz": {"mould-1": ("foam_moulds/left-foam-moulds.dxf", PIECES["Mould 1"][0]),
+                  "mould-2": ("foam_moulds/left-foam-moulds.dxf", PIECES["Mould 2"][0]),
+                  "cuff-mould": ("foam_moulds/cuff-mould.dxf", None)},
+         "16oz": {"mould-1": ("cardboard_patterns/mould-1-cardboard-pattern.dxf", None),
+                  "cuff-mould": ("foam_moulds/cuff-mould.dxf", None)}}
 STRIP16 = 5.12  # mm, the 16 oz join strip
 COLOURS = {"14oz": ("chone-body", "chone-thumb-and-cuff", "palm"), "16oz": ("chone", "palm")}
 
@@ -63,16 +71,22 @@ def closed(p):
     return zip(*(p + p[:1]))
 
 
-def item(src, out, turn):
-    (e,) = ezdxf.readfile(src).modelspace()
+def item(src, out, turn=0, handle=None, colour=None):
+    doc = ezdxf.readfile(src)
+    (e,) = [doc.entitydb[handle]] if handle else doc.modelspace()
     p = rot(mm(e), math.radians(turn))
-    colour = PIECE_COLOURS[e.dxf.layer]
+    colour = colour or PIECE_COLOURS[e.dxf.layer]
     fig, ax = canvas([p], 14)
     ax.fill(*closed(p), color=colour, alpha=0.15, lw=0)
     ax.plot(*closed(p), color=colour, lw=2)
     x0, y0, x1, y1 = Polygon(p).bounds
     ax.text((x0 + x1) / 2, y0 - 7, f"{x1 - x0:.1f} × {y1 - y0:.1f} mm", ha="center", va="center", fontsize=11, color="#333")
     fig.savefig(out, dpi=120, facecolor="white")
+
+
+def foams(size):
+    for name, (f, handle) in FOAMS[size].items():
+        item(Path("dxf") / size / f, Path("images") / size / "items" / f"{name}.png", TURN[size].get(name, 0), handle, colour="#a67c14")
 
 
 def glove16():
@@ -248,6 +262,7 @@ def main(*sizes):
             (out / d).mkdir(parents=True, exist_ok=True)
         for f in sorted((src / "left/cutting-machine/items").glob("*.dxf")):
             item(f, out / "items" / f"{f.stem}.png", TURN[size].get(f.stem, 0))
+        foams(size)
         overlay(size, out / "palm-over-chone-with-cuff.png")
         back(size, out / "chone-body-thumb-and-cuff.png")
         mould(size, out / "mould-1-palm-over-chone.png")

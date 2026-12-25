@@ -23,7 +23,7 @@ It reads the cutting-machine pieces in `dxf/<size>/<hand>/cutting-machine/items/
 
 If two pieces come together twisted, use **Reverse direction**. **Usual seams** brings back the ready-made ones. Their gathers start 90 mm above the Cuff on the lace side: that's a guess, so move it to match the real glove.
 
-**Edit pattern tab:** the Chone Fit Lab's pen tool, for every leather piece and Mould 1.
+**Edit pattern tab:** the Chone Fit Lab's pen tool, for every leather piece, Mould 1 and the Cuff Mould.
 **Draw a line** is the quick way, like the pen tool in Illustrator:
 1. Choose a piece and click its outline where the new line starts.
 2. Click for a straight line, or click and drag for a curve, as many times as you need. A curve pulled nearly along the outline snaps to it, so it joins without a kink.
@@ -34,13 +34,15 @@ The points and handles stay after you finish: click a point to see its handles, 
 A corner in the replaced part moves to the nearest sharp point of your line, so its seams still end at it.
 
 **Move points** is for small changes:
-1. Click the outline to add points. Adding points doesn't change the shape. With a point either side, the rest of the outline stays still. Each piece lies in its place on the glove, as in the Mould tab, with the other pieces dashed behind it (Mould 1 in gold).
+1. Click the outline to add points. Adding points doesn't change the shape. With a point either side, the rest of the outline stays still. Each piece lies in its place on the glove, as in the Mould tab, with the other pieces dashed behind it (the foam moulds in gold).
 2. Drag a point, one of its handles, or the line between two points. **Make corner** (or ⌥/⌘-click the point) lets its two handles move separately.
 3. The panel shows the size in mm and what the edit does to that piece's seams.
 
 **Delete point** puts the DXF's outline back between the points either side. **Reset this piece** undoes the whole edit. An edit applies to both hands of that size. Pattern files are never changed: **Save as DXF** downloads a new file, for the hand on screen, with the parts you didn't touch exactly as they were. Seams stay on the same spots of the leather. If a piece's DXF changes later, its edit is no longer used, and a message says so.
 
-**Colors** (Edit pattern) work on every leather, not on Mould 1. They only change how the glove looks, straight away and without **Recreate**: the pattern, the seams and the saved DXFs stay the same.
+**Cuff Mould** (Edit pattern) is `dxf/<size>/foam_moulds/cuff-mould.dxf`, drawn 5 mm in from the Cuff's top and thumb side. **Save as DXF** gives its flat outline, in inches, for the hand on screen.
+
+**Colors** (Edit pattern) work on every leather, not on the foam moulds. They only change how the glove looks, straight away and without **Recreate**: the pattern, the seams and the saved DXFs stay the same.
 1. Choose a piece and click its color button, such as **Chone color**, to change the whole piece.
 2. For two or more colors in one piece, choose **Draw color** and draw a line from edge to edge with the same pen as **Draw a line**. The smaller side gets a new color. Draw another line for a third color.
 3. Click an area, or its numbered button, to change its color.
@@ -51,6 +53,10 @@ Colors apply to both hands of that size and are kept with the setup. If you edit
 **Mould tab:** thickness, foam firmness (0 very soft, 20 usual, 100 hardly gives), length and width (with the size in mm beside each %), and bend lines (drag the ends, set angle and radius). Bend lines stay where they are when you edit any outline in Edit pattern; they only scale with the Length and Width sliders. **Edit outline** opens the mould in Edit pattern. **Save as DXF** gives the flat outline, in inches, for the hand on screen. **Use another DXF** takes a mould with its thumb on either side.
 
 **Position in the glove** (Mould tab) moves the mould up or down and sideways, up to 40 mm each way, with the sliders or by dragging it on the flat pattern. 0 is the usual place: the bottom of its thumb crotch on the palm's upper notch corner. The bend lines move with it; the leather, the seams and the saved DXF don't. Press **Recreate** to sew the glove round it there. This only sets where sewing starts. Nothing holds the foam in place, so the leather slides back round it as the seams close, and most of the move is lost: 20 mm up or down ends up as 0 to 5 mm, and 20 mm sideways as 2 mm or less. **Find the biggest that fits** uses the position you set, and **Reset mould** puts it back.
+
+**Turning a mould** (Mould tab): drag the round handle on the flat pattern, past the fingertips on Mould 1 and past the wrist on the Cuff Mould, or use **Turn**, up to 45° each way. It turns about its middle, and Mould 1's bend lines turn with it. The saved DXF stays straight. Press **Recreate** after.
+
+**Cuff Mould** (bottom of the Mould tab) is a second piece of foam inside the cuff. **In the glove** takes it in or out, **Thickness** sets how thick it is (25.4 mm to start with, like Mould 1), the two position sliders or dragging it on the flat pattern move it up to 40 mm each way, and **Edit outline** opens it in Edit pattern. **Reset Cuff Mould** puts its place, thickness and outline back. It's as firm as Mould 1. Press **Recreate** after a change.
 
 **Find the biggest that fits** (Mould tab) suggests the largest thickness, length and width together, in about a minute. It keeps your mould's proportions, firmness, bends and outline, scales it as far as the seams still close, then raises each size until none can go further. **Use this size** applies it. It uses the same rule as the "too big" message, so it's no more exact than that.
 
@@ -82,7 +88,8 @@ Each hand uses its own DXFs. On the flat pattern every piece faces the way its f
 - **"Too big" is a rough guide.** Even thin foam leaves seams 3 to 4 mm open here, mostly where four pieces meet at the thumb crotch, so close calls can go either way. It also depends on how soft the foam is, which is a guess here.
 - **The foam's softness** is the **Foam firmness** slider. It's a scale of its own, not kg/m³ and not matched to real foam yet.
 - **Leather** ends up 1 to 2% over its length on average, from the triangles. It isn't meant to stretch.
-- **Left out:** Mould 2, the Cuff Mould, linings, the thumb strap and the hand. The wrist is held open instead.
+- **The Cuff Mould** starts flat against the Cuff, or behind Mould 1 where the two overlap. Nothing holds it: the leather and Mould 1 push it about.
+- **Left out:** Mould 2, linings, the thumb strap and the hand. The wrist is held open instead.
 - The foam's edges are rounded, not cut square.
 
 Test: `scripts/test_sewing.mjs`, see [`../scripts/README.md`](../scripts/README.md).

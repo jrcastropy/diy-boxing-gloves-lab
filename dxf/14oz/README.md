@@ -20,7 +20,8 @@ dxf/14oz/
     thumb-cardboard-pattern.dxf   cardboard marking template for the Thumb, left hand
     mould-1-cardboard-pattern.dxf  the outline of foam Mould 1, left hand
   foam_moulds/
-    left-foam-moulds.dxf  right-foam-moulds.dxf    Mould 1, Mould 2 and Cuff Mould, to go with the cutting-machine leather
+    left-foam-moulds.dxf  right-foam-moulds.dxf    Mould 1, Mould 2 and an older Cuff Mould, to go with the cutting-machine leather
+    cuff-mould.dxf    Cuff Mould patterned on the Cuff, left hand: its outline moved in 5 mm all round, 152.4 × 108.3 mm
 ```
 
 The 16 oz glove has the same layout in [`../16oz/`](../16oz/README.md). Older and working DXFs of both are in `../../archives/dxf/`.

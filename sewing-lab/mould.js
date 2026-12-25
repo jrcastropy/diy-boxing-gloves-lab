@@ -39,23 +39,28 @@ export function shapeOutline(base, spec) {
 export const bendBox = (base, spec) => base.box.map((v, i) => base.pivot[i % 2] + (v - base.pivot[i % 2]) * ((i % 2 ? spec.length : spec.width) ?? 100) / 100);
 export const toMM = (box, [fx, fy]) => [box[0] + fx * (box[2] - box[0]), box[1] + fy * (box[3] - box[1])];
 export const toFrac = (box, [x, y]) => [(x - box[0]) / (box[2] - box[0]), (y - box[1]) / (box[3] - box[1])];
+// Turning a foam in the glove, about the middle of its box, anticlockwise in degrees. Only its place changes, not its pattern.
+export function turner(box, deg = 0) {
+  const x = (box[0] + box[2]) / 2, y = (box[1] + box[3]) / 2, c = Math.cos(deg * RAD), s = Math.sin(deg * RAD), by = s => q => [x + c * (q[0] - x) - s * (q[1] - y), y + s * (q[0] - x) + c * (q[1] - y)];
+  return deg ? { to: by(s), from: by(-s) } : { to: q => q, from: q => q };
+}
 export const USUAL_BENDS = [ // Mould 1 as bent in the Chone Fit Lab; positive curls towards the palm
   { name: 'Thumb', a: [.349, .406], b: [.51, -.101], angle: 117, radius: 5 },
   { name: 'Fingers', a: [.32, .458], b: [1.122, .413], angle: 148, radius: 38 },
 ];
 const STILL = [.68, .22]; // the spot that never moves: the middle of the back of the hand
 
-// box: from bendBox; without it, the outline's own
-export function createMould(Delaunator, outline, thick, bends, box = null) {
-  const P = makePiece(outline), B = box || P.box, half = thick / 2, ring = insetLine(P, [0, P.L], half, true).pts;
+// box: from bendBox; without it, the outline's own. turn: degrees, the outline and its bends together
+export function createMould(Delaunator, outline, thick, bends, box = null, turn = 0) {
+  const B = box || makePiece(outline).box, face = turner(B, turn).to, P = makePiece(outline.map(face)), half = thick / 2, ring = insetLine(P, [0, P.L], half, true).pts;
   if (ring.length < 20) throw new Error('the mould is too narrow for this thickness');
   const M = makePiece(ring), mesh = meshPiece(Delaunator, M, 7, [], []), n = mesh.v.length, T = mesh.tris;
-  const still = toMM(B, STILL), adj = Array.from({ length: n }, () => new Set());
+  const still = face(toMM(B, STILL)), adj = Array.from({ length: n }, () => new Set());
   for (let i = 0; i < T.length; i += 3) for (let j = 0; j < 3; j++) { const a = T[i + j], b = T[i + (j + 1) % 3]; adj[a].add(b); adj[b].add(a); }
   let home = 0; mesh.v.forEach((q, i) => { if (hyp(q[0] - still[0], q[1] - still[1]) < hyp(mesh.v[home][0] - still[0], mesh.v[home][1] - still[1])) home = i; });
   // which points each line moves: everything past it, within the cut it makes across the mould
   const lines = bends.map(b => {
-    const a = toMM(B, b.a), e = toMM(B, b.b), L = hyp(e[0] - a[0], e[1] - a[1]) || 1, ux = (e[0] - a[0]) / L, uy = (e[1] - a[1]) / L;
+    const a = face(toMM(B, b.a)), e = face(toMM(B, b.b)), L = hyp(e[0] - a[0], e[1] - a[1]) || 1, ux = (e[0] - a[0]) / L, uy = (e[1] - a[1]) / L;
     let nx = -uy, ny = ux; if ((still[0] - a[0]) * nx + (still[1] - a[1]) * ny > 0) { nx = -nx; ny = -ny; }
     const D = mesh.v.map(q => (q[0] - a[0]) * nx + (q[1] - a[1]) * ny), t = mesh.v.map(q => (q[0] - a[0]) * ux + (q[1] - a[1]) * uy), ts = [];
     for (let k = 0; k < mesh.ring; k++) { const j = (k + 1) % mesh.ring; if ((D[k] > 0) !== (D[j] > 0)) ts.push(t[k] + (t[j] - t[k]) * D[k] / (D[k] - D[j])); }
@@ -135,6 +140,38 @@ export function createSoft(mould, firm = FIRM) {
     },
   };
   return soft;
+}
+
+// ------------------------------------------------------------------ a loose piece of foam: the Cuff Mould
+/* Flat, and free to move and turn as a whole. Its own shape stays put in its
+   own frame; turn (3 x 3, by rows) and spot place that frame in the glove, turned about its middle o. */
+export function createLoose(Delaunator, { outline, thick, firm }) {
+  const mould = createMould(Delaunator, outline, thick, []), soft = createSoft(mould, firm), grid = createGrid(3, thick / 2 + 12), Z = mould.pos, n = Z.length / 3, o = [0, 0, 0], sh = [0, 0, 0], I = [0, 0, 0];
+  for (let i = 0; i < n * 3; i++) o[i % 3] += Z[i] / n;
+  for (let i = 0; i < n * 3; i += 3) { const x = Z[i] - o[0], y = Z[i + 1] - o[1]; I[0] += y * y; I[1] += x * x; I[2] += x * x + y * y; }
+  grid.build(Z, mould.tris); soft.rest(); let R = [1, 0, 0, 0, 1, 0, 0, 0, 1], W = [...o];
+  const self = {
+    mould, soft, tri: -1, get turn() { return R; }, get spot() { return W; }, middle: o,
+    start(z) { R = [1, 0, 0, 0, 1, 0, 0, 0, 1]; W = [o[0], o[1], z]; soft.clear(); },
+    out(x, y, z, a) { x -= o[0]; y -= o[1]; z -= o[2]; for (let j = 0; j < 3; j++) a[j] = R[j * 3] * x + R[j * 3 + 1] * y + R[j * 3 + 2] * z + W[j]; return a; }, // its own frame -> the glove's
+    turnOut(g, a) { const [x, y, z] = g; for (let j = 0; j < 3; j++) a[j] = R[j * 3] * x + R[j * 3 + 1] * y + R[j * 3 + 2] * z; return a; },
+    turnIn(g, a) { const [x, y, z] = g; for (let j = 0; j < 3; j++) a[j] = R[j] * x + R[3 + j] * y + R[6 + j] * z; return a; },
+    at(x, y, z, g) { // distance to its middle sheet from a spot in the glove, and the way out in its own frame
+      x -= W[0]; y -= W[1]; z -= W[2]; const a = R[0] * x + R[3] * y + R[6] * z + o[0], b = R[1] * x + R[4] * y + R[7] * z + o[1], c = R[2] * x + R[5] * y + R[8] * z + o[2];
+      self.tri = grid.nearest(a, b, c); if (self.tri < 0) return Infinity; soft.shift(self.tri, sh); return grid.sample(a - sh[0], b - sh[1], c - sh[2], g);
+    },
+    carry() { // once a picture frame: the part of the push that moves or turns the whole piece does so, the rest stays as bending
+      const m = soft.move, d = [0, 0, 0], w = [0, 0, 0]; for (let i = 0; i < n * 3; i++) d[i % 3] += m[i] / n;
+      for (let i = 0; i < n * 3; i += 3) { const x = Z[i] - o[0], y = Z[i + 1] - o[1]; w[0] += y * m[i + 2]; w[1] -= x * m[i + 2]; w[2] += x * m[i + 1] - y * m[i]; }
+      for (let j = 0; j < 3; j++) { d[j] *= .5; w[j] *= .5 / I[j]; }
+      for (let i = 0; i < n * 3; i += 3) { const x = Z[i] - o[0], y = Z[i + 1] - o[1]; m[i] -= d[0] - w[2] * y; m[i + 1] -= d[1] + w[2] * x; m[i + 2] -= d[2] + w[0] * y - w[1] * x; }
+      const t = self.turnOut(d, [0, 0, 0]); W = W.map((v, j) => v + t[j]);
+      const S = [1, -w[2], w[1], w[2], 1, -w[0], -w[1], w[0], 1], M = R.map((_, i) => { const r = Math.floor(i / 3) * 3, c = i % 3; return R[r] * S[c] + R[r + 1] * S[3 + c] + R[r + 2] * S[6 + c]; });
+      let u = [M[0], M[3], M[6]], v = [M[1], M[4], M[7]]; const a = hyp(...u); u = u.map(x => x / a); const k = u[0] * v[0] + u[1] * v[1] + u[2] * v[2]; v = v.map((x, j) => x - k * u[j]); const b = hyp(...v); v = v.map(x => x / b);
+      R = [u[0], v[0], u[1] * v[2] - u[2] * v[1], u[1], v[1], u[2] * v[0] - u[0] * v[2], u[2], v[2], u[0] * v[1] - u[1] * v[0]];
+    },
+  };
+  return self;
 }
 
 // ------------------------------------------------------------------ distance to the middle sheet
