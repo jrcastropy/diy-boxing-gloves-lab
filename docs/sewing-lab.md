@@ -40,6 +40,14 @@ A corner in the replaced part moves to the nearest sharp point of your line, so 
 
 **Delete point** puts the DXF's outline back between the points either side. **Reset this piece** undoes the whole edit. An edit applies to both hands of that size. Pattern files are never changed: **Save as DXF** downloads a new file, for the hand on screen, with the parts you didn't touch exactly as they were. Seams stay on the same spots of the leather. If a piece's DXF changes later, its edit is no longer used, and a message says so.
 
+**Colors** (Edit pattern) work on every leather, not on Mould 1. They only change how the glove looks, straight away and without **Recreate**: the pattern, the seams and the saved DXFs stay the same.
+1. Choose a piece and click its color button, such as **Chone color**, to change the whole piece.
+2. For two or more colors in one piece, choose **Draw color** and draw a line from edge to edge with the same pen as **Draw a line**. The smaller side gets a new color. Draw another line for a third color.
+3. Click an area, or its numbered button, to change its color.
+4. Click a line to choose it, then drag its points and handles. Its ends slide along the outline. ⌥-drag a point to pull a curve out of it. **Remove line** (or Delete) joins the two sides again, and **Reset colors** puts the piece's usual color back.
+
+Colors apply to both hands of that size and are kept with the setup. If you edit the outline, the lines move with the leather.
+
 **Mould tab:** thickness, foam firmness (0 very soft, 20 usual, 100 hardly gives), length and width (with the size in mm beside each %), and bend lines (drag the ends, set angle and radius). Bend lines stay where they are when you edit any outline in Edit pattern; they only scale with the Length and Width sliders. **Edit outline** opens the mould in Edit pattern. **Save as DXF** gives the flat outline, in inches, for the hand on screen. **Use another DXF** takes a mould with its thumb on either side.
 
 **Position in the glove** (Mould tab) moves the mould up or down and sideways, up to 40 mm each way, with the sliders or by dragging it on the flat pattern. 0 is the usual place: the bottom of its thumb crotch on the palm's upper notch corner. The bend lines move with it; the leather, the seams and the saved DXF don't. Press **Recreate** to sew the glove round it there. This only sets where sewing starts. Nothing holds the foam in place, so the leather slides back round it as the seams close, and most of the move is lost: 20 mm up or down ends up as 0 to 5 mm, and 20 mm sideways as 2 mm or less. **Find the biggest that fits** uses the position you set, and **Reset mould** puts it back.
@@ -54,6 +62,7 @@ If the leather can't close, a message says the mould is too big. **Save** and **
 | --- | --- |
 | `pattern.js` | Reads the DXFs, finds corners, measures edges and stitch lines, cuts pieces into 6 mm triangles |
 | `edit.js` | Edit pattern: the pen tool, and writing an edited outline back to a DXF |
+| `colours.js` | Draw color: the lines that split a leather into areas, and painting them |
 | `gloves.js` | The pieces, the usual seams, and where each piece starts around the mould |
 | `mould.js` | The mould's outline and bends, how the foam squashes and springs back, and the distance to it |
 | `sim.js` | The sewing |

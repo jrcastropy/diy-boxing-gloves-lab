@@ -41,14 +41,20 @@
     </div>
     <div id="editPane" hidden>
       <div class="chips" id="items" role="group" aria-label="Which piece to edit"></div>
-      <div class="seg wide" id="tool" role="group" aria-label="How to edit" style="margin-top:12px"><button data-v="draw">Draw a line</button><button data-v="points">Move points</button></div>
+      <div id="colours" role="group" aria-label="Leather colors"></div>
+      <datalist id="leathers"><option value="#f2f0ea">White</option><option value="#1c1c1e">Black</option><option value="#b9bcc0">Silver</option><option value="#c9a227">Gold</option><option value="#c8202f">Red</option><option value="#8f1f2b">Dark red</option><option value="#d9662b">Orange</option><option value="#1f8a4c">Green</option><option value="#1f4fa3">Blue</option><option value="#5b2a86">Purple</option><option value="#d96a9b">Pink</option><option value="#7a4a2b">Brown</option><option value="#d9c3a0">Tan</option></datalist>
+      <div class="seg wide" id="tool" role="group" aria-label="How to edit" style="margin-top:12px"><button data-v="draw">Draw a line</button><button data-v="points">Move points</button><button data-v="colour">Draw color</button></div>
       <p class="note" id="editMsg" role="status"></p>
+      <div id="colourTools" hidden><div class="row2"><button id="delLine">Remove line</button><button id="resetColours">Reset colors</button></div>
+      <p class="note">Colors are only for looking at the glove. The pattern, the seams and the DXFs stay the same.</p></div>
+      <div id="outlineTools">
       <div class="row2" id="pointTools"><button id="delPoint">Delete point</button><button id="corner">Make corner</button></div>
       <dl id="editSize"></dl>
       <label class="tick"><input type="checkbox" id="showOwn" checked> Show the DXF outline (dashed)</label>
       <div id="editSeams"><h2>Its seams, at the stitches</h2><ul id="editSeamList" class="plain"></ul></div>
       <div class="row2"><button id="itemDXF">Save as DXF</button><button id="resetItem">Reset this piece</button></div>
       <p class="note">Edits apply to both hands. Your pattern files aren't changed: Save as DXF downloads a new file.</p>
+      </div>
     </div>
     <div id="mouldPane" hidden>
       <h2>Mould 1</h2>

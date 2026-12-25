@@ -216,7 +216,7 @@ python scripts/mould_from_chone.py "archives/dxf/Laces Boxing 14OZ (1).dxf" "arc
 
 ## Testing the Sewing Lab
 
-`test_sewing.mjs` checks `sewing-lab/`: the thumb seam against the known lengths, the usual seams, Edit pattern, and that the glove closes round thin foam (10 mm) and doesn't round very thick foam (50 mm). It needs Node 18+ and the `delaunator` package, installed anywhere outside the repo. Run one size and foam thickness per terminal to finish sooner:
+`test_sewing.mjs` checks `sewing-lab/`: the thumb seam against the known lengths, the usual seams, Edit pattern, Draw color, and that the glove closes round thin foam (10 mm) and doesn't round very thick foam (50 mm). It needs Node 18+ and the `delaunator` package, installed anywhere outside the repo. Run one size and foam thickness per terminal to finish sooner:
 
 ```sh
 node scripts/test_sewing.mjs <folder>/node_modules/delaunator/index.js "" 6 14oz 10

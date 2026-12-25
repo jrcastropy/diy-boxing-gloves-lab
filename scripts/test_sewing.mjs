@@ -10,9 +10,9 @@ import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
 const root = fileURLToPath(new URL('..', import.meta.url)), tmp = mkdtempSync(join(tmpdir(), 'sewing-'));
 writeFileSync(join(tmp, 'package.json'), '{"type":"module"}'); // the repo has no package.json, so Node needs telling these are modules
-for (const f of ['pattern', 'gloves', 'mould', 'sim', 'edit']) copyFileSync(join(process.env.SEWING_DIR || join(root, 'sewing-lab'), f + '.js'), join(tmp, f + '.js'));
+for (const f of ['pattern', 'gloves', 'mould', 'sim', 'edit', 'colours']) copyFileSync(join(process.env.SEWING_DIR || join(root, 'sewing-lab'), f + '.js'), join(tmp, f + '.js'));
 const load = f => import(pathToFileURL(join(tmp, f + '.js')));
-const { readOutline, makePiece, measureSeam, at, nearestU, endU, EASE } = await load('pattern'), { GLOVES, itemFile, mouldOutline, usualSeams, layout } = await load('gloves'), { placeMould, shapeOutline, USUAL_BENDS } = await load('mould'), { createSim } = await load('sim'), pen = await load('edit');
+const { readOutline, makePiece, measureSeam, at, nearestU, endU, EASE } = await load('pattern'), { GLOVES, itemFile, mouldOutline, usualSeams, layout } = await load('gloves'), { placeMould, shapeOutline, USUAL_BENDS } = await load('mould'), { createSim } = await load('sim'), pen = await load('edit'), dye = await load('colours');
 const Delaunator = (await import(pathToFileURL(resolve(process.argv[2])))).default, secs = +(process.argv[4] || 6), thick = +(process.argv[6] || 10), firm = +(process.argv[7] || 20);
 let bad = 0; const shapes = {};
 const check = (good, text) => { if (!good) bad++; console.log(`${good ? 'ok  ' : 'FAIL'} ${text}`); };
@@ -42,6 +42,14 @@ for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (
     for (const s of [.03, .2, .45, .7, .9]) for (const gone of [.12, .3]) { const A = at(P, s * P.L), B = at(P, (s + gone) * P.L), mid = at(P, (s + gone / 2) * P.L), c = [(P.box[0] + P.box[2]) / 2, (P.box[1] + P.box[3]) / 2], l = Math.hypot(c[0] - mid[0], c[1] - mid[1]) || 1, M = mid.map((v, i) => v + (c[i] - v) / l * 6);
       for (const as of [[A, M, B], [B, M, A]]) { const p = pen.redraw(pen.freshPath(base), base, as.map(q => ({ q, h: null }))); if (!p) { ok = false; continue; } n++; const E = pen.editedPiece(p, base), fs = pen.chainOf(p).map(b => b.f), chain = fs[0][0] === 0 && fs.at(-1)[1] === 1 && fs.every((f, i) => f[1] >= f[0] && (!i || Math.abs(f[0] - fs[i - 1][1]) < 1e-9)), order = E.corners.every((u, i) => !i || u > E.corners[i - 1]), on = nearestU(E, M).d, back = makePiece(readOutline(pen.writeOutline(text, null, p, turn)).map(turn)); let d = 0; for (let u = 0; u < E.L; u += 5) d = Math.max(d, nearestU(back, at(E, u)).d); worst = Math.max(worst, on, d); ok &&= chain && order; } }
     check(ok && worst < .1, `${size} pen ${G.pieces[k]}: ${n} drawn lines, off by ${worst.toFixed(3)} mm at most`);
+  }
+  // Draw color: two lines across every leather make three areas, taking one away puts its colour back, and a line follows an edited outline
+  for (const k in pieces) {
+    const P = pieces[k], A = f => ({ q: at(P, f * P.L), h: null }), one = dye.addLine(P, { lines: [], areas: {} }, dye.makeLine(P, [A(.05), A(.45)]), '#111111', '#999999'), two = one && dye.addLine(P, one, dye.makeLine(P, [A(.55), A(.95)]), '#222222', '#999999'), cols = c => dye.split(P, c.lines).areas.map(a => dye.colourOf(c, a.key, '#999999')).sort().join(' ');
+    const base = pen.startFrom(pen.readCurves(readFileSync(join(root, itemFile(size, hand, k)), 'utf8')).map(c => c.map(q => k in mir ? [mir[k] - q[0], q[1]] : q)), P), path = pen.freshPath(base); for (const f of [.02, .05, .08]) pen.addPoint(path, pen.nearest(path.segs, at(P, f * P.L)));
+    const i = path.segs.reduce((b, _, j) => Math.hypot(...pen.pointAt(path, j).map((v, n) => v - A(.05).q[n])) < Math.hypot(...pen.pointAt(path, b).map((v, n) => v - A(.05).q[n])) ? j : b, 0), q = pen.pointAt(path, i), E = pen.editedPiece(pen.dragPoint(path, i)([q[0] + 5, q[1] + 3]), base), off = one ? nearestU(E, dye.placed(E, one.lines[0])[0].q).d : 9, moved = one ? Math.hypot(...dye.placed(E, one.lines[0])[0].q.map((v, n) => v - q[n] - [5, 3][n])) : 9;
+    const both = two && cols(two), undone = two && cols(dye.dropLine(P, two, 1, '#999999')), none = dye.addLine(P, { lines: [], areas: {} }, dye.makeLine(P, [A(.2), A(.2001)]), '#111111', '#999999');
+    check(both === '#111111 #222222 #999999' && undone === cols(one) && !none && dye.validColours(two) && off < .01 && moved < 1, `${size} colours ${G.pieces[k]}: ${both}; after an edit its line's end is ${moved.toFixed(2)} mm from its spot`);
   }
   const lay = layout(size, pieces), t = seams.find(s => s.id === 'thumb'), notch = lay[t.a.piece].f(at(pieces[t.a.piece], pieces[t.a.piece].corners[t.a.from.c]));
   const base = placeMould(mouldOutline(readOutline(readFileSync(join(root, G.mould.file), 'utf8'), G.mould.handle), G.mould).pts, notch), outline = shapeOutline(base, {});
