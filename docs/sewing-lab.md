@@ -31,7 +31,9 @@ It reads the cutting-machine pieces in `dxf/<size>/<hand>/cutting-machine/items/
 
 **Gather and ruffle limits**, under the seams, sets the minimum height (2 mm), maximum height (10 mm) and leather thickness (0.8 mm) every seam starts with, for both sizes. **Save all** keeps them.
 
-Gathers and ruffles are numbers only: the 3D glove doesn't show single folds, and sews both the same way. Changing a height doesn't need **Recreate**.
+The 3D glove shows the gathers or ruffles once the seams have closed, with the number, size and space worked out here. Changing a height, or switching between Gathered and Ruffled, shows at once and doesn't need **Recreate**. A seam with no height allowed, like the usual thumb seams, is shown smooth.
+
+**Neat folds**, above the 3D glove, turns this off and on. Off, the leather crumples by itself at the gathered and ruffled seams, as it did before. The two are sewn differently, so the glove is sewn again when you switch. **Save all** keeps the choice.
 
 If two pieces come together twisted, use **Reverse direction**. **Usual seams** brings back the ready-made ones. Their gathers start 90 mm above the Cuff on the lace side: that's a guess, so move it to match the real glove.
 
@@ -84,6 +86,7 @@ If the leather can't close, a message says the mould is too big. **Save all** ke
 | `colours.js` | Draw color: the lines that split a leather into areas, and painting them |
 | `gathers.js` | How many gathers fill a seam, how high they can be, and why a value is refused |
 | `ruffles.js` | How many ruffles a seam takes and the space between them |
+| `folds.js` | Draws the gathers and ruffles on the 3D glove |
 | `gloves.js` | The pieces, the usual seams, and where each piece starts around the mould |
 | `mould.js` | The mould's outline and bends, how the foam squashes and springs back, and the distance to it |
 | `sim.js` | The sewing |
@@ -92,7 +95,8 @@ If the leather can't close, a message says the mould is too big. **Save all** ke
 
 1. **Laying out.** The palm and Thumb go in front of the mould, the Chone, Chone thumb and Cuff behind it, good sides out. Mould 1 is placed as in `images/<size>/mould-1-palm-over-chone.png`. Leather past the foam's edge is wrapped round it, then leather and foam are bent together.
 2. **Sewing.** Straight seams close first, gathers after. Triangle sides keep their flat length and seams pull matching spots together. The foam is soft, like sofa foam: leather squashes it, more easily at first and hardly at all past 70% of its thickness, and pushes it out of shape. It springs back to the mould's own bends when the push is gone. Seams go round the foam's edge, not through it.
-3. **Too big.** A seam still more than 5 mm open on average (a bit more for tight gathers) counts as not closing.
+3. **Neat folds.** At a gathered or ruffled seam the leather is made to take up less length, as if the extra were already in small folds: as short as the other edge at the stitches, back to its full length 60 mm in. The folds are then drawn on it. The 60 mm is what looked right, not measured on a real glove.
+4. **Too big.** A seam still more than 5 mm open on average counts as not closing (a bit more for tight gathers with **Neat folds** off).
 
 Each hand uses its own DXFs. On the flat pattern every piece faces the way its file does, with the palm's notch on the same side as the Chone's thumb. For the sums, the pieces are mirrored where needed so the glove is always a left one.
 

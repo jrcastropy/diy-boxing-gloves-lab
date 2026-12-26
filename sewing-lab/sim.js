@@ -9,17 +9,20 @@ const hyp = Math.hypot;
 export const SEWN = 5; // seconds of sewing before judging whether the mould fits
 export const LEATHER = 1; // mm thick
 // How far a seam may be open on average, in mm, before the mould counts as too big for the leather. Even
-// with thin foam some seams stay 3 to 4 mm open here, mostly at the thumb crotch, so less than 5 says nothing. Ruffles are coarser
-// here than in real leather, so a gathered seam is allowed more, the tighter it's gathered.
-export const allowed = m => 5 + (m.even && m.ratio > 1.05 ? 2 * (m.ratio - 1) : 0);
+// with thin foam some seams stay 3 to 4 mm open here, mostly at the thumb crotch, so less than 5 says nothing. Without neat folds the
+// leather crumples more coarsely than in real life, so a gathered seam is allowed more, the tighter it's gathered.
+export const allowed = (m, neat = true) => 5 + (!neat && m.even && m.ratio > 1.05 ? 2 * (m.ratio - 1) : 0);
+export const isDrawn = (s, m) => drawnIn(s) && m.ratio > 1.05; // enough extra leather for folds
+const FOLDS = 60; // how far the folds of a drawn-in seam run into the piece, mm: what looks right, not measured
 const GRIP = .1; // how much foam holds back leather sliding over it
 const STIFF = .2; // how much leather resists being bent
 const TURN = 2.5; // degrees a bend may move at a time
 
 /* setup: { pieces: { key: piece }, seams, lay: from layout(), mould: { outline, thick, bends, box, firm, turn },
-   cuff: the Cuff Mould { outline, thick, firm } or null, h: mesh size in mm } */
+   cuff: the Cuff Mould { outline, thick, firm } or null, h: mesh size in mm,
+   neat: false to let the extra leather of a gathered or ruffled seam crumple by itself } */
 export function createSim(Delaunator, setup) {
-  const { pieces, lay, h = 6 } = setup, keys = Object.keys(pieces), parts = [], by = {};
+  const { pieces, lay, h = 6, neat = true } = setup, keys = Object.keys(pieces), parts = [], by = {};
   const live = setup.seams.map((s, id) => ({ s, id, m: measureSeam(pieces, s) })).filter(x => !x.m.bad);
   const glue = setup.cuff && glueCuff(setup.mould.outline.map(turner(setup.mould.box || makePiece(setup.mould.outline).box, setup.mould.turn).to), setup.cuff.outline);
   const mould = createMould(Delaunator, setup.mould.outline, setup.mould.thick, setup.mould.bends, setup.mould.box, setup.mould.turn, glue && { ...glue, side: -1 });
@@ -69,7 +72,18 @@ export function createSim(Delaunator, setup) {
       if (e.length === 4 && !crease) B.push([M.start + e[2], M.start + e[3], dist(e[2], e[3])]);
     });
   });
-  const eI = Int32Array.from(E.flatMap(e => [e[0], e[1]])), eR = Float64Array.from(E, e => e[2]), bI = Int32Array.from(B.flatMap(e => [e[0], e[1]])), bR = Float64Array.from(B, e => e[2]);
+  /* Leather drawn in at a seam: along the seam it takes up less room than when flat, the rest is in folds too small for these triangles.
+     Right at the stitches it's as short as the edge it's sewn to; the folds run out FOLDS mm into the piece. */
+  const drawn = [];
+  if (neat) for (const { s, m } of live) if (isDrawn(s, m)) { const long = m.lenB >= m.lenA, line = long ? m.mainB : m.mainA, e = long ? s.b : s.a; drawn.push({ part: by[e.piece], line: line.pts, len: line.len, s: line.s, r: 1 / m.ratio }); }
+  const room = (i, j) => { // how long the way from flat spot i to j may be once the seam is drawn in
+    const M = parts[part[i]]; let dx = F[j * 2] - F[i * 2], dy = F[j * 2 + 1] - F[i * 2 + 1];
+    for (const g of drawn) { if (g.part !== M) continue; const x = (F[i * 2] + F[j * 2]) / 2, y = (F[i * 2 + 1] + F[j * 2 + 1]) / 2; let b = 0, d = Infinity; g.line.forEach((q, k) => { const l = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (l < d) { d = l; b = k; } });
+      const n = g.line.length, a = g.line[Math.max(0, b - 2)], c = g.line[Math.min(n - 1, b + 2)], l = hyp(c[0] - a[0], c[1] - a[1]) || 1, tx = (c[0] - a[0]) / l, ty = (c[1] - a[1]) / l, end = Math.min(1, Math.min(g.s[b], g.len - g.s[b]) / 12), u = Math.min(1, Math.sqrt(d) / FOLDS), f = 1 - (1 - g.r) * (1 - u * u * (3 - 2 * u)) * end;
+      const t = (dx * tx + dy * ty) * (f - 1); dx += tx * t; dy += ty * t; }
+    return hyp(dx, dy); };
+  const eI = Int32Array.from(E.flatMap(e => [e[0], e[1]])), eR = Float64Array.from(E, e => e[2]), bI = Int32Array.from(B.flatMap(e => [e[0], e[1]])), bR = Float64Array.from(B, e => e[2]), eFlat = eR.slice(), bFlat = bR.slice(), eIn = Float64Array.from(E, e => room(e[0], e[1])), bIn = Float64Array.from(B, e => room(e[0], e[1]));
+  const drawUp = t => { const k = Math.max(0, Math.min(1, (t - .5) / 2)); for (let z = 0; z < eR.length; z++) eR[z] = eFlat[z] + (eIn[z] - eFlat[z]) * k; for (let z = 0; z < bR.length; z++) bR[z] = bFlat[z] + (bIn[z] - bFlat[z]) * k; };
   // ---- seams: pairs of weighted spots that have to meet
   const pairs = [];
   live.forEach(({ s, m }, si) => {
@@ -160,6 +174,7 @@ export function createSim(Delaunator, setup) {
     step(sub = 12) { // one picture frame, in `sub` small steps
       if (sim.bending && sim.frame % 2 === 0) { sim.bending = bendOn(); }
       if (sim.frame % 2 === 0) findClose();
+      if (drawn.length && sim.time < 3) drawUp(sim.time);
       normals();
       const keep = Math.pow(.90, 14 / sub), since = sim.time - .3, need = mould.half + LEATHER / 2, r = h * .5; let mv = 0;
       const pull = live.map(({ s }) => (since < 0 ? 0 : drawnIn(s) ? Math.max(0, Math.min(.6, (since - 1) * .3)) : Math.min(.8, .05 + since * .4)) * 14 / sub);
@@ -202,13 +217,13 @@ export function createSim(Delaunator, setup) {
       sim.moving = Math.sqrt(mv / n) * sub * 60; sim.time += 1 / 60; sim.frame++;
     },
     // Seams the leather can't close round this mould: [{ id, open }], worst first.
-    tooBig() { const { open } = sim.stats(); return live.map((x, i) => ({ id: x.id, open: open[i], over: open[i] - allowed(x.m) })).filter(x => x.over > 0).sort((a, b) => b.over - a.over); },
-    // The widest gap in each seam (mm) and how far the leather's sides are from their flat length (%).
+    tooBig() { const { open } = sim.stats(); return live.map((x, i) => ({ id: x.id, open: open[i], over: open[i] - allowed(x.m, neat) })).filter(x => x.over > 0).sort((a, b) => b.over - a.over); },
+    // The widest gap in each seam (mm) and how far the leather's sides are over the length they may be (%).
     stats() {
       const gaps = [], all = live.map(() => []);
       for (const c of pairs) if (!c.row) { P3(c.a, p); P3(c.b, q); all[c.seam].push(Math.max(0, hyp(p[0] - q[0], p[1] - q[1], p[2] - q[2]) - (live[c.seam].m.lap ? LEATHER : 0))); }
       all.forEach((a, i) => { gaps[i] = Math.max(...a); }); const mean = all.map(a => a.reduce((x, y) => x + y, 0) / a.length); // mm
-      const pc = E.map(([i, j, l]) => Math.max(0, hyp(X[i * 3] - X[j * 3], X[i * 3 + 1] - X[j * 3 + 1], X[i * 3 + 2] - X[j * 3 + 2]) / l - 1) * 100).sort((a, b) => a - b);
+      const pc = E.map(([i, j], z) => Math.max(0, hyp(X[i * 3] - X[j * 3], X[i * 3 + 1] - X[j * 3 + 1], X[i * 3 + 2] - X[j * 3 + 2]) / eR[z] - 1) * 100).sort((a, b) => a - b);
       let deep = 0, sunk = 0, bent = 0, sq = 0; for (let i = 0; i < n; i++) if (!strip[i]) { const d = mould.half - foamAt(X[i * 3], X[i * 3 + 1], X[i * 3 + 2], g); deep = Math.max(deep, d); if (d > mould.half * SQUASH + 2) sunk++; }
       for (let i = 0; i < soft.move.length; i += 3) bent = Math.max(bent, hyp(soft.move[i], soft.move[i + 1], soft.move[i + 2])); for (let i = 0; i < soft.faces[0].length; i++) sq += (soft.faces[0][i] + soft.faces[1][i]) / (2 * mould.half) / soft.faces[0].length * 100; // the sheet's biggest move (mm), the average squash (%)
       let cuffSunk = 0; if (cuff) for (let i = 0; i < n; i++) if (!strip[i] && cuff.mould.half * (1 - SQUASH) - 2 > cuff.at(X[i * 3], X[i * 3 + 1], X[i * 3 + 2], g)) cuffSunk++;

@@ -7,12 +7,13 @@ import { readOutline, makePiece, at, nearestU, endU, fracAt, spanOf, measureSeam
 import { zip } from './zip.js';
 import { GLOVES, ALSO, itemFile, mouldOutline, usualSeams, layout, cuffMouldPlace } from './gloves.js';
 import { placeMould, shapeOutline, bendBox, toMM, toFrac, turner, glueCuff, USUAL_BENDS, FIRM } from './mould.js';
-import { createSim, SEWN } from './sim.js';
+import { createSim, SEWN, isDrawn } from './sim.js';
 import * as pen from './edit.js';
 import { biggestMould } from './suggest.js';
 import * as dye from './colours.js';
 import { gathers, limitsOf, THICK, HEIGHT } from './gathers.js';
 import { ruffles } from './ruffles.js';
+import { foldStrip, foldShape } from './folds.js';
 
 const $ = id => document.getElementById(id), KEY = 'sewing-lab-1', clone = x => JSON.parse(JSON.stringify(x)), hyp = Math.hypot;
 const LEATHER = { palm: '#d9c3a0', thumb: '#c9925a', 'inside-thumb': '#c9925a', 'chone-body': '#8f1f2b', chone: '#8f1f2b', 'chone-thumb': '#a8433c', 'outside-thumb': '#a8433c', 'chone-cuff': '#3c4a5c', cuff: '#3c4a5c' };
@@ -87,10 +88,11 @@ const known = new Map(); // seam lengths, measured again only when the seam or o
 function measured(s) { const a = G.pieces[s.a.piece], b = G.pieces[s.b.piece], k = JSON.stringify(s), was = known.get(k); if (was && was.a === a && was.b === b) return was.m; if (known.size > 60) known.clear(); const m = measureSeam(G.pieces, s); known.set(k, { a, b, m }); return m; }
 const pieceName = k => k === 'mould' ? 'Mould 1' : k === 'cuff-mould' ? 'Cuff Mould' : G.def.pieces[k];
 
+const neat = () => S.neat !== false; // the clean shape with its gathers and ruffles, or the leather crumpling by itself
 function sewNow() {
-  hideToast(); const twisted = Object.keys(edits()).find(k => (k !== 'cuff-mould' || cuffFoam().on) && sameDXF(k) && pen.crosses(pen.outlinePts(pathOf(k), 2))); if (twisted) { toast(`The ${pieceName(twisted)}'s outline crosses itself, so it can't be sewn. Undo, or move the point back.`); return; }
+  $('neat').checked = neat(); hideToast(); const twisted = Object.keys(edits()).find(k => (k !== 'cuff-mould' || cuffFoam().on) && sameDXF(k) && pen.crosses(pen.outlinePts(pathOf(k), 2))); if (twisted) { toast(`The ${pieceName(twisted)}'s outline crosses itself, so it can't be sewn. Undo, or move the point back.`); return; }
   const used = new Set(mine().seams.flatMap(s => [s.a.piece, s.b.piece])), pieces = {}; for (const k in G.pieces) if (used.has(k) || !used.size) pieces[k] = G.pieces[k];
-  try { sim = createSim(Delaunator, { pieces, seams: mine().seams, lay: G.lay, mould: mouldSpec(), cuff: used.has(G.def.cuff) || !used.size ? cuffSpec() : null }); sewn = pieces; } catch (e) { sim = null; toast(e.message[0].toUpperCase() + e.message.slice(1) + '.'); clear3D(); return; }
+  try { sim = createSim(Delaunator, { pieces, seams: mine().seams, lay: G.lay, neat: neat(), mould: mouldSpec(), cuff: used.has(G.def.cuff) || !used.size ? cuffSpec() : null }); sewn = pieces; } catch (e) { sim = null; toast(e.message[0].toUpperCase() + e.message.slice(1) + '.'); clear3D(); return; }
   stale = false; $('sew').classList.remove('stale'); build3D(); wake();
 }
 // ---- the biggest mould that fits: tries sizes out of sight, a few at a time
@@ -102,7 +104,7 @@ async function findBiggest() {
   const m = mine().mould, note = document.createElement('p'), seams = clone(mine().seams), used = new Set(seams.flatMap(s => [s.a.piece, s.b.piece])), pick = o => Object.fromEntries(Object.entries(o).filter(([k]) => used.has(k)));
   $('found').hidden = false; $('found').replaceChildren(note); if (!seams.length) { note.textContent = 'Add some seams first. Without them any mould fits.'; return; }
   const lanes = Math.max(1, Math.min(4, Math.floor((navigator.hardwareConcurrency || 4) / 2))), crew = Array.from({ length: lanes }, () => new Worker(new URL('./tryout.js', import.meta.url), { type: 'module' })), me = search = { crew }, idle = [...crew], line = [];
-  const lay = Object.fromEntries(Object.entries(pick(G.lay)).map(([k, { front, m }]) => [k, { front, m }])), glove = { pieces: pick(G.pieces), seams, lay, cuff: used.has(G.def.cuff) ? cuffSpec() : null, base: G.base, mould: { pulls: clone(m.pulls), bends: clone(m.bends), firm: m.firm ?? FIRM, turn: turnOf(m) } }; crew.forEach(w => w.postMessage({ glove }));
+  const lay = Object.fromEntries(Object.entries(pick(G.lay)).map(([k, { front, m }]) => [k, { front, m }])), glove = { pieces: pick(G.pieces), seams, lay, neat: neat(), cuff: used.has(G.def.cuff) ? cuffSpec() : null, base: G.base, mould: { pulls: clone(m.pulls), bends: clone(m.bends), firm: m.firm ?? FIRM, turn: turnOf(m) } }; crew.forEach(w => w.postMessage({ glove }));
   $('suggest').textContent = 'Stop'; note.textContent = 'Trying different sizes. This takes about a minute.';
   try {
     const best = await new Promise((done, fail) => {
@@ -127,8 +129,8 @@ function seamsChanged() { changed(); save(); panel(); drawBoard(); }
 const R = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 10, 5000), orbit = new OrbitControls(cam, R.domElement);
 R.setPixelRatio(Math.min(2, devicePixelRatio)); orbit.enableDamping = true;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x77706a, 1.5)); const sun = new THREE.DirectionalLight(0xffffff, 2.1); cam.add(sun); sun.position.set(-160, 260, 200); scene.add(cam);
-const glove = new THREE.Group(); scene.add(glove); let skins = [], foam = null, foam2 = null, thread = null, dyed = {};
-function clear3D() { redraw = true; glove.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); glove.clear(); for (const k in dyed) for (const { map } of dyed[k]) map.dispose(); dyed = {}; skins = []; foam = foam2 = thread = null; }
+const glove = new THREE.Group(); scene.add(glove); let skins = [], foam = null, foam2 = null, thread = null, dyed = {}, folds = [], foldKey = '';
+function clear3D() { redraw = true; glove.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); glove.clear(); for (const k in dyed) for (const { map } of dyed[k]) map.dispose(); dyed = {}; skins = []; folds = []; foldKey = ''; foam = foam2 = thread = null; }
 function build3D() {
   clear3D(); glove.scale.x = S.hand === 'right' ? -1 : 1;
   const pos = new THREE.BufferAttribute(new Float32Array(sim.pos.length), 3), nor = new THREE.BufferAttribute(new Float32Array(sim.pos.length), 3); glove.userData = { pos, nor };
@@ -137,13 +139,27 @@ function build3D() {
     const b = sewn[M.key].box, uv = new Float32Array(sim.pos.length / 3 * 2); M.v.forEach((q, i) => { uv[(M.start + i) * 2] = (q[0] - b[0] + PAD) / (b[2] - b[0] + 2 * PAD); uv[(M.start + i) * 2 + 1] = (q[1] - b[1] + PAD) / (b[3] - b[1] + 2 * PAD); }); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     const maps = [0, 1].map(() => { const t = new THREE.CanvasTexture(document.createElement('canvas')); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }), good = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: maps[0], roughness: .48, side: THREE.FrontSide })), back = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: maps[1], roughness: 1, side: THREE.BackSide }));
     dyed[M.key] = [{ map: maps[0], shade: c => c }, { map: maps[1], shade: c => '#' + new THREE.Color(c).lerp(new THREE.Color('#b9a68c'), .65).getHexString() }]; dyeSkin(M.key);
-    for (const m of [good, back]) { m.frustumCulled = false; glove.add(m); skins.push(m); }
+    g.userData.all = g.index; for (const m of [good, back]) { m.frustumCulled = false; m.userData.key = M.key; glove.add(m); skins.push(m); }
   }
+  folds = neat() ? sim.live.filter(l => isDrawn(l.s, l.m)).map(l => ({ ...l, s: clone(l.s) })) : [];
   const n = sim.pairs.filter(c => !c.row).length; const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); tg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 6), 3));
   thread = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ vertexColors: true })); thread.frustumCulled = false; glove.add(thread);
   const block = () => { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xf0cd6a, roughness: 1, side: THREE.DoubleSide, map: pores(), bumpMap: pores(), bumpScale: 2.5 })); m.frustumCulled = false; glove.add(m); return m; };
   foam = block(); if (sim.cuff) { foam2 = block(); foam2.matrixAutoUpdate = false; }
   looks(); update3D();
+}
+// The gathers and ruffles, once the seams have closed. Only the look: a new height or number needs no sewing.
+function drawFolds() {
+  if (!sim || !folds.length || sim.time < SEWN - .1) return; const place = s => JSON.stringify([s.a, s.b, s.type, s.d, !!s.rev]), all = folds.map(l => { const now = mine().seams[l.id], g = foldsOf(now && drawnIn(now) && place(now) === place(l.s) ? now : l.s, l.m); return !g.ok ? null : 'exact' in g ? { ruffled: true, number: g.number, part: g.exact / g.each, thick: g.thick } : { number: g.number, height: g.height, thick: g.thick }; });
+  const key = sim.frame + JSON.stringify(all); if (key === foldKey) return; foldKey = key; const hide = {};
+  folds.forEach((l, i) => {
+    for (const m of l.meshes || []) { glove.remove(m); skins.splice(skins.indexOf(m), 1); } l.meshes?.[0].geometry.dispose(); l.meshes = null; if (!all[i]) return;
+    const strip = l.strip ??= foldStrip(sim, sewn, l), { pos, nor, flat, index } = foldShape(sim, strip, all[i]), b = sewn[strip.key].box, uv = new Float32Array(flat.length), g = new THREE.BufferGeometry(); for (let k = 0; k < uv.length; k += 2) { uv[k] = (flat[k] - b[0] + PAD) / (b[2] - b[0] + 2 * PAD); uv[k + 1] = (flat[k + 1] - b[1] + PAD) / (b[3] - b[1] + 2 * PAD); }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(index, 1));
+    l.meshes = skins.filter(m => m.userData.key === strip.key).map(m => { const f = new THREE.Mesh(g, m.material); f.frustumCulled = false; f.userData.fold = true; f.visible = m.visible; glove.add(f); return f; }); skins.push(...l.meshes); for (const t of strip.hide) (hide[strip.key] ??= new Set()).add(t);
+  });
+  for (const M of sim.parts) { const g = skins.find(m => m.userData.key === M.key).geometry, h = hide[M.key]; g.setIndex(h ? M.tris.filter((_, i) => !h.has(i - i % 3)).map(i => i + M.start) : g.userData.all); }
+  redraw = true;
 }
 const PAD = 3; // mm of colour past the piece's box
 function dyeSkin(k) { // the leather's colours as a picture laid on it, the inside duller
@@ -198,7 +214,8 @@ function frame() {
     sim.step(); update3D(); const since = clock - changedAt;
     if (!stale) say(since < SEWN ? 'Sewing…' : 'Settling…');
     if (since > SEWN && !sim.bending && !told) { told = true; const bad = sim.tooBig(); if (bad.length) { const s = mine().seams[bad[0].id]; toast(`The mould is too big for this leather. ${pieceName(s.a.piece)} and ${pieceName(s.b.piece)} can't close.`); } }
-    if (told && !held() && (sim.moving < 5 || since > 9)) { running = false; }
+    if (told && !held() && (sim.moving < 5 || since > 9)) running = false;
+    if (!running || sim.frame % 6 === 0) drawFolds();
   }
   if (!running && sim) say(stale ? 'Changed. Press Recreate when you\'re done.' : 'Drag to turn. Shift-drag to pull the leather or foam.');
   if (orbit.update() || redraw || running) { redraw = false; R.render(scene, cam); }
@@ -208,7 +225,7 @@ let grabOff = [0, 0, 0]; const bodyOf = m => m === foam ? sim : m && m === foam2
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(), hit = new THREE.Vector3(), mouse = new THREE.Vector2();
 const aim = e => { const b = R.domElement.getBoundingClientRect(); mouse.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(mouse, cam); };
 R.domElement.addEventListener('pointerdown', e => { if (!e.shiftKey || !sim || stale) return; aim(e); for (const m of skins) { m.geometry.computeBoundingSphere(); } const foams = [foam, foam2].filter(Boolean); for (const f of foams) f.geometry.computeBoundingSphere(); const h = ray.intersectObjects([...skins, ...foams].filter(m => m.visible))[0]; if (!h) return; e.stopImmediatePropagation(); R.domElement.setPointerCapture(e.pointerId); plane.setFromNormalAndCoplanarPoint(cam.getWorldDirection(new THREE.Vector3()), h.point); const p = glove.worldToLocal(h.point.clone()); 
-  const body = bodyOf(h.object); if (body) { const { pos: Z } = body.mould, U = body.soft.move, c = h.object.worldToLocal(h.point.clone()).toArray(), now = i => [0, 1, 2].map(j => Z[i * 3 + j] + U[i * 3 + j]); let i = 0, d = Infinity; for (let k = 0; k < Z.length / 3; k++) { const e = hyp(...now(k).map((v, j) => v - c[j])); if (e < d) { d = e; i = k; } } grabOff = now(i).map((v, j) => v - c[j]); body.soft.pull = { i, to: now(i) }; } else sim.grab = { i: h.face.a, to: p.toArray() };
+  const body = bodyOf(h.object); if (body) { const { pos: Z } = body.mould, U = body.soft.move, c = h.object.worldToLocal(h.point.clone()).toArray(), now = i => [0, 1, 2].map(j => Z[i * 3 + j] + U[i * 3 + j]); let i = 0, d = Infinity; for (let k = 0; k < Z.length / 3; k++) { const e = hyp(...now(k).map((v, j) => v - c[j])); if (e < d) { d = e; i = k; } } grabOff = now(i).map((v, j) => v - c[j]); body.soft.pull = { i, to: now(i) }; } else { let i = h.face.a; if (h.object.userData.fold) { let d = Infinity; for (let k = 0; k < sim.count; k++) { const e = hyp(sim.pos[k * 3] - p.x, sim.pos[k * 3 + 1] - p.y, sim.pos[k * 3 + 2] - p.z); if (e < d) { d = e; i = k; } } } sim.grab = { i, to: p.toArray() }; }
   wake(); told = true; }, true);
 R.domElement.addEventListener('pointermove', e => { if (!held()) return; aim(e); if (!ray.ray.intersectPlane(plane, hit)) return; const to = m => m.worldToLocal(hit.clone()).toArray(); if (sim.grab) sim.grab.to = to(glove); else for (const m of [foam, foam2]) { const s = bodyOf(m)?.soft; if (s?.pull) s.pull.to = to(m).map((v, j) => v + grabOff[j]); } });
 for (const t of ['pointerup', 'pointercancel']) R.domElement.addEventListener(t, () => { if (held()) { letGo(); changedAt = clock - 6; } });
@@ -405,7 +422,7 @@ const mm = v => `${v.toFixed(1)} mm`, press = (id, v) => { for (const b of $(id)
 function toast(t) { $('toast').textContent = t; $('toast').hidden = false; } function hideToast() { $('toast').hidden = true; }
 const about = (s, m) => drawnIn(s) ? `${s.stitch === 'ruffle' ? 'Ruffled' : 'Gathered'}, ${m.ratio.toFixed(2)} to 1` : m.open ? `Straight, ${m.open.toFixed(1)} mm left over` : 'Straight';
 function panel() {
-  if (!G) return; press('size', S.size); press('hand', S.hand); press('pick', pickMode); for (const [t, id] of [['sew', 'tabSew'], ['edit', 'tabEdit'], ['mould', 'tabMould']]) { $(t + 'Pane').hidden = tab !== t; $(id).setAttribute('aria-selected', tab === t); }
+  if (!G) return; drawFolds(); press('size', S.size); press('hand', S.hand); press('pick', pickMode); for (const [t, id] of [['sew', 'tabSew'], ['edit', 'tabEdit'], ['mould', 'tabMould']]) { $(t + 'Pane').hidden = tab !== t; $(id).setAttribute('aria-selected', tab === t); }
   $('help').textContent = tab === 'sew' ? 'Click an edge to sew it. Drag to move around, scroll to zoom.' : tab === 'edit' ? tool === 'colour' ? 'Draw from edge to edge to split the color. Click an area to change its color.' : tool === 'draw' ? 'Draw from edge to edge. Click for straight, drag for a curve.' : 'Click the outline to add a point. Drag points, handles or the line.' : 'Drag a mould to move it, its round handle to turn it, or a bend line by its ends. Dashed lines are the leather.';
   $('step').textContent = start ? 'Now click where this edge ends.' : picked.length ? `${pieceName(picked[0].piece)} chosen. Now ${pickMode === 'edge' ? 'click the edge' : 'click the start of the edge'} it gets sewn to. Esc cancels.` : pickMode === 'edge' ? 'Click an edge on the flat pattern. It selects from corner to corner.' : 'Click where the edge starts, then where it ends.';
   const ul = $('seams'); ul.replaceChildren(...mine().seams.map((s, i) => { const li = document.createElement('li'), b = document.createElement('button'), dotEl = document.createElement('i'), t = document.createElement('span'), l = document.createElement('small'), m = measured(s); dotEl.style.background = THREAD[i % THREAD.length]; t.textContent = `${pieceName(s.a.piece)} to ${pieceName(s.b.piece)}`; l.textContent = m.bad ? 'Too short to sew' : about(s, m); b.append(dotEl, t, document.createElement('span'), l); b.setAttribute('aria-pressed', i === chosen); b.onclick = () => { chosen = i === chosen ? -1 : i; panel(); drawBoard(); }; li.append(b); return li; }));
@@ -428,10 +445,10 @@ function detail() {
   box.querySelector('h3').textContent = `${A} to ${B}`; const row = (a, b) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; box.querySelector('dl').append(t, d); };
   const g = drawnIn(s); row(g ? `Edge A, ${A}` : `${A} at the stitches`, mm(m.lenA)); row(g ? `Edge B, ${B}` : B + (A === B ? ' (other edge)' : ' at the stitches'), mm(m.lenB)); if (g) { row(s.stitch === 'ruffle' ? 'Ruffled' : 'Gathered', `${m.ratio.toFixed(2)} to 1`); if (!m.bad) foldPanel(s, m, box.querySelector('dl')); } else { row('Difference', mm(Math.abs(m.diff))); if (m.open) row(`${m.diff > 0 ? A : B} left unsewn`, mm(m.open)); }
   press('stitch', s.stitch); $('type').value = s.type; $('dist').value = s.d; $('far').hidden = !m.open;
-  const set = f => { remember(); f(); seamsChanged(); }; for (const b of $('stitch').children) b.onclick = () => set(() => { s.stitch = b.dataset.v; });
+  const set = f => { remember(); f(); seamsChanged(); }; for (const b of $('stitch').children) b.onclick = () => { if (b.dataset.v === s.stitch) return; const look = drawnIn(s) && b.dataset.v !== 'straight'; if (!look) { set(() => { s.stitch = b.dataset.v; }); return; } remember(); s.stitch = b.dataset.v; save(); panel(); drawBoard(); }; // gathered and ruffled are sewn the same
   $('type').onchange = e => set(() => { s.type = e.target.value; }); $('dist').onchange = e => { const v = +e.target.value; if (v >= 1 && v <= 20) set(() => { s.d = v; }); else e.target.value = s.d; }; $('swap').onclick = () => set(() => { s.rev = !s.rev; }); $('far').onclick = () => set(() => { s.far = !s.far; }); $('del').onclick = () => set(() => { mine().seams.splice(chosen, 1); chosen = -1; });
 }
-// A gathered or ruffled seam: its height, or number of gathers, and its leather. Only the numbers: the 3D glove doesn't show single folds.
+// A gathered or ruffled seam: its height, or number of gathers, and its leather. Only the look changes, so the glove isn't sewn again.
 // What's typed is checked and worked out at every key; only an allowed value is kept, anything else goes back to what it was.
 const limits = () => limitsOf(S.gathers), foldsOf = (s, m) => { const a = { name: pieceName(s.a.piece), len: m.lenA }, b = { name: pieceName(s.b.piece), len: m.lenB }; return s.stitch === 'ruffle' ? ruffles(a, b, limits(), s.ruffle?.height, s.leather) : gathers(a, b, limits(), s.gather, s.leather); };
 function checked(input, msg, why, keep, back, live) { // why(v): '' or what's wrong with it
@@ -488,6 +505,7 @@ for (const b of $('look').children) b.onclick = () => look(b.dataset.v);
 for (const b of $('pick').children) b.onclick = () => { pickMode = b.dataset.v; picked = []; start = null; panel(); drawBoard(); };
 for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => { tab = b.dataset.tab; point = chosenLine = -1; drawn = []; picked = []; start = hover = null; panel(); fitBoard(); };
 for (const id of ['showLeather', 'showMould', 'glass']) $(id).onchange = looks;
+$('neat').onchange = e => { S.neat = e.target.checked; dropFound(); save(); if (sim && !stale) sewNow(); }; // the two are sewn differently; with other changes waiting, Recreate does both
 $('fit').onclick = fitBoard; $('sew').onclick = () => { if (!G) return; say('Sewing…'); $('sew').disabled = true; setTimeout(() => { sewNow(); $('sew').disabled = false; }, 30); }; // shows the press before the work starts
 $('usual').onclick = () => { remember(); mine().seams = clone(G.usual); chosen = -1; seamsChanged(); };
 $('clear').onclick = () => { remember(); mine().seams = []; chosen = -1; seamsChanged(); };
@@ -535,7 +553,7 @@ $('saveFile').onclick = async () => {
 };
 $('loadFile').onclick = () => $('file').click();
 $('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const s = JSON.parse(await f.text()); if (s.app !== 'sewing-lab' || !valid(s)) throw new Error('it isn\'t a Sewing Lab file'); remember(); delete s.app; S = s; await openGlove(); look(lookNow); } catch (x) { toast(`Couldn't open ${f.name}: ${x.message}.`); } };
-async function undo() { if (drawn.length) { drawn.pop(); hover = null; panel(); drawBoard(); return; } if (!past.length) return; dropFound(); const s = JSON.parse(past.pop()), same = s.size === S.size && s.hand === S.hand, plain = x => JSON.stringify(x, (k, v) => ['colours', 'gather', 'ruffle', 'leather', 'gathers'].includes(k) ? undefined : v), looksOnly = plain(s) === plain(S); lastKey = ''; $('undo').disabled = !past.length; S = s; if (!same || !G) { await openGlove(); return; } picked = []; start = null; chosen = Math.min(chosen, mine().seams.length - 1); point = chosenLine = -1; Object.keys(dyed).forEach(dyeSkin); if (looksOnly) { save(); panel(); drawBoard(); return; } chosenBend = 0; refreshPieces(); refreshMouldBase(); save(); panel(); drawBoard(); changed(); }
+async function undo() { if (drawn.length) { drawn.pop(); hover = null; panel(); drawBoard(); return; } if (!past.length) return; dropFound(); const s = JSON.parse(past.pop()), same = s.size === S.size && s.hand === S.hand, plain = x => JSON.stringify(x, (k, v) => ['colours', 'gather', 'ruffle', 'leather', 'gathers'].includes(k) ? undefined : k === 'stitch' && v === 'ruffle' ? 'gather' : v), looksOnly = plain(s) === plain(S); lastKey = ''; $('undo').disabled = !past.length; s.neat = S.neat; S = s; if (!same || !G) { await openGlove(); return; } picked = []; start = null; chosen = Math.min(chosen, mine().seams.length - 1); point = chosenLine = -1; Object.keys(dyed).forEach(dyeSkin); if (looksOnly) { save(); panel(); drawBoard(); return; } chosenBend = 0; refreshPieces(); refreshMouldBase(); save(); panel(); drawBoard(); changed(); }
 $('undo').onclick = undo;
 addEventListener('keydown', e => { const typing = e.target.matches?.('input[type=number], input[type=text], select'); if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !typing) { e.preventDefault(); undo(); } else if (e.key === 'Escape') { drawn = []; picked = []; start = null; point = chosenLine = -1; hideToast(); if (G) { panel(); drawBoard(); } } else if ((e.key === 'Delete' || e.key === 'Backspace') && !typing && G) { if (tab === 'edit') { e.preventDefault(); if (drawn.length) undo(); else if (colouring()) removeColour(); else dropPoint(); } else if (tab === 'sew' && chosen >= 0) { remember(); mine().seams.splice(chosen, 1); chosen = -1; seamsChanged(); } } });
 new ResizeObserver(() => { const b = $('view').parentElement; cam.aspect = b.clientWidth / Math.max(1, b.clientHeight); cam.updateProjectionMatrix(); R.setSize(b.clientWidth, b.clientHeight, false); redraw = true; }).observe($('view').parentElement); new ResizeObserver(() => fitBoard()).observe(board.parentElement);

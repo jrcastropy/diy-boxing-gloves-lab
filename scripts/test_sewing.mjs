@@ -3,6 +3,7 @@
    Usage, from the repo root (Node 18+, needs the delaunator package):
      node scripts/test_sewing.mjs <path to node_modules/delaunator/index.js> [out.json] [seconds] [14oz|16oz] [foam mm] [firmness 0-100]
    Run the two sizes at the same time, in two terminals, to finish sooner.
+   NEAT=off in front tests the glove with Neat folds off.
    out.json gets the finished 3D shapes, for drawing. */
 import { readFileSync, writeFileSync, mkdtempSync, copyFileSync } from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -10,9 +11,9 @@ import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
 const root = fileURLToPath(new URL('..', import.meta.url)), tmp = mkdtempSync(join(tmpdir(), 'sewing-'));
 writeFileSync(join(tmp, 'package.json'), '{"type":"module"}'); // the repo has no package.json, so Node needs telling these are modules
-for (const f of ['pattern', 'gloves', 'mould', 'sim', 'edit', 'colours', 'gathers', 'ruffles']) copyFileSync(join(process.env.SEWING_DIR || join(root, 'sewing-lab'), f + '.js'), join(tmp, f + '.js'));
+for (const f of ['pattern', 'gloves', 'mould', 'sim', 'edit', 'colours', 'gathers', 'ruffles', 'folds']) copyFileSync(join(process.env.SEWING_DIR || join(root, 'sewing-lab'), f + '.js'), join(tmp, f + '.js'));
 const load = f => import(pathToFileURL(join(tmp, f + '.js')));
-const { readOutline, makePiece, measureSeam, at, nearestU, endU, EASE } = await load('pattern'), { GLOVES, itemFile, mouldOutline, usualSeams, layout, cuffMouldPlace } = await load('gloves'), { placeMould, shapeOutline, USUAL_BENDS, createMould, turner } = await load('mould'), { createSim } = await load('sim'), pen = await load('edit'), dye = await load('colours'), { gathers, limitsOf } = await load('gathers'), { ruffles } = await load('ruffles');
+const { readOutline, makePiece, measureSeam, at, nearestU, endU, EASE } = await load('pattern'), { GLOVES, itemFile, mouldOutline, usualSeams, layout, cuffMouldPlace } = await load('gloves'), { placeMould, shapeOutline, USUAL_BENDS, createMould, turner } = await load('mould'), { createSim, isDrawn } = await load('sim'), { foldStrip, foldShape } = await load('folds'), pen = await load('edit'), dye = await load('colours'), { gathers, limitsOf } = await load('gathers'), { ruffles } = await load('ruffles');
 const Delaunator = (await import(pathToFileURL(resolve(process.argv[2])))).default, secs = +(process.argv[4] || 6), thick = +(process.argv[6] || 10), firm = +(process.argv[7] || 20);
 let bad = 0; const shapes = {};
 const check = (good, text) => { if (!good) bad++; console.log(`${good ? 'ok  ' : 'FAIL'} ${text}`); };
@@ -75,7 +76,7 @@ for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (
     check(off < .05, `${size} Mould 1 turned 20 degrees: outline and bends off by ${off.toFixed(3)} mm`);
   }
   const loose = makePiece(mouldOutline(readOutline(readFileSync(join(root, G.cuffMould.file), 'utf8')), G.cuffMould).pts), cuff = process.env.NO_CUFF_MOULD ? null : { outline: loose.pts.map(cuffMouldPlace(loose, pieces[G.cuff], lay[G.cuff].f)), thick, firm };
-  const sim = createSim(Delaunator, { pieces, seams, lay, cuff, mould: { outline, thick, bends: USUAL_BENDS, firm } }), t0 = Date.now(), N = secs * 60;
+  const sim = createSim(Delaunator, { pieces, seams, lay, cuff, neat: process.env.NEAT !== 'off', mould: { outline, thick, bends: USUAL_BENDS, firm } }), t0 = Date.now(), N = secs * 60;
   const keep = tag => { shapes[`${size} ${tag}`] = { parts: sim.parts.map(p => ({ key: p.key, start: p.start, n: p.v.length, tris: p.tris })), pos: Array.from(sim.pos, x => +x.toFixed(2)), mould: { pos: Array.from(sim.mould.pos, x => +x.toFixed(2)), tris: sim.mould.tris } }; };
   keep('0 laid out');
   for (let i = 0; i < N; i++) { sim.step(); if (i === 80) keep('1 half sewn'); if (i % 120 === 119) { const s = sim.stats(); console.log(`     ${sim.time.toFixed(0)} s: gaps ${s.gaps.map(g => g.toFixed(1)).join(' ')}, average ${s.open.map(g => g.toFixed(1)).join(' ')}, stretch ${s.stretch.toFixed(2)}% p95 ${s.p95.toFixed(1)}%, into foam ${s.deep.toFixed(1)}, foam squashed ${s.squash.toFixed(0)}% and pushed ${s.bent.toFixed(1)} mm, moving ${s.moving.toFixed(0)} mm/s, bends ${sim.mould.angles.map(a => a.toFixed(0))}`); } }
@@ -86,6 +87,14 @@ for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (
     const { spot, middle, turn } = sim.cuff, by = [spot[0] - middle[0], spot[1] - middle[1]], tilt = Math.acos(Math.min(1, turn[8])) * 180 / Math.PI;
     if (sim.joint) { const j = sim.joint.apart(); check(j.points > 5 && j.most < .1, `${size} Cuff Mould glued to Mould 1: ${j.points} points along the edge, at most ${j.most.toFixed(2)} mm apart`); }
     check((sim.joint || Math.hypot(...by) < 25) && tilt < 35 && st.cuffSunk <= sim.count * .003, `${size} Cuff Mould in the glove: moved ${by.map(v => v.toFixed(1))} mm, ${spot[2].toFixed(1)} mm behind the middle, tilted ${tilt.toFixed(0)} degrees, ${st.cuffSunk} points too deep`);
+  }
+  if (process.env.NEAT !== 'off') { // the drawn folds: they start on the other edge, end on the sewn leather, and stand up as high as they should
+    const l = sim.live.find(q => q.s.id === 'top'), S = foldStrip(sim, pieces, l), at3 = (r, M) => [0, 1, 2].map(j => r.i.reduce((t, i, k) => t + r.w[k] * sim.pos[(i + M.start) * 3 + j], 0)); let ok = isDrawn(l.s, l.m), rim = 0, seam = 0, over = 0;
+    { let left = 0, right = 0; const W = S.spots.length / (S.NU + 1); for (let i = 0; i < S.NU; i++) for (let k = 0; k < W - 1; k++) { const [a, b, c] = [i * W + k, i * W + k + 1, (i + 1) * W + k].map(n => S.flat[n]), [d, e] = [(i + 1) * W + k + 1, i * W + k + 1].map(n => S.flat[n]), side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); for (const v of [side(a, b, c), side(c, e, d)]) v > 0 ? left++ : right++; } over = Math.min(left, right); } // the strip doesn't fold over itself
+    const g = gathers({ name: 'A', len: l.m.lenA }, { name: 'B', len: l.m.lenB }, limitsOf()), rs = [5, 10].map(h => ruffles({ name: 'A', len: l.m.lenA }, { name: 'B', len: l.m.lenB }, limitsOf(), h)), kinds = [{ number: g.number, height: g.height, thick: .8 }, ...rs.map(q => ({ ruffled: true, number: q.number, part: q.exact / q.each, thick: .8 }))], shapes = kinds.map(f => foldShape(sim, S, f)), plain = foldShape(sim, S, { number: g.number, height: 0, thick: .8 }), high = [];
+    shapes.forEach((f, n) => { ok &&= f.pos.every(Number.isFinite) && f.nor.every(Number.isFinite) && f.index.every(i => i < f.pos.length / 3); const H = 73, nu = f.pos.length / 3 / H - 1, W = S.spots.length / (S.NU + 1); if (nu % S.NU === 0 || n === 0) { let m = 0; if (n === 0) for (let i = 0; i < f.pos.length; i += 3) m = Math.max(m, Math.hypot(f.pos[i] - plain.pos[i], f.pos[i + 1] - plain.pos[i + 1], f.pos[i + 2] - plain.pos[i + 2])); if (n === 0) high.push(m); }
+      for (let i = 0; i <= S.NU; i += 5) { const a = Math.round(i / S.NU * nu), x = a / nu * S.NU, i0 = Math.min(S.NU - 1, Math.floor(x)), u = x - i0, p = k => [0, 1, 2].map(j => f.pos[(a * H + k) * 3 + j]), mix = (A, B) => A.map((v, j) => v * (1 - u) + B[j] * u), far = mix(at3(S.spots[i0 * W + W - 1], S.M), at3(S.spots[(i0 + 1) * W + W - 1], S.M)), near = mix(at3(S.edge[i0], S.O), at3(S.edge[i0 + 1], S.O)); rim = Math.max(rim, Math.hypot(...p(H - 1).map((v, j) => v - far[j]))); seam = Math.max(seam, Math.hypot(...p(0).map((v, j) => v - near[j]))); } });
+    check(ok && !over && rim < .1 && seam < 4 && Math.abs(high[0] - (g.height - .4)) < .1, `${size} folds on the glove: end ${rim.toFixed(2)} mm from the sewn leather, start ${seam.toFixed(1)} mm from the other edge's stitches at most, ${over} spots folded over, gathers stand ${high[0].toFixed(1)} mm up`);
   }
   if (thick <= 10 || thick >= 50) check(thick <= 10 ? !over.length : over.length > 0, `${size} with ${thick} mm foam: ${says}`); else console.log(`     ${size} with ${thick} mm foam: ${says}`);
   if (thick <= 10) check(st.stretch < 2, `${size} with ${thick} mm foam: leather sides ${st.stretch.toFixed(2)}% over their length on average`); check(st.sunk < sim.count * .002, `${size} with ${thick} mm foam: ${st.sunk} of ${sim.count} points pressed further than the foam can squash, the deepest ${st.deep.toFixed(1)} mm`);

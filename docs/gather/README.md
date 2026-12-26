@@ -48,6 +48,12 @@ i = 4.138 ÷ 2 − 0.2854 × 1.6  = 1.6 mm
 o = 1.612 + 0.8               = 2.4 mm
 ```
 
+## Why 5 mm doesn't work
+
+A gather 5 mm high uses 9.3 mm of Chone. With 682 mm there's enough for 73 of them, and pressed together they cover only 117 mm of the 263.7 mm Palm. To fill the whole Palm, the most is 2.4 mm. For 5 mm or more, use [ruffles](../ruffle/README.md).
+
+![73 gathers, 5 mm high, on the 14 oz top seam](gathers-14oz-top-73.png)
+
 ## In a spreadsheet
 
 For Excel or Google Sheets. Put `t`, `P`, `C`, `n` and `g` in cells B1 to B5, then paste these into B6 to B12:
