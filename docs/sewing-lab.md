@@ -17,7 +17,7 @@ It reads the cutting-machine pieces in `dxf/<size>/<hand>/cutting-machine/items/
 
 **Sewing tab**
 1. Click an edge on the flat pattern, then the edge it's sewn to. **Whole edge** selects corner to corner. **Set both ends** lets you click where it starts and stops.
-2. Choose **Straight** (1:1, no folds; anything over 4 mm of difference is left unsewn and shown), **Gathered** (the longer edge is drawn evenly into the shorter one in small upright folds that touch) or **Ruffled** (in folds laid down flat, with space between them).
+2. Choose **Straight** (1:1, no folds; anything over 6 mm of difference is left unsewn and shown), **Gathered** (the longer edge is drawn evenly into the shorter one in small upright folds that touch) or **Ruffled** (in folds laid down flat, with space between them).
 3. Drag the round ends of the chosen seam to move them. They snap to corners and to other seams' ends.
 4. Press **Recreate**.
 

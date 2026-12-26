@@ -173,7 +173,7 @@ export function sampler(l) { const c = [0, 1, 2].map(k => l.pts.map(p => p[k]));
              Up to EASE mm is just eased in, as anyone sewing would.
    gather, ruffle: the longer edge is drawn evenly into the shorter one.
    b runs the other way from a (both outlines are anticlockwise), unless rev. */
-export const EASE = 4, drawnIn = seam => seam.stitch === 'gather' || seam.stitch === 'ruffle';
+export const EASE = 6, drawnIn = seam => seam.stitch === 'gather' || seam.stitch === 'ruffle';
 export function measureSeam(pieces, seam) {
   const A = pieces[seam.a.piece], B = pieces[seam.b.piece], lap = seam.type === 'lap', d = seam.d;
   const sa = spanOf(A, seam.a), sb = spanOf(B, seam.b);

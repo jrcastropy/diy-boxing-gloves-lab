@@ -16,7 +16,8 @@ dxf/16oz/
   latest/         copies of the six files above (not the items), in one folder
   cardboard_patterns/
     palm-cardboard-pattern.dxf    cardboard marking template for the Palm, left hand
-    thumb-cardboard-pattern.dxf   the same for the Inside Thumb
+    thumb-cardboard-pattern.dxf   the same for the Inside Thumb, left hand
+    right-thumb-cardboard-pattern.dxf  the Inside Thumb's card for the right hand
     mould-1-cardboard-pattern.dxf  the outline of foam Mould 1, left hand
     cuff-mould-cardboard-pattern.dxf  the outline of the foam Cuff Mould, left hand
   foam_moulds/
@@ -27,7 +28,7 @@ dxf/16oz/
 
 The regular printer and the cutting machine use the same sizes. Since 2026-12-25 the Palm is as tall as the 14 oz cutting-machine Palm, 288.6 mm. The size of every piece is in [`../../docs/size-chart.md`](../../docs/size-chart.md).
 
-The Inside Thumb is made to reach both corners of the Palm's thumb notch when sewn 5 mm from the edge: at that line the Thumb is 170.4 mm and the notch 167.8 mm.
+The Inside Thumb is 93.4 × 186.8 mm, the size that fits the Palm's thumb notch when sewn. In the files, 5 mm in from the edge, the Thumb is 162.4 mm and the notch 167.8 mm.
 
 ## No notches
 
@@ -70,19 +71,21 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | `outside-thumb.dxf` | 6.596 × 6.744 in |
 | `cuff.dxf` | 4.210 × 7.001 in |
 | `palm.dxf` | 6.864 × 11.360 in |
-| `inside-thumb.dxf` | 3.840 × 7.679 in |
+| `inside-thumb.dxf` | 3.677 × 7.353 in |
 | `thumb-strap.dxf` | 0.399 × 2.394 in |
 | `finger-pad.dxf` | 2.362 × 1.181 in |
 
 ## Cardboard patterns: `cardboard_patterns/`
 
-The same marking lines as the 14 oz cards. The cards are drawn for the left hand. There are no right-hand cards yet. Slots are 2 mm wide and at least 3 mm from the edge. Left out: the inner seam line and all lettering. Made by `../../scripts/cards_16oz.py`, then scaled with the glove.
+The same marking lines as the 14 oz cards. The cards are drawn for the left hand. Only the Thumb also has a right-hand card. Slots are 2 mm wide and at least 3 mm from the edge. Left out: the inner seam line and all lettering. Made by `../../scripts/cards_16oz.py`, then scaled with the glove.
 
 ### `palm-cardboard-pattern.dxf`
 
 The Palm's outer cut line, the 18 lace holes, and slots for: the thumb strap (10 mm, 3 cm up the left edge from the top grip line), the grip lines (the two inner ones 23.4 mm apart), the U, the curved line from the thumb crotch to the right side, and a 2 cm centre line at the top. Double rows have 5 mm of card between them.
 
-### `thumb-cardboard-pattern.dxf`
+### `thumb-cardboard-pattern.dxf` and `right-thumb-cardboard-pattern.dxf`
+
+Left and right hand, each 7.353 × 3.677 in in Studio.
 
 The outline of `items/inside-thumb.dxf`, the Thumb's 2 holes, and three 10 mm slots: where the gather stitch starts, 8 cm along the outer edge from the long tip; the centre of the thumb; and where the thumb strap goes, 1 cm further along. The centre mark hasn't been checked on a sewn glove.
 

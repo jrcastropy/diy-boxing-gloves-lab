@@ -18,7 +18,7 @@ const Delaunator = (await import(pathToFileURL(resolve(process.argv[2])))).defau
 let bad = 0; const shapes = {};
 const check = (good, text) => { if (!good) bad++; console.log(`${good ? 'ok  ' : 'FAIL'} ${text}`); };
 // mm; cut lengths may be 1 mm off, as the 16 oz palm's lower corner is rounded and so has no exact spot; stitch lines .8
-const KNOWN = { '14oz': [157.6, 162.5, 174.9, 163.3], '16oz': [164, 167.8, 178.6, 170.4] };
+const KNOWN = { '14oz': [157.6, 162.5, 174.9, 163.3], '16oz': [164, 167.8, 170.7, 162.4] };
 for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (const hand of ['left', 'right']) {
   const G = GLOVES[size], pieces = {}, mir = {};
   for (const k of Object.keys(G.pieces)) { let p = readOutline(readFileSync(join(root, itemFile(size, hand, k)), 'utf8')); if ((hand === 'right') !== G.front.includes(k)) { const b = makePiece(p).box, m = mir[k] = b[0] + b[2]; p = p.map(q => [m - q[0], q[1]]); } pieces[k] = makePiece(p); }
@@ -30,7 +30,7 @@ for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (
   }
   if (hand === 'right') continue; // the same glove, mirrored
   { // ruffles, against docs/ruffle/README.md: [number, space] at 3, 5 and 10 mm; all of both edges is used
-    const want = { '14oz': { top: [[70, .8], [42, 1.3], [21, 2.6]], thumbs: [[9, 27], [5, 48.7], [3, 81.1]] }, '16oz': { top: [[76, .7], [45, 1.2], [23, 2.4]], thumbs: [[15, 15.9], [9, 26.5], [5, 47.7]] } }[size];
+    const want = { '14oz': { top: [[70, .8], [42, 1.3], [21, 2.6]], thumbs: [[9, 27], [5, 48.7], [3, 81.1]] }, '16oz': { top: [[76, .7], [45, 1.2], [23, 2.4]], thumbs: [[18, 12.1], [11, 19.8], [6, 36.3]] } }[size];
     for (const id in want) { const s = seams.find(q => q.id === id), m = measureSeam(pieces, { ...s, stitch: 'ruffle' }), of = (h, l, t) => ruffles({ name: 'A', len: m.lenA }, { name: 'B', len: m.lenB }, limitsOf(l), h, t), all = [3, 5, 10].map(h => of(h)), usual = of();
       check(m.even && all.every((r, i) => r.number === want[id][i][0] && Math.abs(r.space - want[id][i][1]) < .1 && Math.abs(r.number * (3 * r.exact + r.space) - r.long.len) < 1e-6 && Math.abs(r.number * r.each - r.short.len) < 1e-6) && usual.asked === 5 && [0, -1, NaN, 1.9, 10.1, 1000].every(usual.why) && ![2, 5, 10].some(usual.why) && of(20).asked === 5 && of(5, null, 1).layers === 3, `${size} ruffles, ${id}: ${all.map(r => `${r.number} with ${r.space.toFixed(1)} mm`).join(', ')}`); }
     const r = (a, b) => ruffles({ name: 'A', len: a }, { name: 'B', len: b }, limitsOf(), 5); check(!r(100, 100).ok && !r(100, 301).ok && r(100, 104).number === 1 && r(300, 100).ok === true && r(300, 100).short.len === 100, `${size} ruffles: refused with too little or too much leather`);
