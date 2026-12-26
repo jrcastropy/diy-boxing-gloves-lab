@@ -98,7 +98,7 @@ If the leather can't close, a message says the mould is too big. **Save all** ke
 3. **Neat folds.** At a gathered or ruffled seam the leather is made to take up less length, as if the extra were already in small folds: as short as the other edge at the stitches, back to its full length 60 mm in. The folds are then drawn on it. Ruffles are drawn as soft ridges with deep grooves that fan out unevenly, to look like a real glove: how many there are is worked out, how far they run and how puffy they are is by eye. The 60 mm is what looked right, not measured on a real glove. The Palm near the finger seam can't bend tighter than a 45 mm radius, so it spans the curl in one smooth hollow and the seam runs in an even arch, as on a real glove. Those numbers were set by eye to a photo.
 4. **Too big.** A seam still more than 5 mm open on average counts as not closing (a bit more for tight gathers with **Neat folds** off).
 
-Each hand uses its own DXFs. On the flat pattern every piece faces the way its file does, with the palm's notch on the same side as the Chone's thumb. For the sums, the pieces are mirrored where needed so the glove is always a left one.
+Each hand uses its own DXFs. On the flat pattern every piece faces the way its file does, good side up, so the palm's notch is on the other side from the Chone's thumb. For the sums, the right hand's pieces are mirrored so the glove is always a left one.
 
 ## What is exact and what isn't
 

@@ -1,5 +1,5 @@
-"""Swap the palm and Thumb between the left and right hand, so on each hand's files the palm's
-thumb notch is on the same side as the Chone's thumb.
+"""Swap the palm and Thumb between the left and right hand, so its thumb notch goes to the other side.
+Used on 2026-12-24, and again on 2026-12-26 to put it opposite the Chone's thumb (docs/pattern-rules.md).
 
 sheet: a full regular-printer sheet with only the palm and the Thumb (outline, inner line, holes, marks)
   mirrored left-to-right about their own centre. Lettering is kept readable. A mirrored piece that would
@@ -28,7 +28,7 @@ from mirror_hand import cx_of, is_letter, mirror_x, piece_ents, refuse
 from render_pieces import PIECES, center, inside, poly
 
 # 16 oz left sheet: an entity lying inside the box belongs to the piece (x0, x1, y0, y1)
-BOXES16 = {"palm": (9.9, 16.9, 29.04, 40.35), "inside-thumb": (1.5, 5.5, -0.3, 7.4)}
+BOXES16 = {"palm": (10.1, 17.1, 29.42, 40.9), "inside-thumb": (1.5, 5.5, -0.3, 7.4)}
 MOULD16 = {"mould-1": (2.3, 14.6, -13.4, -0.5)}
 LININGS14 = {"back palm lining": "10D", "thumb lining": "350"}  # their outlines on the 14 oz sheets
 GAP = 0.09  # inches to the next piece, or what it was if that is less

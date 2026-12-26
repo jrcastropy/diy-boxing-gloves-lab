@@ -17,7 +17,7 @@ dxf/16oz/
   cardboard_patterns/
     palm-cardboard-pattern.dxf    cardboard marking template for the Palm, left hand
     thumb-cardboard-pattern.dxf   the same for the Inside Thumb, left hand
-    right-thumb-cardboard-pattern.dxf  the Inside Thumb's card for the right hand
+    right-palm-cardboard-pattern.dxf, right-thumb-cardboard-pattern.dxf  the same two for the right hand
     mould-1-cardboard-pattern.dxf  the outline of foam Mould 1, left hand
     cuff-mould-cardboard-pattern.dxf  the outline of the foam Cuff Mould, left hand
   foam_moulds/
@@ -36,9 +36,9 @@ Since 2026-12-21 the cut lines have no notches. The traced pattern had five smal
 
 ## Hands
 
-Each hand is laid out like the 14 oz: the palm's thumb notch is on the same side as the Chone's thumb: on the right in the left hand's files, on the left in the right hand's. The Inside Thumb goes with the Palm. Foam Mould 1's thumb is on that side too. When cutting leather, one of the two colours goes smooth side up and the other smooth side down, or the palm and the Chone won't match when sewn. The Cuff, Outside Thumb and Thumb Panel go with the Chone.
+As on the 14 oz, the palm and everything in its colour (Thumb, thumb strap, finger pad) face the opposite way from the Chone, because they are sewn good sides together. Fingers up, the palm's notch is on the left in the left hand's files and on the right in the right hand's; the Chone's thumb is on the other side. The foam moulds' and linings' thumb sides are on the Chone thumb's side. **Cut every colour smooth side up.**
 
-- **Right hand:** the Chone, Cuff and Outside Thumb as drawn, with the Chone's thumb on the left, as on the 14 oz right hand.
+- **Right hand:** the Chone, Cuff and Outside Thumb as drawn, with the Chone's thumb on the left, as on the 14 oz right hand. The Palm's notch is on the right.
 - **Left hand:** the right hand mirrored.
 
 ## Regular printer: `<hand>/regular-printer/<hand>-regular-printer.dxf`
@@ -77,7 +77,7 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 
 ## Cardboard patterns: `cardboard_patterns/`
 
-The same marking lines as the 14 oz cards. The cards are drawn for the left hand. Only the Thumb also has a right-hand card. Slots are 2 mm wide and at least 3 mm from the edge. Left out: the inner seam line and all lettering. Made by `../../scripts/cards_16oz.py`, then scaled with the glove.
+The same marking lines as the 14 oz cards. The cards are drawn for the left hand. The Palm and Thumb also have right-hand ones, `right-palm-cardboard-pattern.dxf` and `right-thumb-cardboard-pattern.dxf`. Lay a card on the leather's smooth side. Slots are 2 mm wide and at least 3 mm from the edge. Left out: the inner seam line and all lettering. Made by `../../scripts/cards_16oz.py`, then scaled with the glove.
 
 ### `palm-cardboard-pattern.dxf`
 

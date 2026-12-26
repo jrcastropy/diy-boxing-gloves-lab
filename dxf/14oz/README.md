@@ -18,6 +18,7 @@ dxf/14oz/
   cardboard_patterns/
     palm-cardboard-pattern.dxf    cardboard marking template for the Front Palm, left hand
     thumb-cardboard-pattern.dxf   cardboard marking template for the Thumb, left hand
+    right-palm-cardboard-pattern.dxf, right-thumb-cardboard-pattern.dxf  the same for the right hand
     mould-1-cardboard-pattern.dxf  the outline of foam Mould 1, left hand
     cuff-mould-cardboard-pattern.dxf  the outline of the foam Cuff Mould, left hand
   foam_moulds/
@@ -35,7 +36,7 @@ The Thumb is made to reach both corners of the palm's thumb notch when sewn 5 mm
 
 ## Regular printer: `<hand>/regular-printer/<hand>-regular-printer.dxf`
 
-The full pattern sheet for one hand: every piece (Front Palm, linings, Chone, Chone Cuff, Thumb, Thumb Panel, the foam Moulds, the Cuff Mould) with inner lines, holes, dash marks, lettering and the scale bar. On each hand's sheet the palm's thumb notch is on the same side as the Chone's thumb: on the right in the left hand's files, on the left in the right hand's. The Chone's lace side runs into the Cuff's in one smooth line, as on the cutting-machine pieces.
+The full pattern sheet for one hand: every piece (Front Palm, linings, Chone, Chone Cuff, Thumb, Thumb Panel, the foam Moulds, the Cuff Mould) with inner lines, holes, dash marks, lettering and the scale bar. On each hand's sheet the palm's thumb notch is on the other side from the Chone's thumb, as on the cutting-machine mats. The Chone's lace side runs into the Cuff's in one smooth line, as on the cutting-machine pieces.
 
 ## Cutting machine: `<hand>/cutting-machine/`
 
@@ -47,7 +48,7 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` | Chone thumb, Chone Cuff |
 | `<hand>-cutting-machine-palm-colour.dxf` | Front Palm (upright), Thumb (beside the palm), thumb strap and finger pad (above the Thumb) |
 
-- **Hands:** the palm's thumb notch is on the same side as the Chone's thumb: on the right in the left hand's files, on the left in the right hand's. The Thumb goes with the palm. The foam moulds' and linings' thumb sides are on that side too. When cutting leather, one of the two colours goes smooth side up and the other smooth side down, or the palm and the Chone won't match when sewn.
+- **Hands:** the palm and everything in its colour (Thumb, thumb strap, finger pad) face the opposite way from the Chone, because they are sewn good sides together. Fingers up, the palm's notch is on the left in the left hand's files and on the right in the right hand's; the Chone's thumb is on the other side. The foam moulds' and linings' thumb sides are on the Chone thumb's side. **Cut every colour smooth side up.** The palm lies upside down on the mat, fingers at the bottom.
 - **How they join:** the outer (cut) edges of the Cuff's top and of the Chone thumb's straight side sit on the Chone body's inner line, one join strip (5.15 mm) in from the body's cut edge.
 - **Cuff:** level with the Front Palm at the bottom and on the lace side. Its top edge is the same length as the Chone body's line it joins (162.6 mm), and the Chone body's lace side runs into the Cuff's in one smooth line.
 - **Finger pad:** a half circle of 3 cm radius, 60 × 30 mm, that the four fingers rest on inside the glove. The same for both hands and both sizes. Made by `../../scripts/add_finger_pad.py`.
@@ -72,7 +73,7 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 
 Cardboard marking templates, cut on the Cameo 4 Plus. The leather is cut with its outer line only; lay the card on the cut piece, edges matching, and trace through the slots and holes with a ballpoint pen.
 
-The cards are drawn for the left hand. There are no right-hand cards yet. No inner seam line and no lettering.
+The cards are drawn for the left hand. The palm and Thumb also have right-hand ones: `right-palm-cardboard-pattern.dxf` and `right-thumb-cardboard-pattern.dxf`. Lay a card on the leather's smooth side. No inner seam line and no lettering.
 
 ### `palm-cardboard-pattern.dxf`
 

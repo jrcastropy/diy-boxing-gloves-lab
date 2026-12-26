@@ -21,7 +21,7 @@ const check = (good, text) => { if (!good) bad++; console.log(`${good ? 'ok  ' :
 const KNOWN = { '14oz': [157.6, 162.5, 174.9, 163.3], '16oz': [164, 167.8, 170.7, 162.4] };
 for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (const hand of ['left', 'right']) {
   const G = GLOVES[size], pieces = {}, mir = {};
-  for (const k of Object.keys(G.pieces)) { let p = readOutline(readFileSync(join(root, itemFile(size, hand, k)), 'utf8')); if ((hand === 'right') !== G.front.includes(k)) { const b = makePiece(p).box, m = mir[k] = b[0] + b[2]; p = p.map(q => [m - q[0], q[1]]); } pieces[k] = makePiece(p); }
+  for (const k of Object.keys(G.pieces)) { let p = readOutline(readFileSync(join(root, itemFile(size, hand, k)), 'utf8')); if (hand === 'right') { const b = makePiece(p).box, m = mir[k] = b[0] + b[2]; p = p.map(q => [m - q[0], q[1]]); } pieces[k] = makePiece(p); }
   const seams = usualSeams(size, pieces);
   for (const s of seams) {
     const m = measureSeam(pieces, s);

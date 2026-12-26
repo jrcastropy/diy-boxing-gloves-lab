@@ -229,7 +229,7 @@ The 14 oz cutting-file changes, made on the widened file:
 
 ## Left and right hands, `dxf/16oz/` (2026-12-13)
 
-**Changed 2026-12-24:** the palm and Inside Thumb changed hands, so the notch is now on the same side as the Chone's thumb. See [`../dxf/16oz/README.md`](../dxf/16oz/README.md).
+**Changed 2026-12-24:** the palm and Inside Thumb changed hands, so the notch was on the same side as the Chone's thumb. **Changed back 2026-12-26:** it is on the opposite side again, so all leather is cut smooth side up. See [`../dxf/16oz/README.md`](../dxf/16oz/README.md).
 
 The user asked for the 16 oz to be laid out like the 14 oz: `dxf/` now has `14oz/` and `16oz/`, each with `left/`, `right/`, `latest/` and `cardboard_patterns/` (the 14 oz files moved unchanged from `dxf/left|right|latest|cardboard_patterns`). [`../dxf/16oz/README.md`](../dxf/16oz/README.md) says what each 16 oz file is a copy of.
 

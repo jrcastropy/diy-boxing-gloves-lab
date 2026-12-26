@@ -41,7 +41,7 @@ async function openGlove() {
     const keys = Object.keys(def.pieces), [mouldText, cuffText, ...texts] = await Promise.all([getText(def.mould.file), getText(def.cuffMould.file), ...keys.map(k => getText(itemFile(size, hand, k)))]);
     if (no !== loadNo) return;
     const own = {}, foam = mouldOutline(readOutline(mouldText, def.mould.handle), def.mould), cuffPts = mouldOutline(readOutline(cuffText), def.cuffMould), files = { mould: { text: mouldText, handle: def.mould.handle, mir: foam.mir }, 'cuff-mould': { text: cuffText, mir: cuffPts.mir } };
-    keys.forEach((k, i) => { let p = readOutline(texts[i]), mir = null; if ((hand === 'right') !== def.front.includes(k)) { // the sums want the palm's thumb side on the left and the back's on the right; a hand's files have both on the same side
+    keys.forEach((k, i) => { let p = readOutline(texts[i]), mir = null; if (hand === 'right') { // the sums are the left hand's: palm's thumb side on the left, the back's on the right, as in its files
       const b = makePiece(p).box; mir = b[0] + b[2]; p = p.map(q => [mir - q[0], q[1]]); } own[k] = makePiece(p); files[k] = { text: texts[i], mir }; });
     // the seams and the layout come from the DXF outlines, so editing a piece never makes it jump
     const usual = usualSeams(size, own), lay = layout(size, own), t = usual.find(s => s.id === 'thumb'), P = own[t.a.piece], ownCuffMould = makePiece(cuffPts.pts);
@@ -234,12 +234,12 @@ for (const t of ['pointerup', 'pointercancel']) R.domElement.addEventListener(t,
 const board = $('flat'), ctx = board.getContext('2d'), view = { x: 0, y: 0, z: 1 }; let slots = {}, hover = null, drag = null;
 const ink = document.createElement('span'); document.body.append(ink); ink.hidden = true;
 const colour = n => { ink.style.color = `var(${n})`; ink.hidden = false; const c = getComputedStyle(ink).color; ink.hidden = true; return c; };
-function arrangeBoard() { // every piece upright and facing the way its file does, all thumb sides the same: palm and Thumb, then the Chone, then its thumb and the Cuff
-  slots = {}; const upright = k => { const { f } = G.lay[k], g = p => { const q = f(p); return [-q[0], q[1]]; }, B = [Infinity, Infinity, -Infinity, -Infinity]; for (const p of G.own[k].pts) { const q = g(p); B[0] = Math.min(B[0], q[0]); B[1] = Math.min(B[1], q[1]); B[2] = Math.max(B[2], q[0]); B[3] = Math.max(B[3], q[1]); } return { g, B }; };
+function arrangeBoard() { // every piece upright and facing the way its file does, good side up: palm and Thumb, then the Chone, then its thumb and the Cuff
+  slots = {}; const upright = k => { const { f, front } = G.lay[k], g = p => { const q = f(p); return front ? q : [-q[0], q[1]]; }, B = [Infinity, Infinity, -Infinity, -Infinity]; for (const p of G.own[k].pts) { const q = g(p); B[0] = Math.min(B[0], q[0]); B[1] = Math.min(B[1], q[1]); B[2] = Math.max(B[2], q[0]); B[3] = Math.max(B[3], q[1]); } return { g, B }; };
   const ks = Object.keys(G.pieces), cols = [[ks[3], ks[4]], [ks[0]], [ks[1], ks[2]]]; let x = 0;
   for (const c of cols) { let y = 0, w = 0; for (const k of c) { const { g, B } = upright(k), ox = x - B[0], oy = y - B[3]; const o = g([0, 0]), a = g([1, 0]), b = g([0, 1]), m = [a[0] - o[0], a[1] - o[1], b[0] - o[0], b[1] - o[1]], t = [o[0] + ox, o[1] + oy]; slots[k] = { to: p => [m[0] * p[0] + m[2] * p[1] + t[0], m[1] * p[0] + m[3] * p[1] + t[1]], from: q => { const u = q[0] - t[0], v = q[1] - t[1], d = m[0] * m[3] - m[1] * m[2]; return [(m[3] * u - m[2] * v) / d, (m[0] * v - m[1] * u) / d]; }, mid: [x + (B[2] - B[0]) / 2, y - (B[3] - B[1]) / 2] }; y -= B[3] - B[1] + 45; w = Math.max(w, B[2] - B[0]); } x += w + 45; }
 }
-const flipX = () => (S.hand === 'right') === (tab === 'sew') ? -1 : 1; // the left hand's thumb side is on the right, as in its files. The Sewing tab's pieces are turned already
+const flipX = () => (S.hand === 'right') === (tab === 'sew' || (tab === 'edit' && G.def.front.includes(item))) ? -1 : 1; // each piece as in its file: the left hand's back pieces and foam have the thumb side on the right, its palm and Thumb on the left. The Sewing tab's pieces are turned already
 const toS = q => [board.clientWidth / 2 + (q[0] - view.x) * view.z * flipX(), board.clientHeight / 2 - (q[1] - view.y) * view.z], fromS = (x, y) => [(x - board.clientWidth / 2) / view.z * flipX() + view.x, (board.clientHeight / 2 - y) / view.z + view.y];
 function fitBoard() { if (!G || !board.clientWidth) return; const B = [Infinity, Infinity, -Infinity, -Infinity], add = q => { B[0] = Math.min(B[0], q[0]); B[1] = Math.min(B[1], q[1]); B[2] = Math.max(B[2], q[0]); B[3] = Math.max(B[3], q[1]); }; if (tab === 'mould') { G.outline.forEach(q => add(G.turn.to(q))); if (cuffFoam().on) G.cuffMould.pts.forEach(q => add(cuffSpot(q))); } else if (tab === 'edit') { const m = mapOf(item); pen.outlinePts(pathOf(item), 4).forEach(q => add(m.to(q))); } else for (const k in slots) G.pieces[k].pts.forEach(p => add(slots[k].to(p)));
   view.x = (B[0] + B[2]) / 2; view.y = (B[1] + B[3]) / 2; view.z = Math.min((board.clientWidth - 70) / (B[2] - B[0]), (board.clientHeight - 130) / (B[3] - B[1])); drawBoard(); }
@@ -529,7 +529,7 @@ async function saveAll() {
     const files = await Promise.all(['left', 'right'].flatMap(hand => [
       ...[...keys, ...ALSO].map(async k => {
         const text = await getText(itemFile(size, hand, k)); let put; if (!paths[k]) return [`${name}/${hand}/${k}.dxf`, text];
-        if ((hand === 'right') !== def.front.includes(k)) { const b = makePiece(readOutline(text)).box; put = q => [b[0] + b[2] - q[0], q[1]]; } // mirrored back, as openGlove mirrored it on the way in
+        if (hand === 'right') { const b = makePiece(readOutline(text)).box; put = q => [b[0] + b[2] - q[0], q[1]]; } // mirrored back, as openGlove mirrored it on the way in
         return [`${name}/${hand}/${k}.dxf`, pen.writeOutline(text, null, paths[k], put)]; }),
       ...Object.entries(foams).map(([k, f]) => [`${name}/${hand}/${k}.dxf`, foamDXF(hand, k, f)])]));
     give(`${name}.zip`, zip(files), 'application/zip'); toast(`Saved all ${files.length} DXFs, left and right, in ${name}.zip.`);
@@ -544,7 +544,7 @@ $('delPoint').onclick = dropPoint; $('corner').onclick = flipCorner; $('showOwn'
 $('resetItem').onclick = () => { remember(); dropDrawn(); delete edits()[item]; point = -1; if (item === 'mould') refreshMouldBase(); else putPiece(item, ownOf(item)); save(); panel(); fitBoard(); changed(); };
 // Save: the whole setup, always both sizes. A size you haven't opened yet goes in as it would open, with its usual seams and mould.
 async function usualGlove(size) {
-  const def = GLOVES[size], own = {}; await Promise.all(Object.keys(def.pieces).map(async k => { let p = readOutline(await getText(itemFile(size, 'left', k))); if (def.front.includes(k)) { const b = makePiece(p).box; p = p.map(q => [b[0] + b[2] - q[0], q[1]]); } own[k] = makePiece(p); })); // the left hand's, turned as in openGlove
+  const def = GLOVES[size], own = {}; await Promise.all(Object.keys(def.pieces).map(async k => { own[k] = makePiece(readOutline(await getText(itemFile(size, 'left', k)))); })); // the left hand's need no turning, as in openGlove
   return { seams: clone(usualSeams(size, own)), mould: usualMould() };
 }
 $('saveFile').onclick = async () => {

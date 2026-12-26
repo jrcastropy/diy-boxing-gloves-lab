@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-## Patterns are never turned over
+## Every piece is cut smooth side up
 
-A pattern (DXF, print, cardboard, mould) has no good side and no bad side, and is never turned over. In one hand's files every thumb side is on the same side: right for the left hand, left for the right hand. If two pieces don't match as drawn, the files are wrong, not the user. Read [`docs/pattern-rules.md`](docs/pattern-rules.md) before touching, drawing or explaining any piece.
+Every leather piece is drawn as seen from its good (smooth) side, and all leather is cut smooth side up. The palm and Chone are sewn good sides together, so in one hand's files they face opposite ways. Fingers up, the right hand's palm has its notch on the right and its Chone has the thumb on the left; the left hand is the mirror. The user decided this on 2026-12-26. Read [`docs/pattern-rules.md`](docs/pattern-rules.md) before touching, drawing or explaining any piece.
 
 ## Git
 
@@ -23,8 +23,8 @@ dxf/
       cutting-machine/items/<piece>.dxf                 one piece per file
     right/                                              the same, for the right hand
     latest/                                             copies of the eight files above, all in one folder
-    cardboard_patterns/palm-cardboard-pattern.dxf       cardboard marking template for the palm (drawn for the left hand; no right-hand palm card yet)
-    cardboard_patterns/thumb-cardboard-pattern.dxf      the same for the Thumb (16 oz also has right-thumb-cardboard-pattern.dxf, for the right hand)
+    cardboard_patterns/palm-cardboard-pattern.dxf       cardboard marking template for the palm (left hand; right-palm-cardboard-pattern.dxf for the right)
+    cardboard_patterns/thumb-cardboard-pattern.dxf      the same for the Thumb (right-thumb-cardboard-pattern.dxf for the right hand)
     cardboard_patterns/mould-1-cardboard-pattern.dxf    outline of foam Mould 1
     cardboard_patterns/cuff-mould-cardboard-pattern.dxf outline of the foam Cuff Mould, the same file as foam_moulds/cuff-mould.dxf
     foam_moulds/<hand>-foam-moulds.dxf                  foam moulds for the cutting-machine leather (14 oz only)
@@ -59,7 +59,7 @@ The size of every current piece is in `docs/size-chart.md`, remade by `scripts/m
   - 5 mm strips at the Chone/Cuff and Chone/Outside Thumb joins.
   - No notches since 2026-12-21 (`scripts/remove_notches_16oz.py`): the sheets, mats and palm card have none. Remove them again if a file is rebuilt from the traced pattern.
   - The Cuff is joined outer line to outer line, and its bottom is cut level with the palm's bottom.
-- **Hands**, on both sizes, since 2026-12-24: the palm's thumb notch is on the same side as the Chone's thumb: on the right in the left hand's files, on the left in the right hand's. The Thumb goes with the palm. The user decided this: a pattern has no good or bad side, so never explain a mismatch by turning a piece over, and never swap it back. When cutting leather, one of the two colours goes smooth side up and the other smooth side down, or the palm and the Chone won't match when sewn. Made by `scripts/swap_palm_hand.py`; older files in `archives/` have the palm the other way round. The foam moulds and linings face the same way too. The Sewing Lab reads the 14 oz mould from `right-foam-moulds.dxf` because its sums want the thumb on the left. The other hand is the mirror (`mirror_hand.py mat` for mats; `mirror_pieces_16oz.py ... sheet` for the 16 oz sheet).
+- **Hands**, on both sizes, since 2026-12-26: the palm and everything in its colour (Thumb, thumb strap, finger pad) face the opposite way from the Chone, so everything is cut smooth side up. Fingers up, the palm's notch is on the left in the left hand's files and on the right in the right hand's; the Chone's thumb is on the other side. Never load one colour smooth side down any more. The 14 oz palm lies upside down on its mat. Files in `archives/` from 2026-12-24 to 26 have the palm the other way round. The foam moulds and linings weren't changed: their thumb is on the Chone thumb's side. The Sewing Lab reads the 14 oz mould from `right-foam-moulds.dxf` because its sums want the thumb on the left. The other hand is the mirror (`mirror_hand.py mat` for mats; `mirror_pieces_16oz.py ... sheet` for the 16 oz sheet).
 - `dxf/14oz/README.md` and `dxf/16oz/README.md` describe the current files only. What each is a copy of, and what changed over time, is in `archives/docs/14oz-history.md` and `16oz-history.md`: don't bring it up unless the user asks. `dxf/README.md` is just an index. Everything in `archives/dxf/` (including the old `latest.dxf` and `latest-cutting-machine-*` pointers, which are no longer used) is listed in [`archives/dxf/README.md`](archives/dxf/README.md). Don't call any archived file "latest".
 
 ## After creating a new DXF
