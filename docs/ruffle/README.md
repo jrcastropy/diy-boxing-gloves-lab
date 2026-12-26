@@ -68,7 +68,7 @@ At 10 mm there are half as many ruffles, with spaces twice as wide:
 | 14 oz top (Chone into Palm) | 263.7 mm | 682.0 mm | 70, space 0.8 mm | 42, space 1.3 mm | 21, space 2.6 mm |
 | 16 oz top (Chone into Palm) | 282.9 mm | 736.7 mm | 76, space 0.7 mm | 45, space 1.2 mm | 23, space 2.4 mm |
 | 14 oz thumb (Chone thumb into Thumb) | 270.6 mm | 324.9 mm | 9, space 27.1 mm | 5, space 48.7 mm | 3, space 81.2 mm |
-| 16 oz thumb (Chone thumb into Thumb) | 271.0 mm | 377.6 mm | 18, space 12.1 mm | 11, space 19.8 mm | 6, space 36.3 mm |
+| 16 oz thumb (Chone thumb into Thumb) | 269.3 mm | 377.6 mm | 18, space 12.0 mm | 11, space 19.6 mm | 6, space 35.9 mm |
 
 The thumb seams have little extra leather, so their ruffles are far apart.
 

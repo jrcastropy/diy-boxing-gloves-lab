@@ -21,7 +21,7 @@ These are the **cutting-machine sizes**, which are also the sizes of the prints 
 | Piece | File in `items/` | Leather colour | mm | inches |
 | --- | --- | --- | --- | --- |
 | Palm | `palm.dxf` | palm | 174.3 × 288.6 | 6.86 × 11.36 |
-| Thumb, palm side | `inside-thumb.dxf` | palm | 93.4 × 186.8 | 3.68 × 7.35 |
+| Thumb, palm side | `inside-thumb.dxf` | palm | 92.9 × 185.7 | 3.66 × 7.31 |
 | Thumb strap | `thumb-strap.dxf` | palm | 10.1 × 60.8 | 0.40 × 2.39 |
 | Finger pad | `finger-pad.dxf` | palm | 60.0 × 30.0 | 2.36 × 1.18 |
 | Chone body | `chone.dxf` | Chone | 252.1 × 414.6 | 9.92 × 16.32 |
@@ -50,7 +50,7 @@ The Thumb and Chone thumb are left out: they're drawn at different angles in the
 | 14 oz mould 1 | 277.2 × 314.5 | 10.91 × 12.38 |
 | 14 oz cuff mould | 130.4 × 101.8 | 5.13 × 4.01 |
 | 16 oz palm | 174.3 × 288.6 | 6.86 × 11.36 |
-| 16 oz thumb | 93.4 × 186.8 | 3.68 × 7.35 |
+| 16 oz thumb | 92.9 × 185.7 | 3.66 × 7.31 |
 | 16 oz mould 1 | 315.6 × 326.0 | 12.43 × 12.83 |
 | 16 oz cuff mould | 136.8 × 87.0 | 5.39 × 3.43 |
 

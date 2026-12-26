@@ -28,7 +28,7 @@ dxf/16oz/
 
 The regular printer and the cutting machine use the same sizes. Since 2026-12-25 the Palm is as tall as the 14 oz cutting-machine Palm, 288.6 mm. The size of every piece is in [`../../docs/size-chart.md`](../../docs/size-chart.md).
 
-The Inside Thumb is 93.4 × 186.8 mm, the size that fits the Palm's thumb notch when sewn. In the files, 5 mm in from the edge, the Thumb is 162.4 mm and the notch 167.8 mm.
+The Inside Thumb is 92.9 × 185.7 mm, about 3 mm longer than the Palm's thumb notch when sewn. In the files, 5 mm in from the edge, the Thumb is 161.4 mm and the notch 167.8 mm.
 
 ## No notches
 
@@ -71,7 +71,7 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | `outside-thumb.dxf` | 6.596 × 6.744 in |
 | `cuff.dxf` | 4.210 × 7.001 in |
 | `palm.dxf` | 6.864 × 11.360 in |
-| `inside-thumb.dxf` | 3.677 × 7.353 in |
+| `inside-thumb.dxf` | 3.657 × 7.313 in |
 | `thumb-strap.dxf` | 0.399 × 2.394 in |
 | `finger-pad.dxf` | 2.362 × 1.181 in |
 
@@ -85,7 +85,7 @@ The Palm's outer cut line, the 18 lace holes, and slots for: the thumb strap (10
 
 ### `thumb-cardboard-pattern.dxf` and `right-thumb-cardboard-pattern.dxf`
 
-Left and right hand, each 7.353 × 3.677 in in Studio.
+Left and right hand, each 7.313 × 3.657 in in Studio.
 
 The outline of `items/inside-thumb.dxf`, the Thumb's 2 holes, and three 10 mm slots: where the gather stitch starts, 8 cm along the outer edge from the long tip; the centre of the thumb; and where the thumb strap goes, 1 cm further along. The centre mark hasn't been checked on a sewn glove.
 

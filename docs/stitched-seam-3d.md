@@ -35,9 +35,9 @@ The pages load three.js 0.128.0 and delaunator 5.0.1 from a CDN, so they need in
 | 16 oz | Cut edge | Stitch line, 5 mm in |
 | --- | --- | --- |
 | Palm notch | 164.0 mm | 167.8 mm |
-| Inside Thumb | 170.7 mm | 162.4 mm: 5.4 mm less than the notch, but it fits when sewn |
+| Inside Thumb | 169.7 mm | 161.4 mm: 6.4 mm less than the notch, on purpose |
 
-The 16 oz Thumb's size comes from sewing it, not from this sum: the user sewed it on 2026-12-26 and chose this size. The 16 oz 3D page still shows the bigger Thumb from before.
+The 16 oz Thumb's size comes from sewing it, not from this sum: on the glove the user sewed, a Thumb with its stitch line 9 mm longer was 12 mm too long, so this one has 3 mm spare. The 16 oz 3D page still shows the bigger Thumb from before.
 
 ## How it works
 
