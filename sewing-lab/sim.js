@@ -13,6 +13,7 @@ export const LEATHER = 1; // mm thick
 // leather crumples more coarsely than in real life, so a gathered seam is allowed more, the tighter it's gathered.
 export const allowed = (m, neat = true) => 5 + (!neat && m.even && m.ratio > 1.05 ? 2 * (m.ratio - 1) : 0);
 export const isDrawn = (s, m) => drawnIn(s) && m.ratio > 1.05; // enough extra leather for folds
+const CURVE = { round: 45, spans: [15, 30, 60], near: 130, clear: 30, hold: .4 }; // the Palm by the finger seam curves, it doesn't crease: the tightest curve (mm radius), how far apart the spots held to it are, how near the seam and how clear of the other seams they lie, how firmly. Set by eye to a photo of a real glove
 const FOLDS = 60; // how far the folds of a drawn-in seam run into the piece, mm: what looks right, not measured
 const GRIP = .1; // how much foam holds back leather sliding over it
 const STIFF = .2; // how much leather resists being bent
@@ -84,6 +85,16 @@ export function createSim(Delaunator, setup) {
     return hyp(dx, dy); };
   const eI = Int32Array.from(E.flatMap(e => [e[0], e[1]])), eR = Float64Array.from(E, e => e[2]), bI = Int32Array.from(B.flatMap(e => [e[0], e[1]])), bR = Float64Array.from(B, e => e[2]), eFlat = eR.slice(), bFlat = bR.slice(), eIn = Float64Array.from(E, e => room(e[0], e[1])), bIn = Float64Array.from(B, e => room(e[0], e[1]));
   const drawUp = t => { const k = Math.max(0, Math.min(1, (t - .5) / 2)); for (let z = 0; z < eR.length; z++) eR[z] = eFlat[z] + (eIn[z] - eFlat[z]) * k; for (let z = 0; z < bR.length; z++) bR[z] = bFlat[z] + (bIn[z] - bFlat[z]) * k; };
+  // Where a much longer edge is drawn in, the shorter piece spans the curl in one smooth hollow. Without this it sags and creases, and the seam dips.
+  const stay = [];
+  if (neat) for (const { s, m } of live) if (isDrawn(s, m) && m.ratio > 1.5) {
+    const longB = m.lenB >= m.lenA, key = (longB ? s.a : s.b).piece, M = by[key], P = pieces[key], v = M.v, own = (longB ? m.mainA : m.mainB).pts, others = live.flatMap(l => l.s === s ? [] : [[l.s.a, l.m.mainA], [l.s.b, l.m.mainB]].filter(([e]) => e.piece === key).flatMap(([, line]) => line.pts));
+    const off = (pts, q) => { let d = Infinity; for (const p of pts) d = Math.min(d, (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2); return Math.sqrt(d); }, on = v.map((_, i) => i).filter(i => off(own, v[i]) < CURVE.near && off(others, v[i]) > CURVE.clear);
+    for (const span of CURVE.spans) { const bow = span / 2 / CURVE.round, short = Math.sin(bow) / bow; for (const i of on) for (let k = 0; k < 4; k++) {
+      const x = v[i][0] + Math.cos(k * Math.PI / 4) * span, y = v[i][1] + Math.sin(k * Math.PI / 4) * span; let b = -1, d = 16; for (const j of on) { const e = (v[j][0] - x) ** 2 + (v[j][1] - y) ** 2; if (e < d) { d = e; b = j; } } if (b < 0) continue;
+      let whole = true; for (let t = 1; t < 8 && whole; t++) whole = inside(P, [v[i][0] + (v[b][0] - v[i][0]) * t / 8, v[i][1] + (v[b][1] - v[i][1]) * t / 8]); if (whole) stay.push([M.start + i, M.start + b, hyp(v[b][0] - v[i][0], v[b][1] - v[i][1]) * short]); } } // not across the slit
+  }
+  const sI = Int32Array.from(stay.flatMap(e => [e[0], e[1]])), sR = Float64Array.from(stay, e => e[2]);
   // ---- seams: pairs of weighted spots that have to meet
   const pairs = [];
   live.forEach(({ s, m }, si) => {
@@ -199,7 +210,7 @@ export function createSim(Delaunator, setup) {
           }
           const k = Math.min(l * (c.row ? .15 : .4), reach * (c.row ? .5 : 1)) / l / c.d; push(c.a, dx * k, dy * k, dz * k); push(c.b, -dx * k, -dy * k, -dz * k);
         }
-        lengths(bI, bR, STIFF, true, it & 1);
+        lengths(bI, bR, STIFF, true, it & 1); lengths(sI, sR, CURVE.hold, true, it & 1);
         for (let c = 0; c < close.length; c += 2) { const a = close[c] * 3, b = close[c + 1] * 3, dx = X[b] - X[a], dy = X[b + 1] - X[a + 1], dz = X[b + 2] - X[a + 2], l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6; if (l >= r) continue; const k = (r - l) / l * .15; X[a] -= dx * k; X[a + 1] -= dy * k; X[a + 2] -= dz * k; X[b] += dx * k; X[b + 1] += dy * k; X[b + 2] += dz * k; }
         if (sim.grab) { const G = sim.grab; for (let j = 0; j < 3; j++) X[G.i * 3 + j] += (G.to[j] - X[G.i * 3 + j]) * .1; }
         for (let r = 0; r < 2; r++) { lengths(eI, eR, .7, false, true); lengths(eI, eR, .7, false, false); } // full strength with alternating order builds up shaking
@@ -226,8 +237,9 @@ export function createSim(Delaunator, setup) {
       const pc = E.map(([i, j], z) => Math.max(0, hyp(X[i * 3] - X[j * 3], X[i * 3 + 1] - X[j * 3 + 1], X[i * 3 + 2] - X[j * 3 + 2]) / eR[z] - 1) * 100).sort((a, b) => a - b);
       let deep = 0, sunk = 0, bent = 0, sq = 0; for (let i = 0; i < n; i++) if (!strip[i]) { const d = mould.half - foamAt(X[i * 3], X[i * 3 + 1], X[i * 3 + 2], g); deep = Math.max(deep, d); if (d > mould.half * SQUASH + 2) sunk++; }
       for (let i = 0; i < soft.move.length; i += 3) bent = Math.max(bent, hyp(soft.move[i], soft.move[i + 1], soft.move[i + 2])); for (let i = 0; i < soft.faces[0].length; i++) sq += (soft.faces[0][i] + soft.faces[1][i]) / (2 * mould.half) / soft.faces[0].length * 100; // the sheet's biggest move (mm), the average squash (%)
+      let tight = 0; stay.forEach(([i, j, l]) => { if (hyp(X[i * 3] - X[j * 3], X[i * 3 + 1] - X[j * 3 + 1], X[i * 3 + 2] - X[j * 3 + 2]) < l * .93) tight++; }); // creased: bent much tighter than it should
       let cuffSunk = 0; if (cuff) for (let i = 0; i < n; i++) if (!strip[i] && cuff.mould.half * (1 - SQUASH) - 2 > cuff.at(X[i * 3], X[i * 3 + 1], X[i * 3 + 2], g)) cuffSunk++;
-      return { cuffSunk, gaps, open: mean, stretch: pc.reduce((a, b) => a + b, 0) / pc.length, p95: pc[Math.floor(pc.length * .95)], deep, sunk, bent, squash: sq, moving: sim.moving };
+      return { cuffSunk, creased: stay.length ? tight / stay.length * 100 : 0, held: stay.length, gaps, open: mean, stretch: pc.reduce((a, b) => a + b, 0) / pc.length, p95: pc[Math.floor(pc.length * .95)], deep, sunk, bent, squash: sq, moving: sim.moving };
     },
     spot: P3, normalAt: N3,
   };
