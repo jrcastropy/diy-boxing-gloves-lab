@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import Delaunator from 'delaunator';
-import { readOutline, makePiece, at, nearestU, endU, fracAt, spanOf, measureSeam, inside } from './pattern.js';
+import { readOutline, makePiece, at, nearestU, endU, fracAt, spanOf, measureSeam, drawnIn, inside } from './pattern.js';
 import { zip } from './zip.js';
 import { GLOVES, ALSO, itemFile, mouldOutline, usualSeams, layout, cuffMouldPlace } from './gloves.js';
 import { placeMould, shapeOutline, bendBox, toMM, toFrac, turner, glueCuff, USUAL_BENDS, FIRM } from './mould.js';
@@ -11,6 +11,8 @@ import { createSim, SEWN } from './sim.js';
 import * as pen from './edit.js';
 import { biggestMould } from './suggest.js';
 import * as dye from './colours.js';
+import { gathers, limitsOf, THICK, HEIGHT } from './gathers.js';
+import { ruffles } from './ruffles.js';
 
 const $ = id => document.getElementById(id), KEY = 'sewing-lab-1', clone = x => JSON.parse(JSON.stringify(x)), hyp = Math.hypot;
 const LEATHER = { palm: '#d9c3a0', thumb: '#c9925a', 'inside-thumb': '#c9925a', 'chone-body': '#8f1f2b', chone: '#8f1f2b', 'chone-thumb': '#a8433c', 'outside-thumb': '#a8433c', 'chone-cuff': '#3c4a5c', cuff: '#3c4a5c' };
@@ -241,7 +243,7 @@ function drawBoard() {
   if (tab === 'edit') { drawEdit(cInk, cSoft, cRed, cPanel); return; }
   ctx.font = '600 15px Barlow, sans-serif'; ctx.textAlign = 'center';
   for (const k in slots) { fillLeather(k, G.pieces[k], slots[k].to, .3); ctx.strokeStyle = cSoft; ctx.lineWidth = 1.5; ctx.stroke(); const [x, y] = toS(slots[k].mid); ctx.fillStyle = cInk; ctx.fillText(pieceName(k), x, y + (k === Object.keys(G.pieces)[3] ? 70 : 0)); }
-  mine().seams.forEach((s, i) => { const on = i === chosen; for (const e of [s.a, s.b]) { const P = G.pieces[e.piece], [a, b] = spanOf(P, e); line(stretch(P, a, b).map(slots[e.piece].to)); ctx.strokeStyle = THREAD[i % THREAD.length]; ctx.lineWidth = on ? 7 : 3.5; ctx.setLineDash(s.stitch === 'gather' ? [2, 8] : []); ctx.stroke(); ctx.setLineDash([]); }
+  mine().seams.forEach((s, i) => { const on = i === chosen; for (const e of [s.a, s.b]) { const P = G.pieces[e.piece], [a, b] = spanOf(P, e); line(stretch(P, a, b).map(slots[e.piece].to)); ctx.strokeStyle = THREAD[i % THREAD.length]; ctx.lineWidth = on ? 7 : 3.5; ctx.setLineDash(drawnIn(s) ? [2, 8] : []); ctx.stroke(); ctx.setLineDash([]); }
     if (on) { const m = [s.a, s.b].map(e => { const P = G.pieces[e.piece], [a, b] = spanOf(P, e); return slots[e.piece].to(at(P, (a + b) / 2)); }); line(m); ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]); ctx.stroke(); ctx.setLineDash([]); for (const e of [s.a, s.b]) for (const w of ['from', 'to']) { const P = G.pieces[e.piece]; dot(slots[e.piece].to(at(P, endU(P, e[w]))), 7, cPanel, THREAD[i % THREAD.length]); } } });
   for (const e of [...picked, ...(hover?.edge ? [hover.edge] : [])]) { const P = G.pieces[e.piece], [a, b] = spanOf(P, e); line(stretch(P, a, b).map(slots[e.piece].to)); ctx.strokeStyle = cRed; ctx.lineWidth = picked.includes(e) ? 7 : 5; ctx.globalAlpha = picked.includes(e) ? 1 : .55; ctx.stroke(); ctx.globalAlpha = 1; }
   if (start) dot(slots[start.piece].to(at(G.pieces[start.piece], endU(G.pieces[start.piece], start.end))), 7, cRed, cPanel); if (hover?.spot) dot(slots[hover.spot.piece].to(at(G.pieces[hover.spot.piece], endU(G.pieces[hover.spot.piece], hover.spot.end))), 6, cPanel, cRed);
@@ -401,13 +403,13 @@ board.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = mouseA
 // ------------------------------------------------------------------ panel
 const mm = v => `${v.toFixed(1)} mm`, press = (id, v) => { for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === v); }, say = t => { if ($('status').textContent !== t) $('status').textContent = t; };
 function toast(t) { $('toast').textContent = t; $('toast').hidden = false; } function hideToast() { $('toast').hidden = true; }
-const about = (s, m) => s.stitch === 'gather' ? `Gathered, ${m.ratio.toFixed(2)} to 1` : m.open ? `Straight, ${m.open.toFixed(1)} mm left over` : 'Straight';
+const about = (s, m) => drawnIn(s) ? `${s.stitch === 'ruffle' ? 'Ruffled' : 'Gathered'}, ${m.ratio.toFixed(2)} to 1` : m.open ? `Straight, ${m.open.toFixed(1)} mm left over` : 'Straight';
 function panel() {
   if (!G) return; press('size', S.size); press('hand', S.hand); press('pick', pickMode); for (const [t, id] of [['sew', 'tabSew'], ['edit', 'tabEdit'], ['mould', 'tabMould']]) { $(t + 'Pane').hidden = tab !== t; $(id).setAttribute('aria-selected', tab === t); }
   $('help').textContent = tab === 'sew' ? 'Click an edge to sew it. Drag to move around, scroll to zoom.' : tab === 'edit' ? tool === 'colour' ? 'Draw from edge to edge to split the color. Click an area to change its color.' : tool === 'draw' ? 'Draw from edge to edge. Click for straight, drag for a curve.' : 'Click the outline to add a point. Drag points, handles or the line.' : 'Drag a mould to move it, its round handle to turn it, or a bend line by its ends. Dashed lines are the leather.';
   $('step').textContent = start ? 'Now click where this edge ends.' : picked.length ? `${pieceName(picked[0].piece)} chosen. Now ${pickMode === 'edge' ? 'click the edge' : 'click the start of the edge'} it gets sewn to. Esc cancels.` : pickMode === 'edge' ? 'Click an edge on the flat pattern. It selects from corner to corner.' : 'Click where the edge starts, then where it ends.';
   const ul = $('seams'); ul.replaceChildren(...mine().seams.map((s, i) => { const li = document.createElement('li'), b = document.createElement('button'), dotEl = document.createElement('i'), t = document.createElement('span'), l = document.createElement('small'), m = measured(s); dotEl.style.background = THREAD[i % THREAD.length]; t.textContent = `${pieceName(s.a.piece)} to ${pieceName(s.b.piece)}`; l.textContent = m.bad ? 'Too short to sew' : about(s, m); b.append(dotEl, t, document.createElement('span'), l); b.setAttribute('aria-pressed', i === chosen); b.onclick = () => { chosen = i === chosen ? -1 : i; panel(); drawBoard(); }; li.append(b); return li; }));
-  detail(); editPanel(); mouldPanel();
+  detail(); limitsPanel(); editPanel(); mouldPanel();
 }
 function editPanel() {
   const ks = [...Object.keys(G.pieces), 'mould', 'cuff-mould'], box = $('items'); if (box.children.length !== ks.length || box.dataset.size !== S.size) { box.dataset.size = S.size; box.replaceChildren(...ks.map(k => { const b = document.createElement('button'); b.dataset.v = k; b.onclick = () => { item = k; point = chosenLine = -1; dropDrawn(); panel(); fitBoard(); }; return b; })); }
@@ -418,16 +420,45 @@ function editPanel() {
   $('delPoint').disabled = $('corner').disabled = !on; $('corner').textContent = on && path.segs[point].corner ? 'Make smooth' : 'Make corner'; $('resetItem').disabled = !sameDXF(item);
   const dl = $('editSize'), rows = [['Size now', wh(now)]]; if (sameDXF(item)) rows.push(['In the DXF', wh(was)]); dl.replaceChildren(...rows.flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d]; }));
   const ss = mine().seams.map((s, i) => [s, i]).filter(([s]) => s.a.piece === item || s.b.piece === item); $('editSeams').hidden = !ss.length;
-  $('editSeamList').replaceChildren(...ss.map(([s, i]) => { const li = document.createElement('li'), m = measured(s), c = document.createElement('i'), t = document.createElement('span'), l = document.createElement('small'), A = pieceName(s.a.piece), B = pieceName(s.b.piece); c.style.background = THREAD[i % THREAD.length]; t.textContent = `${A} to ${B}`; l.textContent = m.bad ? 'Too short to sew' : `${mm(m.lenA)} to ${mm(m.lenB)}. ${s.stitch === 'gather' ? about(s, m) : `Straight, ${mm(Math.abs(m.diff))} difference`}`; li.append(c, t, l); return li; }));
+  $('editSeamList').replaceChildren(...ss.map(([s, i]) => { const li = document.createElement('li'), m = measured(s), c = document.createElement('i'), t = document.createElement('span'), l = document.createElement('small'), A = pieceName(s.a.piece), B = pieceName(s.b.piece); c.style.background = THREAD[i % THREAD.length]; t.textContent = `${A} to ${B}`; l.textContent = m.bad ? 'Too short to sew' : `${mm(m.lenA)} to ${mm(m.lenB)}. ${drawnIn(s) ? about(s, m) : `Straight, ${mm(Math.abs(m.diff))} difference`}`; li.append(c, t, l); return li; }));
 }
 function detail() {
   const s = mine().seams[chosen], box = $('detail'); box.hidden = !s; if (!s) return; const m = measured(s), A = pieceName(s.a.piece), B = pieceName(s.b.piece);
-  box.innerHTML = `<h3></h3><div class="seg wide" id="stitch"><button data-v="straight">Straight</button><button data-v="gather">Gathered</button></div><dl></dl><label>How they meet<select id="type"><option value="edge">Edge to edge</option><option value="lap">Overlapped</option></select></label><div class="slide" style="margin-top:8px"><label for="dist">Stitched this far from the edge, mm</label><input type="number" id="dist" min="1" max="20" step="0.5" style="grid-column:1/-1"></div><div class="row2"><button id="swap">Reverse direction</button><button id="far">Start from other end</button><button id="del">Remove seam</button></div>`;
+  box.innerHTML = `<h3></h3><div class="seg wide" id="stitch"><button data-v="straight">Straight</button><button data-v="gather">Gathered</button><button data-v="ruffle">Ruffled</button></div><dl></dl><label>How they meet<select id="type"><option value="edge">Edge to edge</option><option value="lap">Overlapped</option></select></label><div class="slide" style="margin-top:8px"><label for="dist">Stitched this far from the edge, mm</label><input type="number" id="dist" min="1" max="20" step="0.5" style="grid-column:1/-1"></div><div class="row2"><button id="swap">Reverse direction</button><button id="far">Start from other end</button><button id="del">Remove seam</button></div>`;
   box.querySelector('h3').textContent = `${A} to ${B}`; const row = (a, b) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; box.querySelector('dl').append(t, d); };
-  row(`${A} at the stitches`, mm(m.lenA)); row(B + (A === B ? ' (other edge)' : ' at the stitches'), mm(m.lenB)); if (s.stitch === 'gather') row('Gathered', `${m.ratio.toFixed(2)} to 1`); else { row('Difference', mm(Math.abs(m.diff))); if (m.open) row(`${m.diff > 0 ? A : B} left unsewn`, mm(m.open)); }
+  const g = drawnIn(s); row(g ? `Edge A, ${A}` : `${A} at the stitches`, mm(m.lenA)); row(g ? `Edge B, ${B}` : B + (A === B ? ' (other edge)' : ' at the stitches'), mm(m.lenB)); if (g) { row(s.stitch === 'ruffle' ? 'Ruffled' : 'Gathered', `${m.ratio.toFixed(2)} to 1`); if (!m.bad) foldPanel(s, m, box.querySelector('dl')); } else { row('Difference', mm(Math.abs(m.diff))); if (m.open) row(`${m.diff > 0 ? A : B} left unsewn`, mm(m.open)); }
   press('stitch', s.stitch); $('type').value = s.type; $('dist').value = s.d; $('far').hidden = !m.open;
   const set = f => { remember(); f(); seamsChanged(); }; for (const b of $('stitch').children) b.onclick = () => set(() => { s.stitch = b.dataset.v; });
   $('type').onchange = e => set(() => { s.type = e.target.value; }); $('dist').onchange = e => { const v = +e.target.value; if (v >= 1 && v <= 20) set(() => { s.d = v; }); else e.target.value = s.d; }; $('swap').onclick = () => set(() => { s.rev = !s.rev; }); $('far').onclick = () => set(() => { s.far = !s.far; }); $('del').onclick = () => set(() => { mine().seams.splice(chosen, 1); chosen = -1; });
+}
+// A gathered or ruffled seam: its height, or number of gathers, and its leather. Only the numbers: the 3D glove doesn't show single folds.
+// What's typed is checked and worked out at every key; only an allowed value is kept, anything else goes back to what it was.
+const limits = () => limitsOf(S.gathers), foldsOf = (s, m) => { const a = { name: pieceName(s.a.piece), len: m.lenA }, b = { name: pieceName(s.b.piece), len: m.lenB }; return s.stitch === 'ruffle' ? ruffles(a, b, limits(), s.ruffle?.height, s.leather) : gathers(a, b, limits(), s.gather, s.leather); };
+function checked(input, msg, why, keep, back, live) { // why(v): '' or what's wrong with it
+  const look = () => { const w = input.value.trim() === '' ? 'Type a number.' : why(+input.value); input.setAttribute('aria-invalid', !!w); msg.textContent = w; msg.hidden = !w; live?.(w ? null : +input.value); return !w; };
+  input.oninput = look; input.onchange = () => { if (look()) keep(+input.value); else { input.value = back(); input.setAttribute('aria-invalid', false); } };
+}
+const rowsIn = (dl, rows) => dl.replaceChildren(...rows.flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d]; }));
+function foldRows(s, g) {
+  if (!g.ok) return []; if (s.stitch === 'ruffle') return [['Number of ruffles', g.number], ['Space between them', mm(g.space)], [`${g.short.name} for each ruffle`, mm(g.each)], ['Thickness at the folds', mm(g.layers)], ...(Math.abs(g.exact - g.asked) >= .05 ? [['Exact height', mm(g.exact)]] : [])];
+  return [g.by === 'height' ? ['Number of gathers', g.number] : ['Height, outside', mm(g.height)], ['Height, inside', mm(g.inside)], ['Width of a gather', mm(g.width)], ...(g.left >= .05 ? [[`${g.long.name} not used`, mm(g.left)]] : [])];
+}
+function foldPanel(s, m, after) {
+  const ruffled = s.stitch === 'ruffle', g = foldsOf(s, m), box = document.createElement('div'); box.id = 'folds';
+  box.innerHTML = `<div class="seg wide" id="gatherBy" role="group" aria-label="What to type"><button data-v="height">Height</button><button data-v="number">Number</button></div><label for="foldIn"></label><input type="number" id="foldIn"><label for="foldThick">Leather thickness, mm</label><input type="number" id="foldThick" step="0.1"><p class="wrong" id="foldMsg" role="alert"></p><dl></dl><p class="note" id="foldNote" hidden>The folds are close together. The leather has little room to come back down between them.</p>`; after.after(box);
+  const label = box.querySelector('label'), input = $('foldIn'), thick = $('foldThick'), msg = $('foldMsg'), keep = v => { remember(); Object.assign(s, v); save(); panel(); };
+  $('gatherBy').hidden = ruffled; press('gatherBy', g.by); for (const b of $('gatherBy').children) b.onclick = () => { if (b.dataset.v !== g.by) keep({ gather: { ...s.gather, by: b.dataset.v } }); };
+  const high = ruffled || g.by === 'height', back = () => !g.ok ? '' : ruffled ? g.asked : !high ? g.number : +g.height.toFixed(2) === +g.hi.toFixed(2) ? g.hi.toFixed(1) : g.height;
+  label.textContent = high ? `Height of a ${ruffled ? 'ruffle' : 'gather'}, mm${g.ok ? ` (${g.lo.toFixed(1)} to ${g.hi.toFixed(1)})` : ''}` : `Number of gathers${g.ok ? ` (${g.number} fills the edge)` : ''}`; input.step = high ? .1 : 1; input.value = back(); input.disabled = !g.ok; thick.value = g.thick;
+  const kept = v => ruffled ? { ruffle: { height: v } } : { gather: { ...s.gather, height: v } }, show = f => { rowsIn(box.querySelector('dl'), foldRows(s, f)); $('foldNote').hidden = !f.tight; };
+  checked(input, msg, high ? g.why : g.whyNumber, v => high && keep(kept(v)), back, v => { if (high) show(v == null ? g : foldsOf({ ...s, ...kept(v) }, m)); });
+  checked(thick, msg, v => v >= THICK[0] && v <= THICK[1] ? '' : `Leather thickness has to be ${THICK[0]} to ${THICK[1]} mm.`, v => keep({ leather: v === limits().thick ? undefined : v }), () => g.thick);
+  msg.textContent = g.bad; msg.hidden = !g.bad; show(g);
+}
+function limitsPanel() { // the same for every seam and both sizes
+  const l = limits(), msg = $('limitMsg'); msg.hidden = true;
+  const wrong = { min: v => v < HEIGHT[0] ? `The minimum has to be ${HEIGHT[0]} mm or more.` : v >= l.max ? `The minimum has to be under the maximum, ${l.max} mm.` : '', max: v => v > HEIGHT[1] ? `The maximum can't be over ${HEIGHT[1]} mm.` : v <= l.min ? `The maximum has to be over the minimum, ${l.min} mm.` : '', thick: v => v >= THICK[0] && v <= THICK[1] ? '' : `Leather thickness has to be ${THICK[0]} to ${THICK[1]} mm.` };
+  for (const [k, id] of [['min', 'gatherMin'], ['max', 'gatherMax'], ['thick', 'gatherLeather']]) { const e = $(id); e.value = l[k]; e.setAttribute('aria-invalid', false); checked(e, msg, wrong[k], v => { remember(); S.gathers = { ...l, [k]: v }; save(); panel(); }, () => l[k]); }
 }
 function slider(label, value, lo, hi, step, on) { const d = document.createElement('div'), l = document.createElement('label'), r = document.createElement('input'), n = document.createElement('input'), id = 'i' + Math.random().toString(36).slice(2); d.className = 'slide'; l.textContent = label; l.htmlFor = id; r.id = id; r.type = 'range'; n.type = 'number'; n.setAttribute('aria-label', label); for (const e of [r, n]) { e.min = lo; e.max = hi; e.step = step; e.value = value; } r.oninput = () => { n.value = r.value; on(+r.value); }; n.onchange = () => { const v = Math.max(lo, Math.min(hi, +n.value || 0)); n.value = r.value = v; on(v); }; d.append(l, r, n); return d; }
 function mouldPanel() {
@@ -499,12 +530,12 @@ async function usualGlove(size) {
   return { seams: clone(usualSeams(size, own)), mould: usualMould() };
 }
 $('saveFile').onclick = async () => {
-  const all = clone(S);
+  const all = { ...clone(S), gathers: limits() };
   try { for (const size of Object.keys(GLOVES)) all.gloves[size] ??= await usualGlove(size); give('sewing-lab-all.json', JSON.stringify({ app: 'sewing-lab', ...all }, null, 1), 'application/json'); toast('Saved everything, 14 oz and 16 oz, in sewing-lab-all.json.'); } catch (x) { toast(`Couldn't save: ${x.message}.`); }
 };
 $('loadFile').onclick = () => $('file').click();
 $('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const s = JSON.parse(await f.text()); if (s.app !== 'sewing-lab' || !valid(s)) throw new Error('it isn\'t a Sewing Lab file'); remember(); delete s.app; S = s; await openGlove(); look(lookNow); } catch (x) { toast(`Couldn't open ${f.name}: ${x.message}.`); } };
-async function undo() { if (drawn.length) { drawn.pop(); hover = null; panel(); drawBoard(); return; } if (!past.length) return; dropFound(); const s = JSON.parse(past.pop()), same = s.size === S.size && s.hand === S.hand, plain = x => JSON.stringify(x, (k, v) => k === 'colours' ? undefined : v), looksOnly = plain(s) === plain(S); lastKey = ''; $('undo').disabled = !past.length; S = s; if (!same || !G) { await openGlove(); return; } picked = []; start = null; chosen = Math.min(chosen, mine().seams.length - 1); point = chosenLine = -1; Object.keys(dyed).forEach(dyeSkin); if (looksOnly) { save(); panel(); drawBoard(); return; } chosenBend = 0; refreshPieces(); refreshMouldBase(); save(); panel(); drawBoard(); changed(); }
+async function undo() { if (drawn.length) { drawn.pop(); hover = null; panel(); drawBoard(); return; } if (!past.length) return; dropFound(); const s = JSON.parse(past.pop()), same = s.size === S.size && s.hand === S.hand, plain = x => JSON.stringify(x, (k, v) => ['colours', 'gather', 'ruffle', 'leather', 'gathers'].includes(k) ? undefined : v), looksOnly = plain(s) === plain(S); lastKey = ''; $('undo').disabled = !past.length; S = s; if (!same || !G) { await openGlove(); return; } picked = []; start = null; chosen = Math.min(chosen, mine().seams.length - 1); point = chosenLine = -1; Object.keys(dyed).forEach(dyeSkin); if (looksOnly) { save(); panel(); drawBoard(); return; } chosenBend = 0; refreshPieces(); refreshMouldBase(); save(); panel(); drawBoard(); changed(); }
 $('undo').onclick = undo;
 addEventListener('keydown', e => { const typing = e.target.matches?.('input[type=number], input[type=text], select'); if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !typing) { e.preventDefault(); undo(); } else if (e.key === 'Escape') { drawn = []; picked = []; start = null; point = chosenLine = -1; hideToast(); if (G) { panel(); drawBoard(); } } else if ((e.key === 'Delete' || e.key === 'Backspace') && !typing && G) { if (tab === 'edit') { e.preventDefault(); if (drawn.length) undo(); else if (colouring()) removeColour(); else dropPoint(); } else if (tab === 'sew' && chosen >= 0) { remember(); mine().seams.splice(chosen, 1); chosen = -1; seamsChanged(); } } });
 new ResizeObserver(() => { const b = $('view').parentElement; cam.aspect = b.clientWidth / Math.max(1, b.clientHeight); cam.updateProjectionMatrix(); R.setSize(b.clientWidth, b.clientHeight, false); redraw = true; }).observe($('view').parentElement); new ResizeObserver(() => fitBoard()).observe(board.parentElement);

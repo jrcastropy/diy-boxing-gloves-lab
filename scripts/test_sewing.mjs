@@ -10,9 +10,9 @@ import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
 const root = fileURLToPath(new URL('..', import.meta.url)), tmp = mkdtempSync(join(tmpdir(), 'sewing-'));
 writeFileSync(join(tmp, 'package.json'), '{"type":"module"}'); // the repo has no package.json, so Node needs telling these are modules
-for (const f of ['pattern', 'gloves', 'mould', 'sim', 'edit', 'colours']) copyFileSync(join(process.env.SEWING_DIR || join(root, 'sewing-lab'), f + '.js'), join(tmp, f + '.js'));
+for (const f of ['pattern', 'gloves', 'mould', 'sim', 'edit', 'colours', 'gathers', 'ruffles']) copyFileSync(join(process.env.SEWING_DIR || join(root, 'sewing-lab'), f + '.js'), join(tmp, f + '.js'));
 const load = f => import(pathToFileURL(join(tmp, f + '.js')));
-const { readOutline, makePiece, measureSeam, at, nearestU, endU, EASE } = await load('pattern'), { GLOVES, itemFile, mouldOutline, usualSeams, layout, cuffMouldPlace } = await load('gloves'), { placeMould, shapeOutline, USUAL_BENDS, createMould, turner } = await load('mould'), { createSim } = await load('sim'), pen = await load('edit'), dye = await load('colours');
+const { readOutline, makePiece, measureSeam, at, nearestU, endU, EASE } = await load('pattern'), { GLOVES, itemFile, mouldOutline, usualSeams, layout, cuffMouldPlace } = await load('gloves'), { placeMould, shapeOutline, USUAL_BENDS, createMould, turner } = await load('mould'), { createSim } = await load('sim'), pen = await load('edit'), dye = await load('colours'), { gathers, limitsOf } = await load('gathers'), { ruffles } = await load('ruffles');
 const Delaunator = (await import(pathToFileURL(resolve(process.argv[2])))).default, secs = +(process.argv[4] || 6), thick = +(process.argv[6] || 10), firm = +(process.argv[7] || 20);
 let bad = 0; const shapes = {};
 const check = (good, text) => { if (!good) bad++; console.log(`${good ? 'ok  ' : 'FAIL'} ${text}`); };
@@ -28,6 +28,17 @@ for (const size of process.argv[5] ? [process.argv[5]] : ['14oz', '16oz']) for (
     check(!m.bad && (s.stitch === 'gather' || Math.abs(m.diff) <= Math.max(EASE, 5)), `${size} ${hand} ${s.id}: ${G.pieces[s.a.piece]} ${m.lenA.toFixed(1)} on ${G.pieces[s.b.piece]} ${m.lenB.toFixed(1)} mm, ${s.stitch}${s.stitch === 'gather' ? ' ' + m.ratio.toFixed(2) : ''}`);
   }
   if (hand === 'right') continue; // the same glove, mirrored
+  { // ruffles, against docs/ruffle/README.md: [number, space] at 3, 5 and 10 mm; all of both edges is used
+    const want = { '14oz': { top: [[70, .8], [42, 1.3], [21, 2.6]], thumbs: [[9, 27], [5, 48.7], [3, 81.1]] }, '16oz': { top: [[76, .7], [45, 1.2], [23, 2.4]], thumbs: [[15, 15.9], [9, 26.5], [5, 47.7]] } }[size];
+    for (const id in want) { const s = seams.find(q => q.id === id), m = measureSeam(pieces, { ...s, stitch: 'ruffle' }), of = (h, l, t) => ruffles({ name: 'A', len: m.lenA }, { name: 'B', len: m.lenB }, limitsOf(l), h, t), all = [3, 5, 10].map(h => of(h)), usual = of();
+      check(m.even && all.every((r, i) => r.number === want[id][i][0] && Math.abs(r.space - want[id][i][1]) < .1 && Math.abs(r.number * (3 * r.exact + r.space) - r.long.len) < 1e-6 && Math.abs(r.number * r.each - r.short.len) < 1e-6) && usual.asked === 5 && [0, -1, NaN, 1.9, 10.1, 1000].every(usual.why) && ![2, 5, 10].some(usual.why) && of(20).asked === 5 && of(5, null, 1).layers === 3, `${size} ruffles, ${id}: ${all.map(r => `${r.number} with ${r.space.toFixed(1)} mm`).join(', ')}`); }
+    const r = (a, b) => ruffles({ name: 'A', len: a }, { name: 'B', len: b }, limitsOf(), 5); check(!r(100, 100).ok && !r(100, 301).ok && r(100, 104).number === 1 && r(300, 100).ok === true && r(300, 100).short.len === 100, `${size} ruffles: refused with too little or too much leather`);
+  }
+  { // the gathers touch and fill the edge: on the top seam 2.4 mm is the most there's leather for, on the thumb seam nothing is allowed
+    const of = (id, gather, saved, leather) => { const s = seams.find(q => q.id === id), m = measureSeam(pieces, s); return gathers({ name: 'A', len: m.lenA }, { name: 'B', len: m.lenB }, limitsOf(saved), gather, leather); }, g = of('top'), used = g.needs(g.height), thumbs = of('thumbs');
+    check(g.number === { '14oz': 165, '16oz': 177 }[size] && Math.abs(g.height - 2.42) < .02 && Math.abs(used - g.long.len) < .01 && !g.why(2) && !g.why(2.4) && [0, -1, NaN, 1.9, 2.5, 5, 1000].every(g.why) && !g.whyNumber(g.number) && [0, 1.5, 73, g.number + 1, 1e6].every(g.whyNumber), `${size} gathers, top seam: ${g.number}, ${g.lo} to ${g.hi.toFixed(2)} mm high`);
+    check(!thumbs.ok && thumbs.why(2) && of('top', {}, null, 1).width === 2 && of('top', { height: 5 }).bad && of('top', { height: 5 }).height === g.hi && of('top', {}, { min: 1, max: 2.2, thick: .8 }).hi === 2.2 && limitsOf({ min: 5, max: 3 }).min === 2, `${size} gathers: none on the thumb seam, limits and leather thickness are used`);
+  }
   // Edit pattern: untouched outlines come out as they are in the DXF, corners follow the leather, removing points undoes it
   for (const k in pieces) {
     const text = readFileSync(join(root, itemFile(size, hand, k)), 'utf8'), P = pieces[k], turn = q => k in mir ? [mir[k] - q[0], q[1]] : q, base = pen.startFrom(pen.readCurves(text).map(c => c.map(turn)), P), off = (A, B) => { let d = 0; for (let u = 0; u < A.L; u += 3) d = Math.max(d, nearestU(B, at(A, u)).d); return d; };

@@ -166,14 +166,14 @@ const interp = (xs, ys, x) => { // piecewise linear, xs increasing, clamped
 };
 export function sampler(l) { const c = [0, 1, 2].map(k => l.pts.map(p => p[k])); return s => c.map(y => interp(l.s, y, s)); }
 
-/* Measure a seam. seam: { a, b: { piece, from, to }, type: 'edge' | 'lap', d: mm, stitch: 'straight' | 'gather', rev, far }
+/* Measure a seam. seam: { a, b: { piece, from, to }, type: 'edge' | 'lap', d: mm, stitch: 'straight' | 'gather' | 'ruffle', rev, far }
    - edge: good sides together, cut edges flush, sewn d mm in. The two stitch lines are what meets.
    - lap:  a's cut edge lies on b's line d mm in.
    straight: 1:1, starting at a's first end (or its other end, if far). What's left of the longer edge stays unsewn (open).
              Up to EASE mm is just eased in, as anyone sewing would.
-   gather:   the longer edge is ruffled evenly into the shorter one.
+   gather, ruffle: the longer edge is drawn evenly into the shorter one.
    b runs the other way from a (both outlines are anticlockwise), unless rev. */
-export const EASE = 4;
+export const EASE = 4, drawnIn = seam => seam.stitch === 'gather' || seam.stitch === 'ruffle';
 export function measureSeam(pieces, seam) {
   const A = pieces[seam.a.piece], B = pieces[seam.b.piece], lap = seam.type === 'lap', d = seam.d;
   const sa = spanOf(A, seam.a), sb = spanOf(B, seam.b);
@@ -181,7 +181,7 @@ export function measureSeam(pieces, seam) {
   const inA = insetLine(A, sa, d, !lap), inB = insetLine(B, sb, d, !lap);
   const mainA = lap ? cutA : inA, mainB = inB, lenA = mainA.len, lenB = mainB.len, diff = lenA - lenB;
   const bad = mainA.pts.length < 3 || mainB.pts.length < 3 || Math.min(lenA, lenB) < 2;
-  const even = seam.stitch === 'gather' || Math.abs(diff) <= EASE;
+  const even = drawnIn(seam) || Math.abs(diff) <= EASE;
   return { bad, cutA, cutB, inA, inB, mainA, mainB, lenA, lenB, diff, sa, sb, lap, even, sewn: Math.min(lenA, lenB), open: even ? 0 : Math.abs(diff), ratio: Math.max(lenA, lenB) / (Math.min(lenA, lenB) || 1) };
 }
 // Matching spots on the two lines: t in 0..1 along the sewn part -> length along each line.

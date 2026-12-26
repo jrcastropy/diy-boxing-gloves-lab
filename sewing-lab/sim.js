@@ -2,7 +2,7 @@
 // ruffles but doesn't stretch. Seams pull matching spots together. The foam is soft: leather squashes and bends it, but can't go through it.
 // Order of work: lay the leather round the flat mould, fold both to the mould's bends in one go, close the seams, then
 // draw up the gathers. Changing a bend later moves the sewn glove along with the foam.
-import { makePiece, measureSeam, pairing, sampler, meshPiece, locate, at, nearestU, inside } from './pattern.js';
+import { makePiece, measureSeam, drawnIn, pairing, sampler, meshPiece, locate, at, nearestU, inside } from './pattern.js';
 import { createMould, createGrid, createSoft, createLoose, glueCuff, turner, SQUASH } from './mould.js';
 
 const hyp = Math.hypot;
@@ -162,7 +162,7 @@ export function createSim(Delaunator, setup) {
       if (sim.frame % 2 === 0) findClose();
       normals();
       const keep = Math.pow(.90, 14 / sub), since = sim.time - .3, need = mould.half + LEATHER / 2, r = h * .5; let mv = 0;
-      const pull = live.map(({ s }) => (since < 0 ? 0 : s.stitch === 'gather' ? Math.max(0, Math.min(.6, (since - 1) * .3)) : Math.min(.8, .05 + since * .4)) * 14 / sub);
+      const pull = live.map(({ s }) => (since < 0 ? 0 : drawnIn(s) ? Math.max(0, Math.min(.6, (since - 1) * .3)) : Math.min(.8, .05 + since * .4)) * 14 / sub);
       for (let it = 0; it < sub; it++) {
         for (let k = 0; k < n * 3; k++) { Q[k] = X[k]; X[k] += V[k] * keep; }
         for (const [k, z] of hem) { X[k + 1] -= .012; X[k + 2] += (z - X[k + 2]) * .002; } // no wrist inside: hold the open end down and apart

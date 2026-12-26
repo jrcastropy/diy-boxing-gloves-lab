@@ -38,6 +38,10 @@
       <h2>Seams</h2>
       <ul id="seams"></ul>
       <div class="row2"><button id="usual">Usual seams</button><button id="clear">Remove all</button></div>
+      <h2>Gather and ruffle limits</h2>
+      <div class="three"><label>Minimum height, mm<input type="number" id="gatherMin" step="0.1"></label><label>Maximum height, mm<input type="number" id="gatherMax" step="0.1"></label><label>Leather thickness, mm<input type="number" id="gatherLeather" step="0.1"></label></div>
+      <p class="wrong" id="limitMsg" role="alert" hidden></p>
+      <p class="note">For every gathered or ruffled seam, 14 oz and 16 oz. Save all keeps them.</p>
     </div>
     <div id="editPane" hidden>
       <div class="chips" id="items" role="group" aria-label="Which piece to edit"></div>

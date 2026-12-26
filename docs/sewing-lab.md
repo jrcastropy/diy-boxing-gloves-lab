@@ -17,9 +17,21 @@ It reads the cutting-machine pieces in `dxf/<size>/<hand>/cutting-machine/items/
 
 **Sewing tab**
 1. Click an edge on the flat pattern, then the edge it's sewn to. **Whole edge** selects corner to corner. **Set both ends** lets you click where it starts and stops.
-2. Choose **Straight** (1:1, no ruffles; anything over 4 mm of difference is left unsewn and shown) or **Gathered** (the longer edge is ruffled evenly into the shorter one, with the ratio).
+2. Choose **Straight** (1:1, no folds; anything over 4 mm of difference is left unsewn and shown), **Gathered** (the longer edge is drawn evenly into the shorter one in small upright folds that touch) or **Ruffled** (in folds laid down flat, with space between them).
 3. Drag the round ends of the chosen seam to move them. They snap to corners and to other seams' ends.
 4. Press **Recreate**.
+
+**Gathers** (choose a gathered seam). It works the same for **Whole edge** and **Set both ends**: edges A and B are whatever you clicked, measured at the stitches.
+- The gathers are pressed together and touch, as in the picture in [`gather/`](gather/README.md). Each is 2 × the leather thickness wide, and they fill the whole shorter edge, so the edge and the leather set how many there are.
+- Type the **Height** (the outside height) or the **Number**, and the **Leather thickness**. The allowed values are worked out as you type or drag the seam's ends. Anything else is refused, with the reason: on the 14 oz top seam 5 mm needs about 1,535 mm of Chone, and there's 682 mm, so the most is 2.4 mm.
+- Below the highest height, some of the longer edge isn't used, and it says how much.
+- The usual thumb seams don't have enough extra leather for touching gathers, so no height is allowed there. They're still sewn as before.
+
+**Ruffles** (choose a ruffled seam): type the **Height** of a ruffle, which is how long its fold is, lying down. The number of ruffles, the space between them and the thickness at the folds are worked out as you type. The number has to be whole, so the exact height can differ a little; it's shown when it does. It starts at 5 mm. The formulas are in [`ruffle/`](ruffle/README.md).
+
+**Gather and ruffle limits**, under the seams, sets the minimum height (2 mm), maximum height (10 mm) and leather thickness (0.8 mm) every seam starts with, for both sizes. **Save all** keeps them.
+
+Gathers and ruffles are numbers only: the 3D glove doesn't show single folds, and sews both the same way. Changing a height doesn't need **Recreate**.
 
 If two pieces come together twisted, use **Reverse direction**. **Usual seams** brings back the ready-made ones. Their gathers start 90 mm above the Cuff on the lace side: that's a guess, so move it to match the real glove.
 
@@ -60,7 +72,7 @@ Colors apply to both hands of that size and are kept with the setup. If you edit
 
 **Find the biggest that fits** (Mould tab) suggests the largest thickness, length and width together, in about a minute. It keeps your mould's proportions, firmness, bends and outline, scales it as far as the seams still close, then raises each size until none can go further. **Use this size** applies it. It uses the same rule as the "too big" message, so it's no more exact than that.
 
-If the leather can't close, a message says the mould is too big. **Save all** keeps the whole setup, always 14 oz and 16 oz together, in one file, `sewing-lab-all.json`: seams, moulds, bends, positions, edits and colors. **Open** loads it; the last one is also remembered in the browser. Setups kept in the project are in `sewing-lab/setups/`: load one with **Open**, or add its name to the address, as in `http://localhost:8000/sewing-lab/?setup=16oz-left` or `?setup=14oz-left`. ⌘Z undoes. Shift-drag in the 3D view pulls the leather, or the foam where it shows (untick **Leather** to get at it).
+If the leather can't close, a message says the mould is too big. **Save all** keeps the whole setup, always 14 oz and 16 oz together, in one file, `sewing-lab-all.json`: seams, gathers, ruffles and their limits, moulds, bends, positions, edits and colors. **Open** loads it; the last one is also remembered in the browser. Setups kept in the project are in `sewing-lab/setups/`: load one with **Open**, or add its name to the address, as in `http://localhost:8000/sewing-lab/?setup=16oz-left` or `?setup=14oz-left`. ⌘Z undoes. Shift-drag in the 3D view pulls the leather, or the foam where it shows (untick **Leather** to get at it).
 
 ## How it works
 
@@ -70,6 +82,8 @@ If the leather can't close, a message says the mould is too big. **Save all** ke
 | `zip.js` | Puts the saved DXFs in one zip |
 | `edit.js` | Edit pattern: the pen tool, and writing an edited outline back to a DXF |
 | `colours.js` | Draw color: the lines that split a leather into areas, and painting them |
+| `gathers.js` | How many gathers fill a seam, how high they can be, and why a value is refused |
+| `ruffles.js` | How many ruffles a seam takes and the space between them |
 | `gloves.js` | The pieces, the usual seams, and where each piece starts around the mould |
 | `mould.js` | The mould's outline and bends, how the foam squashes and springs back, and the distance to it |
 | `sim.js` | The sewing |
