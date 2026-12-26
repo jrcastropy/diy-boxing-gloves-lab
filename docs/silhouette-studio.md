@@ -53,10 +53,11 @@ Press ⌘A in Studio. The toolbar shows **W**, **H**, **X** and **Y**, and the s
 | --- | --- | --- |
 | `<hand>-cutting-machine-chone-body-colour.dxf` | 8.822 × 16.040 in | 0.394, 0.394 |
 | `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` | 10.677 × 9.794 in | 0.394, 0.394 |
-| `<hand>-cutting-machine-palm-colour.dxf` | 10.856 × 11.391 in | 0.394, 0.394 |
+| `left-cutting-machine-palm-colour.dxf` | 10.856 × 14.173 in | 0.394, 0.394 |
+| `right-cutting-machine-palm-colour.dxf` | 11.213 × 14.173 in | 0.394, 0.394 |
 | `items/<piece>.dxf` | that piece's size (in [`../dxf/14oz/README.md`](../dxf/14oz/README.md)) | 0.394, 0.394 |
 
-X 0.394 in is 10 mm: every mat and item is 10 mm from the mat's edges. Left and right hand give the same numbers.
+X 0.394 in is 10 mm: every mat and item is 10 mm from the mat's edges. Left and right hand give the same numbers, except the palm-colour mats' W.
 
 These sizes are for the current files. If the files are rebuilt, read the new sizes from the output of `scripts/leather_cut.py layout` or `studio-top`.
 

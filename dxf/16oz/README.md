@@ -56,11 +56,11 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | --- | --- |
 | `<hand>-cutting-machine-chone-body-colour.dxf` | Chone body (upright) |
 | `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` | Outside Thumb, Cuff (no Thumb Panel) |
-| `<hand>-cutting-machine-palm-colour.dxf` | Palm and Inside Thumb (both upright), thumb strap (10.1 × 60.8 mm), finger pad |
+| `<hand>-cutting-machine-palm-colour.dxf` | Palm and Inside Thumb (both upright), thumb strap (10.1 × 60.8 mm), finger pad (below them) |
 
 - **How they join:** the Cuff's top meets the Chone's bottom outer line to outer line, and the Outside Thumb's straight edge meets the Chone's lower-left edge the same way. Each side has a 5 mm strip for the seam.
 - **Cuff:** its bottom lines up with the Palm's bottom edge. On the thumb side the Palm follows the Cuff's edge below the notch. On the lace side the Palm stays 3.7 mm inside the Cuff and Chone, from the bottom to about 21 cm up.
-- **Finger pad:** a half circle of 3 cm radius, 60 × 30 mm, that the four fingers rest on inside the glove. The same for both hands and both sizes. Made by `../../scripts/add_finger_pad.py`.
+- **Finger pad:** a half circle of 6 cm radius, 120 × 60 mm, that the four fingers rest on inside the glove. The same for both hands and both sizes. Made by `../../scripts/add_finger_pad.py`.
 - **Pictures:** [`../../images/16oz/`](../../images/16oz/)
 
 ### `items/`: one piece per file
@@ -75,7 +75,7 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 | `palm.dxf` | 6.864 × 11.360 in |
 | `inside-thumb.dxf` | 3.657 × 7.313 in |
 | `thumb-strap.dxf` | 0.399 × 2.394 in |
-| `finger-pad.dxf` | 2.362 × 1.181 in |
+| `finger-pad.dxf` | 4.724 × 2.362 in |
 
 ## Cardboard patterns: `cardboard_patterns/`
 
