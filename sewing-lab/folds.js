@@ -28,6 +28,17 @@ export function foldStrip(sim, pieces, { s, m }) {
   return { key, M, O, NU, reach, spots, flat, edge, hide, short: short0 };
 }
 
+const noise = (x, y) => { const i = Math.floor(x), k = Math.floor(y), u = ease(x - i), v = ease(y - k), g = (a, b) => uneven(a * 7.3 + b * 31.7 + 5); return (g(i, k) * (1 - u) + g(i + 1, k) * u) * (1 - v) + (g(i, k + 1) * (1 - u) + g(i + 1, k + 1) * u) * v - .5; };
+/* A ruffle as on a real glove: a soft round ridge between two deep grooves. It's flat and tight at the stitches, swells just past them
+   and opens out into the Chone, each groove as far as it likes. x: along the seam, in ruffles. d: mm in from it. Returns [height, how dark].
+   Drawn to look like the glove in docs/ruffle/real-glove-ruffles.png: the number is worked out, the rest is by eye. */
+function ruffleAt(x, d, number, each, thick, far) {
+  const drift = c => c <= 0 || c >= number ? 0 : (uneven(c + .5) - .5) * .5 * ease(d / 30), long = c => 30 * (1 + 1.1 * uneven(c * 1.7 + 2)) * far; let c = Math.min(number - 1, Math.floor(x)); if (x < c + drift(c)) c = Math.max(0, c - 1); else if (x > c + 1 + drift(c + 1)) c = Math.min(number - 1, c + 1);
+  const a = c + drift(c), b = c + 1 + drift(c + 1), p = Math.max(0, Math.min(1, (x - a) / (b - a))), wide = each * (b - a) * (1 + d / 40), l = p * wide, r = (1 - p) * wide, on = c => Math.exp(-((d / long(c)) ** 2.4));
+  const swell = Math.exp(-((d - 17 * far) ** 2) / (2 * (14 * far) ** 2)), tall = thick * 2 * (.55 + .45 * ease(d / 7)) * Math.exp(-((d / (38 * far)) ** 2)) + 1.1 * swell * Math.min(1.5, Math.sqrt(each / 6.3)), w = .4 + .028 * d, gl = Math.exp(-((l / (w * .9)) ** 1.1)) * on(c), gr = Math.exp(-((r / (w * 1.9)) ** 1.1)) * on(c + 1), g = Math.max(gl, gr);
+  const round = Math.sqrt(Math.max(0, 1 - (2 * p - 1) ** 2)), fold = (1 - g) * (.62 + .38 * (on(c) + on(c + 1)) / 2 * round), fine = (noise(x * each * .9 + d * .05, d / 9) + .6 * noise(x * each * 1.8 + 40, d / 6)) * .5 * ease((d - 5) / 10) * Math.exp(-((d / (45 * far)) ** 4));
+  return [tall * fold + fine, g * Math.min(1, .6 + d / 12) * .85 + Math.max(0, -fine) * .5];
+}
 const at3 = (A, r, s0, o, z) => { const [i, j, k] = r.i, w = r.w; for (let q = 0; q < 3; q++) o[z + q] = w[0] * A[(i + s0) * 3 + q] + w[1] * A[(j + s0) * 3 + q] + w[2] * A[(k + s0) * 3 + q]; };
 function blur(A, N, K, wide, alongside) { // a Gaussian along the seam, or across it, that does nothing at the strip's edges
   const out = new Float64Array(A.length), W = K + 1;
@@ -35,8 +46,8 @@ function blur(A, N, K, wide, alongside) { // a Gaussian along the seam, or acros
     let w = 0, a = 0, b = 0, c = 0; for (let e = -Math.floor(g * 2.5); e <= g * 2.5; e++) { const f = Math.exp(-e * e / 2 / g / g), y = z + e * (alongside ? W : 1) * 3; w += f; a += A[y] * f; b += A[y + 1] * f; c += A[y + 2] * f; } out[z] = a / w; out[z + 1] = b / w; out[z + 2] = c / w; }
   return out;
 }
-/* The strip's shape now. f: { ruffled, number, height (mm, how far a gather stands up), part (how much of its room a ruffle's fold takes), thick }.
-   Returns { pos, nor, flat, index }, with flat the spot on the piece each point comes from. */
+/* The strip's shape now. f: { ruffled, number, height (mm, how far a gather stands up), thick }.
+   Returns { pos, nor, flat, dark, index }, with flat the spot on the piece each point comes from and dark how much light the ruffles' grooves let in. */
 export function foldShape(sim, S, f) {
   const { NU, reach, M, O } = S, W = ROWS + 1, n = (NU + 1) * W, A0 = new Float64Array(n * 3), N0 = new Float64Array(n * 3), E = new Float64Array((NU + 1) * 3);
   for (let i = 0; i < n; i++) { at3(sim.pos, S.spots[i], M.start, A0, i * 3); at3(sim.normals, S.spots[i], M.start, N0, i * 3); } for (let i = 0; i <= NU; i++) at3(sim.pos, S.edge[i], O.start, E, i * 3);
@@ -48,17 +59,18 @@ export function foldShape(sim, S, f) {
     const push = new Float64Array(n * 3), most = new Float64Array(n * 3); for (let i = 0; i < n; i++) { const z = i * 3; push[z] = Math.max(0, N[z] * (A0[z] - A[z]) + N[z + 1] * (A0[z + 1] - A[z + 1]) + N[z + 2] * (A0[z + 2] - A[z + 2])); }
     for (let i = 0; i <= NU; i++) for (let k = 5; k < W; k++) { let m = 0; for (let e = -4; e <= 4; e++) for (let g = -2; g <= 2; g++) { const a = i + e, b = k + g; if (a >= 0 && a <= NU && b >= 5 && b < W) m = Math.max(m, push[(a * W + b) * 3]); } most[(i * W + k) * 3] = Math.min(4, m) * ease((k - 5) / 8) * ease((ROWS - k) / 8) * ease(Math.min(i, NU - i) / 6); }
     const soft = blur(blur(most, NU, ROWS, () => 4, true), NU, ROWS, () => 2, false); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) A[i * 3 + j] += N[i * 3 + j] * soft[i * 3]; }
-  const { number, thick, ruffled } = f, per = Math.max(6, Math.min(48, Math.ceil((ruffled ? 1600 : 1320) / number))), nu = Math.max(NU, number * per), H = FINE + 1, pos = new Float32Array((nu + 1) * H * 3), base = new Float32Array(pos.length), nor = new Float32Array(pos.length), flat = new Float32Array((nu + 1) * H * 2), index = new Uint32Array(nu * FINE * 6);
+  const { number, thick, ruffled } = f, per = Math.max(6, Math.min(48, Math.ceil((ruffled ? 2000 : 1320) / number))), nu = Math.max(NU, number * per), H = FINE + 1, pos = new Float32Array((nu + 1) * H * 3), base = new Float32Array(pos.length), nor = new Float32Array(pos.length), flat = new Float32Array((nu + 1) * H * 2), dark = ruffled && new Float32Array(pos.length).fill(1), index = new Uint32Array(nu * FINE * 6);
   for (let a = 0; a <= nu; a++) { const x = a / nu, i = Math.min(NU - 1, Math.floor(x * NU)), u = x * NU - i, c = Math.min(number - 1, Math.floor(x * number)), p = x * number - c, wide = reach[i] * (1 - u) + reach[i + 1] * u, ends = ease(Math.min(x, 1 - x) * number / (ruffled ? 1.5 : 6)); // the last folds run out, so the seam's end has no step
-    for (let b = 0; b <= FINE; b++) { const y = (b / FINE) ** 1.25 * ROWS, k = Math.min(ROWS - 1, Math.floor(y)), v = y - k, d = wide * y / ROWS, z = (i * W + k), w = [(1 - u) * (1 - v), (1 - u) * v, u * (1 - v), u * v], q = [z, z + 1, z + W, z + W + 1], o = (a * H + b), out = ease((1 - y / ROWS) / .35) * ends;
-      const far = Math.min(1, wide / 45), h = ruffled ? (() => { const reachIn = (20 + 14 * uneven(c + 3)) * far, soft = .06 + .25 * Math.min(1, d / 40); return 2 * thick * ease(p / soft) * (1 - ease((p - f.part) / Math.max(.02, 1 - f.part))) * Math.exp(-((d / reachIn) ** 2)); })() // up at the fold, flat along it, down in the space
+    for (let b = 0; b <= FINE; b++) { const y = (b / FINE) ** 1.25 * ROWS, k = Math.min(ROWS - 1, Math.floor(y)), v = y - k, d = wide * y / ROWS, z = (i * W + k), w = [(1 - u) * (1 - v), (1 - u) * v, u * (1 - v), u * v], q = [z, z + 1, z + W, z + W + 1], o = (a * H + b), out = ease((1 - y / ROWS) / (ruffled ? .22 : .35)) * ends;
+      const far = Math.min(1, wide / 45), look = ruffled ? ruffleAt(x * number, d, number, S.short / number, thick, far) : null, h = ruffled ? look[0]
         : Math.max(0, Math.sin(Math.PI * p)) ** .7 * Math.max(0, f.height - thick / 2) * Math.exp(-((d / ((9 + 9 * uneven(c)) * far)) ** 2));
       const up = h * out + .35 * ease(d / 4) * out; // and just clear of the leather
       for (let j = 0; j < 3; j++) { let t = 0, m = 0; for (let e = 0; e < 4; e++) { t += A[q[e] * 3 + j] * w[e]; m += N[q[e] * 3 + j] * w[e]; } base[o * 3 + j] = m; pos[o * 3 + j] = t + m * up; }
+      if (dark) dark.fill(1 - look[1] * out, o * 3, o * 3 + 3);
       for (let j = 0; j < 2; j++) { let t = 0; for (let e = 0; e < 4; e++) t += S.flat[q[e]][j] * w[e]; flat[o * 2 + j] = t; } } }
   let z = 0; for (let a = 0; a < nu; a++) for (let b = 0; b < FINE; b++) { const o = a * H + b, e = o + H; index[z++] = o; index[z++] = o + 1; index[z++] = e; index[z++] = e; index[z++] = o + 1; index[z++] = e + 1; }
   let same = 0; for (let t = 0; t < index.length; t += 3) { const a = index[t] * 3, b = index[t + 1] * 3, c = index[t + 2] * 3, ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, w = ux * vy - uy * vx; same += Math.sign(x * base[a] + y * base[a + 1] + w * base[a + 2]); for (const i of [a, b, c]) { nor[i] += x; nor[i + 1] += y; nor[i + 2] += w; } }
   const turn = same < 0 ? -1 : 1; if (turn < 0) for (let t = 0; t < index.length; t += 3) { const v = index[t + 1]; index[t + 1] = index[t + 2]; index[t + 2] = v; } // the good side out
   for (let a = 0; a <= nu; a++) for (let b = 0; b <= FINE; b++) { const o = (a * H + b) * 3, l = (hyp(nor[o], nor[o + 1], nor[o + 2]) || 1) * turn, k = ease((1 - (b / FINE) ** 1.25) / .15) * ease(Math.min(a, nu - a) / nu * NU / 4); for (let j = 0; j < 3; j++) nor[o + j] = nor[o + j] / l * k + base[o + j] * (1 - k); } // and shaded like the leather round it at the edges
-  return { pos, nor, flat, index };
+  return { pos, nor, flat, dark, index };
 }

@@ -6,6 +6,10 @@ A ruffle is a fold in the longer edge, laid down flat on the leather. Each fold 
 
 The **height** of a ruffle is the length of its fold, lying down. A longer fold isn't any thicker: it's always 3 layers.
 
+On a real glove, ruffles look like this:
+
+![Ruffles on a real boxing glove](real-glove-ruffles.png)
+
 **Gathers or ruffles?** [Gathers](../gather/README.md) stand up and touch, so their height is limited by how much Chone there is: 2.4 mm on the 14 oz top seam. Ruffles lie down and can be spaced out, so 5 mm or 10 mm works with the same Chone.
 
 ## Values you fill in

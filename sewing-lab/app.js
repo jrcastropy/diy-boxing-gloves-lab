@@ -150,13 +150,13 @@ function build3D() {
 }
 // The gathers and ruffles, once the seams have closed. Only the look: a new height or number needs no sewing.
 function drawFolds() {
-  if (!sim || !folds.length || sim.time < SEWN - .1) return; const place = s => JSON.stringify([s.a, s.b, s.type, s.d, !!s.rev]), all = folds.map(l => { const now = mine().seams[l.id], g = foldsOf(now && drawnIn(now) && place(now) === place(l.s) ? now : l.s, l.m); return !g.ok ? null : 'exact' in g ? { ruffled: true, number: g.number, part: g.exact / g.each, thick: g.thick } : { number: g.number, height: g.height, thick: g.thick }; });
+  if (!sim || !folds.length || sim.time < SEWN - .1) return; const place = s => JSON.stringify([s.a, s.b, s.type, s.d, !!s.rev]), all = folds.map(l => { const now = mine().seams[l.id], g = foldsOf(now && drawnIn(now) && place(now) === place(l.s) ? now : l.s, l.m); return !g.ok ? null : 'exact' in g ? { ruffled: true, number: g.number, thick: g.thick } : { number: g.number, height: g.height, thick: g.thick }; });
   const key = sim.frame + JSON.stringify(all); if (key === foldKey) return; foldKey = key; const hide = {};
   folds.forEach((l, i) => {
-    for (const m of l.meshes || []) { glove.remove(m); skins.splice(skins.indexOf(m), 1); } l.meshes?.[0].geometry.dispose(); l.meshes = null; if (!all[i]) return;
-    const strip = l.strip ??= foldStrip(sim, sewn, l), { pos, nor, flat, index } = foldShape(sim, strip, all[i]), b = sewn[strip.key].box, uv = new Float32Array(flat.length), g = new THREE.BufferGeometry(); for (let k = 0; k < uv.length; k += 2) { uv[k] = (flat[k] - b[0] + PAD) / (b[2] - b[0] + 2 * PAD); uv[k + 1] = (flat[k + 1] - b[1] + PAD) / (b[3] - b[1] + 2 * PAD); }
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(index, 1));
-    l.meshes = skins.filter(m => m.userData.key === strip.key).map(m => { const f = new THREE.Mesh(g, m.material); f.frustumCulled = false; f.userData.fold = true; f.visible = m.visible; glove.add(f); return f; }); skins.push(...l.meshes); for (const t of strip.hide) (hide[strip.key] ??= new Set()).add(t);
+    for (const m of l.meshes || []) { m.material.dispose(); glove.remove(m); skins.splice(skins.indexOf(m), 1); } l.meshes?.[0].geometry.dispose(); l.meshes = null; if (!all[i]) return;
+    const strip = l.strip ??= foldStrip(sim, sewn, l), { pos, nor, flat, dark, index } = foldShape(sim, strip, all[i]), b = sewn[strip.key].box, uv = new Float32Array(flat.length), g = new THREE.BufferGeometry(); for (let k = 0; k < uv.length; k += 2) { uv[k] = (flat[k] - b[0] + PAD) / (b[2] - b[0] + 2 * PAD); uv[k + 1] = (flat[k + 1] - b[1] + PAD) / (b[3] - b[1] + 2 * PAD); }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); if (dark) g.setAttribute('color', new THREE.BufferAttribute(dark, 3)); g.setIndex(new THREE.BufferAttribute(index, 1));
+    l.meshes = skins.filter(m => m.userData.key === strip.key).map(m => { const f = new THREE.Mesh(g, m.material.clone()); f.material.vertexColors = !!dark; f.frustumCulled = false; f.userData.fold = true; f.visible = m.visible; glove.add(f); return f; }); skins.push(...l.meshes); for (const t of strip.hide) (hide[strip.key] ??= new Set()).add(t);
   });
   for (const M of sim.parts) { const g = skins.find(m => m.userData.key === M.key).geometry, h = hide[M.key]; g.setIndex(h ? M.tris.filter((_, i) => !h.has(i - i % 3)).map(i => i + M.start) : g.userData.all); }
   redraw = true;
