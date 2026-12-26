@@ -24,9 +24,9 @@ These are the **cutting-machine sizes**, which are also the sizes of the prints 
 | Thumb, palm side | `inside-thumb.dxf` | palm | 92.9 × 185.7 | 3.66 × 7.31 |
 | Thumb strap | `thumb-strap.dxf` | palm | 10.1 × 60.8 | 0.40 × 2.39 |
 | Finger pad | `finger-pad.dxf` | palm | 60.0 × 30.0 | 2.36 × 1.18 |
-| Chone body | `chone.dxf` | Chone | 252.1 × 414.6 | 9.92 × 16.32 |
-| Chone thumb | `outside-thumb.dxf` | Chone | 169.8 × 169.2 | 6.69 × 6.66 |
-| Cuff | `cuff.dxf` | Chone | 177.8 × 106.9 | 7.00 × 4.21 |
+| Chone body | `chone.dxf` | Chone body | 252.1 × 414.6 | 9.92 × 16.32 |
+| Chone thumb | `outside-thumb.dxf` | Chone thumb and Cuff | 169.8 × 169.2 | 6.69 × 6.66 |
+| Cuff | `cuff.dxf` | Chone thumb and Cuff | 177.8 × 106.9 | 7.00 × 4.21 |
 
 ## 14 oz against 16 oz
 

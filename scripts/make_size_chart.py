@@ -26,9 +26,9 @@ ROWS = [("Palm", "palm", "palm", "palm; palm"),
         ("Thumb, palm side", "thumb", "inside-thumb", "palm; palm"),
         ("Thumb strap", "thumb-strap", "thumb-strap", "palm; palm"),
         ("Finger pad", "finger-pad", "finger-pad", "palm; palm"),
-        ("Chone body", "chone-body", "chone", "Chone body; Chone"),
-        ("Chone thumb", "chone-thumb", "outside-thumb", "Chone thumb and Cuff; Chone"),
-        ("Cuff", "chone-cuff", "cuff", "Chone thumb and Cuff; Chone")]
+        ("Chone body", "chone-body", "chone", "Chone body; Chone body"),
+        ("Chone thumb", "chone-thumb", "outside-thumb", "Chone thumb and Cuff; Chone thumb and Cuff"),
+        ("Cuff", "chone-cuff", "cuff", "Chone thumb and Cuff; Chone thumb and Cuff")]
 
 
 def size(rings, turn=0):

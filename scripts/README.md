@@ -144,7 +144,7 @@ python scripts/mirror_pieces_16oz.py "archives/dxf/Laces Boxing 16OZ - chone and
 python scripts/mirror_hand.py mat "archives/dxf/Laces Boxing 16OZ - leather cut - right hand - chone colour 12x24 - studio top 10mm edge 10mm gap.dxf" "archives/dxf/Laces Boxing 16OZ - leather cut - left hand - chone colour 12x24 - studio top 10mm edge 10mm gap.dxf"
 python scripts/mirror_hand.py mat "archives/dxf/Laces Boxing 16OZ - leather cut - left hand - palm colour 12x24 - studio top 10mm edge 10mm gap.dxf" "archives/dxf/Laces Boxing 16OZ - leather cut - right hand - palm colour 12x24 - studio top 10mm edge 10mm gap.dxf"
 python scripts/render_mat.py "archives/dxf/Laces Boxing 16OZ - leather cut - left hand - chone colour 12x24 - studio top 10mm edge 10mm gap.dxf" archives/renders/16oz-leather-cut-left-hand-chone-colour-12x24-10mm-edge-10mm-gap.png "16 oz left hand, Chone colour"
-python scripts/split_items.py dxf/16oz/right/cutting-machine/items dxf/16oz/right/cutting-machine/right-cutting-machine-chone-colour.dxf dxf/16oz/right/cutting-machine/right-cutting-machine-palm-colour.dxf
+python scripts/split_items.py dxf/16oz/right/cutting-machine/items dxf/16oz/right/cutting-machine/right-cutting-machine-chone-body-colour.dxf dxf/16oz/right/cutting-machine/right-cutting-machine-chone-thumb-and-cuff-colour.dxf dxf/16oz/right/cutting-machine/right-cutting-machine-palm-colour.dxf
 python scripts/compare_thumb_seam_16oz.py "archives/dxf/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf" archives/renders/16oz-thumb-seam-compare.png
 
 python scripts/render_pieces.py "archives/dxf/Laces Boxing 14OZ - palm 96%.dxf" archives/renders

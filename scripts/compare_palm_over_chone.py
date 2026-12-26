@@ -43,7 +43,7 @@ OLD_COMMIT = "84718e2~1"
 OLD = [NOW + c + "-colour.dxf" for c in ("chone", "palm")]
 SHEET16 = "archives/dxf/Laces Boxing 16OZ - chone and cuff widened 0.72in on the right.dxf"
 CUT16 = "archives/dxf/Laces Boxing 16OZ - leather cut - outer line only, 5mm join strips, cuff trimmed to palm.dxf"
-MATS16 = ["dxf/16oz/left/cutting-machine/left-cutting-machine-%s-colour.dxf" % c for c in ("chone", "palm")]
+MATS16 = ["dxf/16oz/left/cutting-machine/left-cutting-machine-%s-colour.dxf" % c for c in ("chone-body", "chone-thumb-and-cuff", "palm")]
 SIZE16 = 1.024156  # brings the archived 16 oz sheet and leather cut to the current size
 STRIP_OLD, STRIP = 5, 5.15  # mm, the 14 oz join strip before the upscale and now
 

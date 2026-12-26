@@ -48,7 +48,7 @@ FOAMS = {"14oz": {"mould-1": ("foam_moulds/left-foam-moulds.dxf", PIECES["Mould 
          "16oz": {"mould-1": ("cardboard_patterns/mould-1-cardboard-pattern.dxf", None),
                   "cuff-mould": ("foam_moulds/cuff-mould.dxf", None)}}
 STRIP16 = 5.12  # mm, the 16 oz join strip
-COLOURS = {"14oz": ("chone-body", "chone-thumb-and-cuff", "palm"), "16oz": ("chone", "palm")}
+COLOURS = {size: ("chone-body", "chone-thumb-and-cuff", "palm") for size in ("14oz", "16oz")}
 
 
 def canvas(rings, pad, mirror=False):

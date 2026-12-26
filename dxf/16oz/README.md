@@ -8,12 +8,13 @@ dxf/16oz/
     regular-printer/
       left-regular-printer.dxf
     cutting-machine/
-      left-cutting-machine-chone-colour.dxf
+      left-cutting-machine-chone-body-colour.dxf
+      left-cutting-machine-chone-thumb-and-cuff-colour.dxf
       left-cutting-machine-palm-colour.dxf
       items/
         chone.dxf  outside-thumb.dxf  cuff.dxf  palm.dxf  inside-thumb.dxf  thumb-strap.dxf  finger-pad.dxf
   right/          (the same, for the right hand)
-  latest/         copies of the six files above (not the items), in one folder
+  latest/         copies of the eight files above (not the items), in one folder
   cardboard_patterns/
     palm-cardboard-pattern.dxf    cardboard marking template for the Palm, left hand
     thumb-cardboard-pattern.dxf   the same for the Inside Thumb, left hand
@@ -53,7 +54,8 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 
 | File | Pieces |
 | --- | --- |
-| `<hand>-cutting-machine-chone-colour.dxf` | Chone (upright), Outside Thumb, Cuff (no Thumb Panel) |
+| `<hand>-cutting-machine-chone-body-colour.dxf` | Chone body (upright) |
+| `<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf` | Outside Thumb, Cuff (no Thumb Panel) |
 | `<hand>-cutting-machine-palm-colour.dxf` | Palm and Inside Thumb (both upright), thumb strap (10.1 × 60.8 mm), finger pad |
 
 - **How they join:** the Cuff's top meets the Chone's bottom outer line to outer line, and the Outside Thumb's straight edge meets the Chone's lower-left edge the same way. Each side has a 5 mm strip for the seam.
@@ -63,7 +65,7 @@ Ready-to-cut leather for the Cameo 4 Plus on the **12"×24" mat**, one mat per l
 
 ### `items/`: one piece per file
 
-`chone.dxf`, `outside-thumb.dxf`, `cuff.dxf` (Chone colour) and `palm.dxf`, `inside-thumb.dxf`, `thumb-strap.dxf`, `finger-pad.dxf` (palm colour), for cutting a single piece. Each is that piece from the hand's mat, unchanged and turned as on the mat, moved so its top-left is 10 mm in from the mat's top-left. Made by `../../scripts/split_items.py`.
+`chone.dxf` (Chone body colour), `outside-thumb.dxf`, `cuff.dxf` (Chone thumb and Cuff colour) and `palm.dxf`, `inside-thumb.dxf`, `thumb-strap.dxf`, `finger-pad.dxf` (palm colour), for cutting a single piece. Each is that piece from the hand's mat, unchanged and turned as on the mat, moved so its top-left is 10 mm in from the mat's top-left. Made by `../../scripts/split_items.py`.
 
 | Item | W × H (in Studio, ⌘A) |
 | --- | --- |
@@ -101,4 +103,4 @@ There is no 16 oz Mould 2. Mould 1 isn't in the cutting-machine files.
 
 ## `latest/`
 
-Byte-for-byte copies of the six files above, in one folder: `left-regular-printer.dxf`, `right-regular-printer.dxf`, `left-cutting-machine-chone-colour.dxf`, `left-cutting-machine-palm-colour.dxf`, `right-cutting-machine-chone-colour.dxf`, `right-cutting-machine-palm-colour.dxf`.
+Byte-for-byte copies of the eight files above, in one folder: `left-regular-printer.dxf`, `right-regular-printer.dxf`, `left-cutting-machine-chone-body-colour.dxf`, `left-cutting-machine-chone-thumb-and-cuff-colour.dxf`, `left-cutting-machine-palm-colour.dxf`, `right-cutting-machine-chone-body-colour.dxf`, `right-cutting-machine-chone-thumb-and-cuff-colour.dxf`, `right-cutting-machine-palm-colour.dxf`.

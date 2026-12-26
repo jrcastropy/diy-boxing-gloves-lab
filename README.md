@@ -27,7 +27,7 @@ The project has four parts:
 There are two gloves, each in its own folder: the 14 oz in [`dxf/14oz/`](dxf/14oz/) and the 16 oz in [`dxf/16oz/`](dxf/16oz/). Each has `left/` and `right/`, and each hand has two folders:
 
 - **`regular-printer/<hand>-regular-printer.dxf`**: the full pattern sheet for printing on a normal printer (A4).
-- **`cutting-machine/`**: ready-to-cut leather for the Silhouette Cameo 4 Plus: one 12"×24" mat per leather colour, outer cut line only (14 oz: `<hand>-cutting-machine-chone-body-colour.dxf`, `...-chone-thumb-and-cuff-colour.dxf` and `...-palm-colour.dxf`; 16 oz: `...-chone-colour.dxf` and `...-palm-colour.dxf`), and `items/` with each piece on its own.
+- **`cutting-machine/`**: ready-to-cut leather for the Silhouette Cameo 4 Plus: one 12"×24" mat per leather colour, outer cut line only (`<hand>-cutting-machine-chone-body-colour.dxf`, `...-chone-thumb-and-cuff-colour.dxf` and `...-palm-colour.dxf`), and `items/` with each piece on its own.
 
 Each size's `latest/` has copies of its printer sheets and mats in one folder. On the 14 oz, the cutting-machine pieces are bigger than the regular-printer ones, so don't mix the two sets. The 16 oz uses the same sizes for both. The size of every piece is in [`docs/size-chart.md`](docs/size-chart.md). Older files are in `archives/dxf/` (not on GitHub).
 

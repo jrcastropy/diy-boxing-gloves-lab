@@ -30,7 +30,7 @@ dxf/
     foam_moulds/<hand>-foam-moulds.dxf                  foam moulds for the cutting-machine leather (14 oz only)
     foam_moulds/cuff-mould.dxf                          foam Cuff Mould, left hand (both sizes)
     README.md                                           the current 14 oz files and their sizes
-  16oz/                                                 the same, for the 16 oz glove, but with one chone-colour mat per hand (six files)
+  16oz/                                                 the same, for the 16 oz glove
 ```
 
 `archives/` at the repo root is gitignored, so it's only on this computer:
@@ -41,10 +41,10 @@ dxf/
 
 The size of every current piece is in `docs/size-chart.md`, remade by `scripts/make_size_chart.py`.
 
-- **The current files** are the ones in `dxf/<size>/left/` and `dxf/<size>/right/`, named `<hand>-<regular-printer|cutting-machine>[-<colour>].dxf`. "The latest", "the current pattern" and "the latest cutting files" mean these, for the size being talked about. If the size isn't clear, ask. **`dxf/<size>/latest/`** holds byte-for-byte copies of that size's files (14 oz: eight, 16 oz: six; not the items).
+- **The current files** are the ones in `dxf/<size>/left/` and `dxf/<size>/right/`, named `<hand>-<regular-printer|cutting-machine>[-<colour>].dxf`. "The latest", "the current pattern" and "the latest cutting files" mean these, for the size being talked about. If the size isn't clear, ask. **`dxf/<size>/latest/`** holds byte-for-byte copies of that size's files (eight each; not the items).
 - **Regular printer** (A4 on a normal printer): the full sheet, every piece.
 - **Cutting machine** (Silhouette Cameo 4 Plus): leather pieces only, outer cut line only (no holes), 10 mm from the mat's edges and between pieces, moved for Studio. `items/` has each piece on its own, made by `scripts/split_items.py` from that hand's mats.
-  - 14 oz has three leather colours since 2026-12-20: Chone body; Chone thumb and Cuff; palm (Front Palm, Thumb, thumb strap, finger pad). No Thumb Panel: the user doesn't need it. 16 oz has two: Chone and palm.
+  - Both sizes have three leather colours, one mat each: Chone body; Chone thumb and Cuff; palm (palm, Thumb, thumb strap, finger pad). The 16 oz since 2026-12-26. No Thumb Panel: the user doesn't need it.
   - 14 oz pieces: `palm`, `thumb`, `thumb-strap`, `finger-pad`, `chone-body`, `chone-thumb`, `chone-cuff`.
   - 16 oz pieces: `chone`, `outside-thumb`, `cuff`, `palm`, `inside-thumb`, `thumb-strap` (10.1 × 60.8 mm; the 14 oz one is 9.4 × 37.6 mm), `finger-pad`.
   - **Finger pad** (2026-12-25): what the four fingers rest on inside the glove. A half circle of 3 cm radius, 60 × 30 mm, the same on both sizes and hands, on the palm-colour mats only (`scripts/add_finger_pad.py`). Not in the Sewing Lab or on the regular-printer sheets.

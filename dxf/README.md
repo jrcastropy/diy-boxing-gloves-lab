@@ -8,7 +8,8 @@ dxf/
   16oz/           the 16 oz glove, see 16oz/README.md
     left/
       regular-printer/<hand>-regular-printer.dxf             full pattern sheet
-      cutting-machine/<hand>-cutting-machine-chone-colour.dxf  12"x24" mat (14 oz: two, chone-body-colour and chone-thumb-and-cuff-colour)
+      cutting-machine/<hand>-cutting-machine-chone-body-colour.dxf            12"x24" mat
+      cutting-machine/<hand>-cutting-machine-chone-thumb-and-cuff-colour.dxf  12"x24" mat
       cutting-machine/<hand>-cutting-machine-palm-colour.dxf   12"x24" mat
       cutting-machine/items/<piece>.dxf                      one piece per file
     right/        the same, for the right hand
